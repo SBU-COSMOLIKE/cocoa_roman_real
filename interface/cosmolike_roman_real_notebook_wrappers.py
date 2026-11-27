@@ -1053,11 +1053,17 @@ def get_dv(param=None, AccuracyBoost=1.0):
     Arguments:
       param = 1D float array in the FISHER_PARAM_NAMES layout, or
               None for the fiducial vector.
-      AccuracyBoost = overall multiplier applied once to CosmoLike and
-              its input-table sampling; CLAccuracyBoost stays 1.0.
-              CAMB receives 1 + (AccuracyBoost - 1)/3. Native integration
-              accuracy is int(abs(3*(AccuracyBoost - 1))), and the
-              multipole-table cap is _CONFIG["lmax"] +
+      AccuracyBoost = one overall accuracy multiplier, applied once.
+              CosmoLike's table boost becomes AccuracyBoost (the
+              CosmoLike-only CLAccuracyBoost stays 1.0), and the same
+              factor refines the redshift and k grids of the CAMB power
+              spectra handed to CosmoLike. CAMB's boost becomes
+              1 + (AccuracyBoost - 1)/3, and get_camb_cosmology raises
+              CAMB's kmax and k_per_logint with it. The native
+              integration level becomes int(abs(3*(AccuracyBoost - 1))),
+              so AccuracyBoost = 1 keeps level 0, and the largest
+              multipole of the C_ell tables (summed into the real-space
+              correlation functions) becomes _CONFIG["lmax"] +
               20000*(AccuracyBoost - 1).
 
     Returns:
@@ -1323,11 +1329,17 @@ def get_dv_w0wa(param=None, AccuracyBoost=1.0):
     Arguments:
       param = 1D float array in the FISHER_W0WA_PARAM_NAMES layout, or
               None for FISHER_W0WA_PARAM_FID.
-      AccuracyBoost = overall multiplier applied once to CosmoLike and
-              its input-table sampling; CLAccuracyBoost stays 1.0.
-              CAMB receives 1 + (AccuracyBoost - 1)/3. Native integration
-              accuracy is int(abs(3*(AccuracyBoost - 1))), and the
-              multipole-table cap is _CONFIG["lmax"] +
+      AccuracyBoost = one overall accuracy multiplier, applied once.
+              CosmoLike's table boost becomes AccuracyBoost (the
+              CosmoLike-only CLAccuracyBoost stays 1.0), and the same
+              factor refines the redshift and k grids of the CAMB power
+              spectra handed to CosmoLike. CAMB's boost becomes
+              1 + (AccuracyBoost - 1)/3, and get_camb_cosmology raises
+              CAMB's kmax and k_per_logint with it. The native
+              integration level becomes int(abs(3*(AccuracyBoost - 1))),
+              so AccuracyBoost = 1 keeps level 0, and the largest
+              multipole of the C_ell tables (summed into the real-space
+              correlation functions) becomes _CONFIG["lmax"] +
               20000*(AccuracyBoost - 1).
 
     Returns:
@@ -1398,8 +1410,9 @@ def get_dv_3x2pt(param=None, AccuracyBoost=1.0):
     Arguments:
       param = 1D float array in the FISHER_3X2PT_PARAM_NAMES layout, or
               None for FISHER_3X2PT_PARAM_FID.
-      AccuracyBoost = the same once-applied sampling multiplier and
-              derived CAMB/integration/cap settings as get_dv_w0wa.
+      AccuracyBoost = the same once-applied accuracy multiplier as in
+              get_dv_w0wa, with the same derived CAMB boost, integration
+              level and C_ell multipole cap.
 
     Returns:
       1D float64 array: the masked data vector (masked entries 0).

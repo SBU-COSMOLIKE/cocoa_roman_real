@@ -107,6 +107,21 @@ PYBIND11_MODULE(cosmolike_roman_real_interface, m)
       py::arg("field") = 0
     );
 
+  // init_accuracy_boost sets the numerical accuracy of every later
+  // prediction. accuracy_boost multiplies the sizes of the lookup tables
+  // (the grids in scale factor, k and ell on which CosmoLike tabulates
+  // quantities before interpolating them).
+  //
+  // integration_accuracy is a signed integer level that selects the base
+  // number of quadrature nodes of each integral. Integrals use its
+  // absolute value; the native code accepts -126 to 126 and stops the
+  // process with an error outside that range.
+  //
+  // Each integration_accuracy_xy multiplies the nodes of one observable's
+  // radial integration only: ss cosmic shear, gs galaxy-galaxy lensing,
+  // gg galaxy clustering. The CMB-lensing (gk, ks, kk) and cluster (cg,
+  // cc, cs, n) multipliers belong to the shared signature; this project's
+  // likelihoods leave them at 1.
   m.def("init_accuracy_boost",
       &cosmolike_interface::init_accuracy_boost,
       "Init accuracy and sampling Boost (may slow down Cosmolike a lot)",

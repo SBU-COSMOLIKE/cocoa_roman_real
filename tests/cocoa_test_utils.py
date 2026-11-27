@@ -81,7 +81,14 @@ TATT_GENERATORS = {
 
 # ---- configurations ---------------------------------------------------------
 
-# The random-model test uses this current NLA analysis and its joint prior.
+# The N-random-models check (test_ax99_nmodels in data_vector/
+# test_accuracy.py) compares default and high-accuracy predictions at 50
+# points drawn from a prior. NMODELS_CURRENT_PRIOR = True draws them from
+# the current evaluation yaml of the listed example (its "provenance"
+# below, the 3x2pt NLA analysis EXAMPLE_EVALUATE2.yaml), with every sampled
+# prior and joint prior cut of that yaml. NMODELS_EXAMPLES pairs the
+# EXAMPLES key with the label printed on the report and the figure. No
+# NMODELS_LIMIT is set, so the check reports its deltas without a bound.
 NMODELS_CURRENT_PRIOR = True
 NMODELS_EXAMPLES = (("example2", "Roman real space - 3×2pt"),)
 
@@ -89,7 +96,10 @@ NMODELS_EXAMPLES = (("example2", "Roman real space - 3×2pt"),)
 # The two frozen configurations. "likelihood" is the cobaya component
 # name, needed to reach that block inside the loaded info dictionary;
 # "provenance" names the current evaluation YAML for the random-model
-# test. frozen/ retains a snapshot for reference.
+# test. frozen/ retains a snapshot for reference. "nmodels_fisher"
+# (example2 only) is the saved 3x2pt Fisher contour file, a path below
+# tests/, that the N-random-models figure draws in its Omega_m - 10^9 A_s
+# panel.
 EXAMPLES = {
     "example1": {
         "frozen_module": "frozen_config_example1.py",

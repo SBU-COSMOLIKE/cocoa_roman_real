@@ -652,7 +652,11 @@ def rebuild_tables(state):
 
     init_accuracy_boost with the frozen configuration's own settings
     recomputes the same sizes and draws a new key, so every
-    Ntable-keyed table rebuilds on its next call.
+    Ntable-keyed table rebuilds on its next call. The per-probe radial
+    multipliers (integration_accuracy_ss, _gs, _gg) are passed too: the
+    call resets every argument it does not receive to 1.0, and a frozen
+    configuration without such a key used 1.0 already (like.get supplies
+    that default).
 
     Arguments:
       state = the dictionary from build_halo_state.

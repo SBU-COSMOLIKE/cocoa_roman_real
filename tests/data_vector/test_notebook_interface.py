@@ -3,14 +3,26 @@
 EXAMPLE_EVALUATE1 imports cosmolike_roman_real_notebook_wrappers. This
 regression calls that same module's configure, init_cosmolike and get_chi2
 functions, so a broken wrapper cannot be hidden by a private reimplementation
-of its CAMB or native-interface calls. The frozen dataset and nuisance point
-keep the comparison reproducible. Its chi-squared is checked against the
-frozen Cobaya reference within the existing regression tolerance of 0.2.
+of its CAMB or native-interface calls. The frozen dataset (data vector, mask
+and covariance) and the frozen example1 point (cosmic shear, NLA) keep the
+comparison reproducible.
 
-CAMB and interpolation settings differ slightly between the two public
-routes, so this tolerance is a regression check, not a new convergence claim.
+The reference is the frozen Cobaya chi2 of the same configuration
+(frozen/reference_chi2.json, key example1_nla). The shipped data vector of
+this simulated project is the pipeline's own prediction at that point, so
+the reference sits close to zero and the notebook chi2 measures how far the
+notebook prediction lies from that vector: a quadratic distance, not the
+slope of a mismatch. The test requires |chi2 - reference| < 0.2, the
+CHI2_TOLERANCE of the other chi2 regression tests. CAMB and interpolation
+settings differ slightly between the two public routes, so this tolerance
+is a regression check, not a convergence claim.
+
 The worker also checks the prepared vector is finite, repeatable and scored
 consistently. It runs in its own subprocess to isolate native global state.
+A worker that exits before writing its result points at a native abort,
+whose reason is printed just above the error; a chi2 outside the tolerance
+points at a changed binding, a changed wrapper default, or a setting that
+get_chi2 receives differently from the Cobaya likelihood.
 
 Run from activated Cocoa:
     python -m pytest projects/roman_real/tests/data_vector/test_notebook_interface.py
@@ -97,8 +109,10 @@ def _notebook_chi2_impl():
         non_linear_emul=2,
     )
     nw.init_cosmolike(CLprobe="xi", with_data=True)
-    # AccuracyBoost=1 keeps the wrapper's sampling multiplier separate
-    # from the explicitly requested CAMB and native accuracy controls.
+    # AccuracyBoost is the wrapper's overall multiplier, which would also
+    # rescale CAMB and CosmoLike; 1 leaves it inactive, so the CAMB boost,
+    # k sampling and native accuracy come only from the explicit frozen
+    # settings passed below.
     chi2 = nw.get_chi2(
         omegam=point["omegam"],
         omegab=point["omegab"],

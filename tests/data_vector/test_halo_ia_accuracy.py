@@ -524,6 +524,10 @@ def worker_main(spec_json, out_path):
 
     if kind == "accuracy":
         model, point, ci = build_model(workdir, 1)
+        # Raise only the two global settings of the spec. The per-probe
+        # radial multipliers keep the likelihood's own values (1.0 when its
+        # yaml has no such key), because init_accuracy_boost resets every
+        # argument it does not receive to 1.0.
         like = model.likelihood[LIKELIHOOD]
         ci.init_accuracy_boost(
             accuracy_boost=float(spec["accuracy_boost"]),

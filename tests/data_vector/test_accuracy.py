@@ -28,6 +28,17 @@ TATT-generated data vector (written at freeze time), so the
 chi2 sits at a minimum and the delta is a stable, quadratic response
 instead of a linear one.
 
+Two more checks live in this file. test_ax99_nmodels (the N-random-models
+check) repeats the default-vs-high comparison at 50 points drawn from the
+priors of EXAMPLE_EVALUATE2.yaml (3x2pt, NLA). Its high-accuracy vectors
+are read from frozen/nmodels_example2.npz, and each delta is the
+quadratic distance (d_default - d_high)^T C^-1 (d_default - d_high)
+between the two predictions at the same point, C being the masked survey
+covariance. It is advisory too: cocoa_test_utils sets no NMODELS_LIMIT.
+TestAccuracyBoundaries runs in seconds: it checks that the compiled
+library accepts every valid integration_accuracy level and stops with a
+clear message outside [-126, 126].
+
 A high-accuracy evaluation takes minutes, not seconds: the whole file
 is far slower than the rest of the suite. To run only this file (from
 the Cocoa/ folder, cocoa environment active, start_cocoa.sh sourced):
@@ -81,16 +92,33 @@ TestAccuracyAdvisory = u.accuracy_suite(
 
 
 class TestAccuracyBoundaries(unittest.TestCase):
-    """Check native settings before any costly cosmology evaluation.
+    """Check the integration_accuracy range before any costly evaluation.
 
-    Signed levels are historical Cocoa settings: -1 is used by the
-    emulated-vector route, and the cross-bin rule keeps refining above 7.
-    Each trial imports the actual project binary in a separate process;
-    a native diagnostic exits that process without killing pytest.
+    integration_accuracy is a signed integer level; integrals use its
+    absolute value, and -1 is the level the likelihood requests on its
+    emulated-data-vector route (use_emulator = 1). The galaxy cross-bin
+    rule places min(128 + 64 L, 8192) quadrature nodes per interval at
+    level L, so it keeps refining up to L = 126, where it reaches the
+    8192-node cap. The native init_accuracy_boost therefore accepts
+    -126 <= L <= 126 and stops the process with "must be in [-126, 126]"
+    outside that range.
+
+    Each trial imports the actual project binary in a separate process
+    (subprocess.run): the native check calls exit(1), which inside
+    pytest's own process would end the whole test run.
     """
 
     def test_integration_levels(self):
-        """Accept established levels and reject values beyond the rule cap."""
+        """Accept levels inside [-126, 126] and reject 127 and -127.
+
+        The levels -1, 0, 10, 62, 126 and -126 must exit with status 0;
+        127 and -127 must exit with a nonzero status and print the native
+        message. A failure on an accepted level means the compiled library
+        rejects a valid setting; a failure on 127 or -127 means the range
+        check is missing. Look first at init_accuracy_boost in
+        cosmolike_core/cosmolike/generic_interface.cpp, then rebuild the
+        project interface.
+        """
         from pathlib import Path
         import subprocess
 
@@ -103,6 +131,10 @@ class TestAccuracyBoundaries(unittest.TestCase):
             "ci.init_accuracy_boost(accuracy_boost=1.0, "
             "integration_accuracy=int(sys.argv[2]))\n"
         )
+        # code is a small Python program run with python -c; sys.argv[1]
+        # is the interface folder and sys.argv[2] the level under test.
+        # subTest reports each level separately, so one bad level does not
+        # hide the others.
         for level in (-1, 0, 10, 62, 126, -126, 127, -127):
             with self.subTest(level=level):
                 result = subprocess.run(

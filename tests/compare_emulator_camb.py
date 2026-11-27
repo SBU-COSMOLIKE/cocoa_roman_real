@@ -1,4 +1,45 @@
-"""Compare the candidate matter emulator with CAMB at random roman_real cosmologies.
+"""Compare a candidate matter emulator with CAMB at fixed Roman real-space cosmologies.
+
+What it checks. The EMUL2 examples replace CAMB with trained emulators:
+neural networks that return the matter power spectrum and the background
+distances without solving the Boltzmann equations. At each saved cosmology
+this driver evaluates the project likelihood twice, once with CAMB (the
+reference) and once with the candidate emulator, and scores the difference
+of the two predicted data vectors (the real-space cosmic-shear or 3x2pt
+correlation functions) on the retained (unmasked) rows with the inverse
+survey covariance C^-1:
+
+    E = (d_emulator - d_CAMB)^T C^-1 (d_emulator - d_CAMB)
+
+E measures the prediction error itself. It is not the difference of two
+chi2 values against the data vector: that difference has a term linear in
+the prediction error, weighted by how far the point sits from the data, so
+it would change with the point rather than with the emulator. A point
+passes when E is below --limit (1 by default).
+
+The saved benchmark. The standard run reads tests/fisher_reference/
+(cosmic shear) or tests/fisher_reference/3x2pt/ (--probe 3x2pt). Its
+benchmark.yaml fixes the likelihood, mask, covariance, nuisance values
+and ordinary numerical settings; prior_50.txt lists 50 broad cosmologies
+drawn from the prior, and focused_25.txt lists 25 focused cosmologies drawn from
+the saved Fisher forecast (a Gaussian approximation of the posterior).
+The cosmologies satisfy 0.2 < Omega_m < 0.5 and Omega_b h^2 < 0.035
+(h = H0/100), the neutrino mass sum is fixed at 0.06 eV, and both routes
+use the plain mead2020 nonlinear model. Nuisance parameters stay at the
+benchmark values. Only the candidate emulator changes between runs, so
+two candidates are always scored on the same models. A run with other
+--configuration, --models, --seed or --points values draws or reads its
+own points from that configuration's priors, restricted to the same
+region.
+
+What a failure means. Without --advisory the exit code counts the points
+with E >= limit together with the incomplete calculations. With --advisory
+(the E5 pytest wrapper in data_vector/test_emul2.py) only an incomplete
+calculation fails: a CAMB prediction that could not be computed, a
+focused table that cannot be read, or no finite distance at all. Results,
+failed points included, go to a new directory below chains/. Read its
+summary.txt first, then distances.txt and points.txt to find the
+cosmologies with a large E.
 
 Run from activated Cocoa (one project at a time):
     python projects/roman_real/tests/compare_emulator_camb.py
@@ -8,20 +49,14 @@ Run from activated Cocoa (one project at a time):
 MPI assigns independent parameter points or Fisher columns to each rank;
 OpenMP accelerates each rank's model evaluations. Keep BLAS at one thread.
 
-The shared Cocoa test uses the numbered example's cosmological priors,
-restricted to 0.2 < Omega_m < 0.5 and Omega_b*(H0/100)^2 < 0.035, with
-mnu fixed at 0.06 eV. In the broad prior sweep, nuisance parameters stay
-at the example point. Both calculations use plain mead2020. The EMUL2
-candidate uses emulated distances and spectra.
-
 Use EMULATOR_CODE_DIR and EMULATOR_DATA_DIR to select candidate checkouts.
 COCOA_TEST_INTERFACE_DIR optionally selects an independently built native
-interface. Results, including failed points, go under chains/.
+interface.
 
-The normal command compares fixed broad and focused cosmologies and uses a
-saved Fisher reference for the contour when available. The vector test is
-independent of the Fisher diagnostic. Run check_fom_convergence.py
-separately to assess CAMB Fisher numerical settings.
+The saved Fisher reference only draws the 68% and 95% contours on the
+figure; it never enters the pass or fail decision. check_fom_convergence.py
+runs main(fisher=True) of this file: the separate CAMB-only test of the
+Fisher figure of merit (FoM), which never evaluates the emulator.
 """
 
 import argparse
@@ -54,12 +89,36 @@ from cocoa_testing import (
 
 
 def fisher_calibration_columns(model, likelihood, center, steps, mpi_comm=None):
-    """Read the prepared shear mean and differentiate its (1+m) factors.
+    """Return exact shear-calibration derivatives for the Fisher test.
+
+    The multiplicative shear calibration m_i of source bin i scales every
+    cosmic-shear pair (i, j) by (1 + m_i)(1 + m_j). The derivative with
+    respect to m_i is therefore the prepared vector divided by (1 + m_i)
+    on the rows of every pair that contains bin i (twice for the auto pair
+    i = j). It needs no new prediction and carries no finite-difference
+    noise, so the roman_M<i> columns add nothing to the FoM noise estimate.
 
     The shared Fisher driver calls this at the fiducial state. Reading the
     native vector reuses that state and makes no CAMB call. Source-bin and
-    angular-bin counts come from the initialized project likelihood.
-    Other probes and additive baryon PCs retain numerical derivatives.
+    angular-bin counts come from the initialized project likelihood. The
+    shortcut holds only for the cosmic-shear likelihood (probe "xi")
+    without baryon principal components (PCs): other probes and the
+    additive PC templates are not scaled by (1 + m_i), so they keep
+    numerical derivatives.
+
+    Arguments:
+      model      = the initialized Cobaya model.
+      likelihood = its project likelihood (source_ntomo source bins,
+                   ntheta angular bins per pair).
+      center     = the sampled parameter values of the fiducial point.
+      steps      = {name: absolute step} of the differentiated parameters;
+                   only calibration names present here get a column.
+      mpi_comm   = not used; the shared driver does not pass it.
+
+    Returns:
+      {name: (column, column)}. The shared driver expects the derivative at
+      step h and at h/2; the exact column is the same at both. An empty
+      dictionary when the shortcut does not apply.
     """
     if (likelihood.probe != "xi" or likelihood.use_baryon_pca
             or likelihood.create_baryon_pca):
@@ -67,6 +126,8 @@ def fisher_calibration_columns(model, likelihood, center, steps, mpi_comm=None):
     from cosmolike_notebook_utils.fisher import shear_calibration_derivatives
 
     # Canonical ordering matters: to_input(dict) changes Cobaya's ordering.
+    # check_sampled returns the sampled values in Cobaya's own order, and
+    # to_input maps them to every input parameter by name.
     inputs = model.parameterization.to_input(
         sampled_params_values=model.parameterization.check_sampled(center))
     names = ["roman_M" + str(i + 1) for i in range(likelihood.source_ntomo)]
@@ -83,6 +144,30 @@ def fisher_calibration_columns(model, likelihood, center, steps, mpi_comm=None):
 
 
 def main(*, fisher=False):
+    """Parse the command line and run one emulator or FoM comparison.
+
+    One parser serves two tests. With fisher=False (this file run directly,
+    or test_emul2.py E5) it compares the candidate emulator with CAMB. With
+    fisher=True (check_fom_convergence.py) it skips the emulator and runs
+    the CAMB-only FoM convergence test. Options that belong to only one of
+    the two tests are added only in that mode; set_defaults gives the other
+    mode's attributes a value so the code below can read them in both.
+
+    The standard benchmark applies when --configuration is the saved
+    benchmark.yaml, --models is 50, --seed is 137 and no --points table is
+    given. The emulator comparison then reads the saved prior_50.txt and
+    focused_25.txt instead of drawing points, so every candidate is scored
+    on the same cosmologies.
+
+    Arguments:
+      fisher = True for the FoM convergence test, False (default) for the
+               emulator comparison.
+
+    Returns:
+      nothing; the process exits with status 0 when every requested
+      comparison passed and 1 otherwise. --plot-only redraws a saved
+      comparison and exits with status 0.
+    """
     description = "Screen the CAMB Fisher FoM with one fixed stencil spacing." if fisher else __doc__
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--configuration", default=None)
@@ -125,6 +210,8 @@ def main(*, fisher=False):
     benchmark_yaml = benchmark / "benchmark.yaml"
     if args.configuration is None:
         args.configuration = str(benchmark_yaml)
+    # True when the run uses the saved benchmark yaml; only then is the
+    # saved Fisher reference the default source of the plotted contours.
     standard_configuration = (project / args.configuration).resolve() == benchmark_yaml
     # Each rank owns its Cobaya model and native state. The shared test
     # distributes different jobs and lets rank zero write combined results.
@@ -169,6 +256,13 @@ def main(*, fisher=False):
                 parser.error(f"Required benchmark table is missing: {required_table}")
     if standard_configuration and fisher_reference is None:
         fisher_reference = benchmark
+    # The 3x2pt benchmark yaml declares one joint prior per lens bin i,
+    # amplitude_cut_roman_B1_i, that keeps (A_s/A_s,fid) (b_i/b_i,fid)^2 <= 8.
+    # A_s is the primordial amplitude (sampled as As_1e9 = 1e9 A_s, with
+    # fiducial 2.1) and b_i the linear galaxy bias of lens bin i, whose
+    # fiducial values are listed in scales. The shared Fisher code accepts
+    # an external prior only when it is declared here with the same numbers,
+    # as (amplitude name, bias name, A_s fiducial, b_i fiducial, limit).
     amplitude_bias_cuts = {}
     if standard_configuration and args.probe == "3x2pt":
         scales = (1.18, 1.4, 1.55, 1.71, 1.9, 2.15, 2.52, 2.44)

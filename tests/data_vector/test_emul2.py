@@ -1,13 +1,33 @@
 """E5: hybrid matter-emulator comparison and bounded Fisher accuracy plot.
 
-Run from activated Cocoa with python -m pytest and this file's path.
-The study compares fifty prior cosmologies with CAMB, with fixed neutrino
-mass and matched nonlinear prescriptions as documented by the comparison
-CLI. Every invocation retains its vectors, diagnostics and figure under
-chains/hybrid_emulator_tests/. It uses saved benchmark priors and does not
-change frozen regression data. Missing emulator installations
-skip this test; installed numerical-pipeline failures fail it. Accuracy
-exceedances in the broad prior sample remain advisory.
+The EMUL2 examples replace CAMB with trained emulators (neural networks
+for the matter power spectrum and the background distances) while
+CosmoLike computes the likelihood as usual. E5 runs
+tests/compare_emulator_camb.py in a subprocess, once for the cosmic-shear
+benchmark (tests/fisher_reference/) and once for the full 3x2pt benchmark
+(tests/fisher_reference/3x2pt/). At the 50 broad cosmologies of each
+benchmark's prior_50.txt and the 25 focused cosmologies of its
+focused_25.txt, the driver predicts the data vector with CAMB (the
+reference) and with the candidate emulator. It scores their difference
+delta with the inverse survey covariance on the retained rows,
+E = delta^T C^-1 delta. The neutrino mass sum is fixed at 0.06 eV and both
+routes use the plain mead2020 nonlinear model.
+
+The driver runs with --advisory, so a large E is reported, not failed;
+the strict threshold check is the standalone command without --advisory
+(tests/data_vector/README.md, Hybrid-emulator accuracy test). E5 fails
+when the calculation itself is incomplete: a missing CAMB prediction, a
+focused table that cannot be read, or no finite E at all. It also fails
+when a saved table does not hold its 50 or 25 rows. A missing emulator
+installation (code or network files) skips the test.
+
+Every invocation writes its vectors, distances, status records and figure
+to a new directory below chains/hybrid_emulator_tests/; after a failure,
+read that directory's summary.txt first. The saved Fisher contours only
+decorate the figure. Nothing under tests/frozen/ changes.
+
+Run from activated Cocoa:
+    python -m pytest projects/roman_real/tests/data_vector/test_emul2.py
 """
 
 import os
@@ -18,8 +38,9 @@ import unittest
 class TestHybridEmulator(unittest.TestCase):
     """Compare the hybrid matter emulator on fixed survey benchmarks.
 
-    This uses saved benchmark priors, not frozen E1--E4 reference vectors.
-    It runs when the candidate code and networks are installed. Broad-prior
+    The points come from the saved benchmark tables, not from the frozen
+    reference state of the other tests in this folder. The test runs when
+    the candidate code and networks are installed. Broad-prior
     accuracy exceedances and individual nonfinite candidate predictions are
     advisory. Missing CAMB predictions or a comparison with no valid vectors
     fail the test. Saved Fisher contours do not affect the numerical verdict.
@@ -34,7 +55,16 @@ class TestHybridEmulator(unittest.TestCase):
         self._compare_hybrid_emulator("3x2pt")
 
     def _compare_hybrid_emulator(self, probe):
-        """Run the fixed 50 broad and 25 focused points for one probe."""
+        """Run the fixed 50 broad and 25 focused points for one probe.
+
+        Arguments:
+          probe = "shear" for tests/fisher_reference/ or "3x2pt" for
+                  tests/fisher_reference/3x2pt/; passed on as --probe.
+
+        Returns:
+          nothing; the test fails when the driver exits with a nonzero
+          status, which under --advisory means an incomplete calculation.
+        """
         from datetime import datetime, timezone
         from pathlib import Path
         import subprocess
@@ -73,12 +103,17 @@ class TestHybridEmulator(unittest.TestCase):
         environment["MKL_NUM_THREADS"] = "1"
         environment["VECLIB_MAXIMUM_THREADS"] = "1"
         print(f"E5 hybrid emulator vector accuracy ({probe}):", output, flush=True)
+        # frozen names the saved benchmark folder (fisher_reference/), not
+        # the tests/frozen/ reference state of the other tests.
         frozen = project / "tests/fisher_reference"
         if probe == "3x2pt":
             frozen /= "3x2pt"
         prior = frozen / "prior_50.txt"
         focused = frozen / "focused_25.txt"
-        # A missing row changes the denominator even when CAMB itself succeeds.
+        # The pass counts are quoted out of 50 and 25 points: a table with a
+        # missing row would change that denominator even when every CAMB
+        # evaluation succeeds. The list keeps the non-empty lines that are
+        # not the "#" column header.
         for path, count in ((prior, 50), (focused, 25)):
             rows = [s for s in path.read_text().splitlines() if s.strip() and not s.startswith("#")]
             self.assertEqual(len(rows), count, str(path))

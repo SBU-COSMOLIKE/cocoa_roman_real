@@ -9,12 +9,22 @@ also estimates the Bayesian evidence, and saves weighted samples and a
 YAML convergence record.
 
 run() of cocoa_hybrid_sampling.py (in cosmolike_core) does the work; its
-docstring explains every mode and option. From cocoa/Cocoa:
+docstring explains every mode and option. From cocoa/Cocoa, with Cocoa
+activated (start_cocoa.sh), check the setup without sampling:
+
+    python ./projects/roman_real/EXAMPLE_EMUL2_NAUTILUS2.py --check
+
+then sample:
 
     mpirun -n 2 --bind-to none python \\
         ./projects/roman_real/EXAMPLE_EMUL2_NAUTILUS2.py \\
         --nlive 1000 --neff 15000 --outroot hybrid_nautilus2
 
+--nlive is the number of live points and --neff the target number of
+effective posterior samples; --maxfeval (default 5000000) caps the total
+likelihood calls. The results go to projects/roman_real/chains/ under the
+--outroot name. An existing result is never overwritten: --resume
+continues an unfinished checkpoint with the same prefix and settings.
 The project README covers MPI runs across nodes.
 """
 
