@@ -443,8 +443,7 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
               --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
               --outroot "EXAMPLE_EMUL_PROFILE1" \
               --factor 3 --nstw 450 --numpts 10 \
-              --profile 1 \
-              --minfile="./projects/roman_real/chains/EXAMPLE_EMUL_MIN1.txt"
+              --profile ns
 
   - macOS (arm)
 
@@ -454,8 +453,11 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
               --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
               --outroot "EXAMPLE_EMUL_PROFILE1" \
               --factor 3 --nstw 450 --numpts 10 \
-              --profile 1 \
-              --minfile="./projects/roman_real/chains/EXAMPLE_EMUL_MIN1.txt"
+              --profile ns
+
+  The profile minimizes its own posterior, which includes weak Gaussian
+  priors, to find the grid center. Supply `--minfile` only for a saved
+  minimum computed with the same likelihood and priors.
 
   The argument `factor` specifies the start and end of the parameter being profiled:
 
@@ -467,6 +469,14 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
   If a parameter is poorly constrained or `cov` is not given, we recommend ${\rm factor} \ll 1$.
 
   The script of the plot below is provided at `projects/roman_real/scripts/EXAMPLE_PLOT_PROFILE2.py`
+
+  The EMUL Slurm scripts for
+  [UArizona](scripts/random_scripts_used_by_dev/EXAMPLE_EMUL_PROFILEX_UOFA.sbatch)
+  and [Stony Brook](scripts/random_scripts_used_by_dev/EXAMPLE_EMUL_PROFILEX_SBU.sbatch)
+  select the model with array task 1 (ΛCDM) or 2 ($w_0w_a$CDM).
+  Pass `--profile` with a sampled parameter name after the script path.
+  The defaults are `--profile ns` and `--factor 1`. Each task uses its
+  matching EMUL covariance and computes the grid center as above.
 
   Profile 1: `Cosmic Shear only (plus weak Gaussian priors)`
 
@@ -681,7 +691,7 @@ python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --check
         python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
 
 
-**Step :five:**: profile the first sampled parameter using that saved minimum.
+**Step :five:**: profile `ns` using that saved minimum.
 
 - Linux
 
@@ -694,12 +704,12 @@ python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --check
         --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        python ./projects/roman_real/EXAMPLE_EMUL2_PROFILE1.py --profile 0 --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_real/chains/hybrid_min1.json --outroot hybrid_profile1
+        python ./projects/roman_real/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_real/chains/hybrid_min1.json --outroot hybrid_profile1
 
 - macOS (arm)
 
       mpirun -n 12 --oversubscribe \
-        python ./projects/roman_real/EXAMPLE_EMUL2_PROFILE1.py --profile 0 --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_real/chains/hybrid_min1.json --outroot hybrid_profile1
+        python ./projects/roman_real/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_real/chains/hybrid_min1.json --outroot hybrid_profile1
 
 
 **Step :six:**: run Nautilus as an independent sampling example.
@@ -731,7 +741,7 @@ profile is therefore a penalized profile, not a pure likelihood profile.
 `--nstw` sets steps per walker per temperature. More steps and independent
 starts are needed to assess whether a minimum is reliable.
 
-`--profile` accepts a sampled-parameter name or its printed zero-based index.
+Pass a sampled parameter name with `--profile`, such as `--profile ns`.
 `--factor` gives the half-width in proposal standard deviations, clipped to
 the prior bounds. `--cov` accepts a covariance whose header lists the sampled
 parameters in order; without it, the prior covariance sets the proposal.

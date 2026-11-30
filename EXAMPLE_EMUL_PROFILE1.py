@@ -12,12 +12,14 @@ emulator's training region.
 For each value of the profiled parameter on a grid around the minimum,
 the other parameters are minimized (min_chi2 with that parameter held);
 the curve of minimized chi2 = -2 ln(posterior) against the held value is
-the profile. The minimum comes from --minfile (the output row of
-EXAMPLE_EMUL_MINIMIZE1.py) or is computed first. The grid has the
-minimum at its center and the half-width of [x0 - factor sigma,
-x0 + factor sigma] clipped to the prior bounds (sigma from --cov, a chain
-covariance, or from the prior, which caps factor at 1); --numpts sets its
-size (an odd count: 11 for --numpts 10 or 11).
+the profile. The script first finds a minimum with the profile's priors.
+An optional --minfile must store a minimum and score from that same
+objective. The grid extends factor times the proposal standard deviation
+on either side of the minimum, clipped to the prior bounds. A supplied
+--cov file must name every sampled parameter in its header. The script
+reorders its rows and columns into the profile's sampled order. Using
+the prior covariance caps factor at 1. --numpts sets the grid size
+(an odd count: 11 for --numpts 10 or 11).
 
 Output: <root>chains/<outroot>.<param>.txt, one row per grid point:
 [held value, chi2, every sampled parameter, the chi2 of each likelihood,
@@ -28,9 +30,9 @@ Run from cocoa/Cocoa with MPI, for example (one command, wrapped here):
     mpirun -n 12 --oversubscribe python ./projects/roman_real/EXAMPLE_EMUL_PROFILE1.py
         --root ./projects/roman_real/ --cov chains/EXAMPLE_EMUL_MCMC1.covmat
         --outroot EXAMPLE_EMUL_PROFILE1 --factor 3 --nstw 450 --numpts 10
-        --profile 1 --minfile ./projects/roman_real/chains/EXAMPLE_EMUL_MIN1.txt
+        --profile ns
 
---profile is the zero-based index of the parameter in the sampled order.
+--profile names a sampled parameter (default ns).
 """
 import warnings
 import os
@@ -99,13 +101,12 @@ parser.add_argument("--outroot",
                     nargs='?',
                     const=1,
                     default="test.dat")
-parser.add_argument("--profile",
-                    dest="profile",
-                    help="Which Parameter to Profile",
-                    type=int,
-                    nargs='?',
-                    const=1,
-                    default=1)
+parser.add_argument(
+    "--profile",
+    metavar="NAME",
+    default="ns",
+    help="Name of the sampled parameter to profile (default: ns)",
+)
 parser.add_argument("--factor",
                     dest="factor",
                     help="Factor that set the bounds (multiple of cov matrix)",
@@ -122,12 +123,12 @@ parser.add_argument("--numpts",
                     default=20)
 parser.add_argument("--minfile",
                     dest="minfile",
-                    help="Minimization Result",
+                    help="text minimum and score from the same profile objective",
                     nargs='?',
                     const=1)
 parser.add_argument("--cov",
                     dest="cov",
-                    help="Chain Covariance Matrix",
+                    help="proposal covariance with a header of all sampled names",
                     nargs='?',
                     const=1,
                     default=None)
@@ -462,6 +463,17 @@ theory:
 # The cobaya Model evaluates the priors and the likelihood at a point;
 # no cobaya sampler is involved.
 model = get_model(yaml_load(yaml_string))
+
+# Use Cobaya's sampled order to locate this parameter in the optimizer vectors.
+names = list(model.parameterization.sampled_params())
+if args.profile not in names:
+    sampled_names = ", ".join(names)
+    parser.error(
+        f"--profile {args.profile!r} must name a sampled parameter. "
+        f"Choose from: {sampled_names}"
+    )
+profile_index = names.index(args.profile)
+
 def chi2(p):
     """Return -2 ln(posterior) at a parameter point, priors included.
 
@@ -682,7 +694,27 @@ if __name__ == '__main__':
           cov = model.prior.covmat(ignore_external=False) # cov from prior
           factor = min(1.0, args.factor)
         else:
-          cov = np.loadtxt(args.root+args.cov)[0:model.prior.d(),0:model.prior.d()]
+          cov_path = os.path.join(args.root, args.cov)
+          with open(file=cov_path, encoding="utf-8") as cov_file:
+            header = cov_file.readline().lstrip()
+            if not header.startswith("#"):
+                raise ValueError(f"--cov {cov_path} needs a # header of parameter names")
+            cov_names = header[1:].split()
+            if len(cov_names) != len(names) or set(cov_names) != set(names):
+                raise ValueError(
+                    f"--cov {cov_path} has names {cov_names}. "
+                    f"Supply each sampled name exactly once: {names}."
+                )
+            matrix = np.loadtxt(fname=cov_file, ndmin=2)
+          expected_shape = (len(names), len(names))
+          if matrix.shape != expected_shape:
+              raise ValueError(
+                  f"--cov {cov_path} has shape {matrix.shape}. "
+                  f"Supply a square matrix with shape {expected_shape}."
+              )
+          # The chain and profile can store the same parameters in different orders.
+          cov_indices = [cov_names.index(name) for name in names]
+          cov = matrix[np.ix_(cov_indices, cov_indices)]
           factor = args.factor
         sigma = np.sqrt(np.diag(cov))
 
@@ -729,26 +761,25 @@ if __name__ == '__main__':
         # the grid is centered on the minimum with the clipped range's
         # half-width; an even number of points, plus the minimum's own value
         # inserted in the middle (index numpts//2)
-        half_range = (stop[args.profile] - start[args.profile]) / 2.0
+        half_range = (stop[profile_index] - start[profile_index]) / 2.0
        
         numpts = args.numpts-1 if args.numpts%2 == 1 else args.numpts 
       
-        param  = np.linspace(start = x0[args.profile] - half_range,
-                             stop  = x0[args.profile] + half_range,
+        param  = np.linspace(start = x0[profile_index] - half_range,
+                             stop  = x0[profile_index] + half_range,
                              num = numpts)
         numpts=numpts+1
-        param = np.insert(param, numpts//2, x0[args.profile])
+        param = np.insert(param, numpts//2, x0[profile_index])
         
         # 4th: print the profiled parameter and its grid ---------------------
-        names = list(model.parameterization.sampled_params().keys()) # Cobaya Call
         print(f"nstw (evals/Temp/walkers)={args.nstw}, "
-              f" param={names[args.profile]}\n"
+              f" param={names[profile_index]}\n"
               f"profile param values = {param}")
         
         # 5th: result rows, copies of the minimum with the profiled column set
         # to the grid; the middle row's chi2 is the minimum's ----------------
         xf = np.tile(x0, (numpts, 1))
-        xf[:,args.profile] = param
+        xf[:,profile_index] = param
 
         chi2res = np.zeros(numpts)  
         chi2res[numpts//2] = chi20
@@ -757,14 +788,14 @@ if __name__ == '__main__':
         # the previous grid point's result -----------------------------------
         tmp = np.array(xf[numpts//2,:], dtype='float64')
         for i in range(numpts//2+1,numpts): 
-            tmp[args.profile] = param[i]
+            tmp[profile_index] = param[i]
             res = prf(tmp, 
-                      fixed=args.profile,
+                      fixed=profile_index,
                       nstw=int(nstw), 
                       nwalkers=nwalkers,
                       pool=pool,
                       cov=cov)
-            xf[i,:] = np.insert(res, args.profile, param[i])
+            xf[i,:] = np.insert(res, profile_index, param[i])
             tmp = np.array(xf[i,:],dtype='float64')
             chi2res[i] = chi2(xf[i,:])
             print(f"Partial ({i+1}/{numpts}): params={tmp}, and chi2={chi2res[i]}")
@@ -772,14 +803,14 @@ if __name__ == '__main__':
         # 7th: from the middle to the left end -------------------------------
         tmp = np.array(xf[numpts//2,:], dtype='float64')
         for i in range(numpts//2-1, -1, -1):
-            tmp[args.profile] = param[i]
+            tmp[profile_index] = param[i]
             res = prf(tmp, 
-                      fixed=args.profile,
+                      fixed=profile_index,
                       nstw=int(nstw), 
                       nwalkers=nwalkers,
                       pool=pool,
                       cov=cov)
-            xf[i,:] = np.insert(res, args.profile, param[i])
+            xf[i,:] = np.insert(res, profile_index, param[i])
             tmp = np.array(xf[i,:],dtype='float64')
             chi2res[i] = chi2(xf[i,:])
             print(f"Partial ({i+1}/{numpts}): params={tmp}, and chi2={chi2res[i]}")
@@ -790,12 +821,12 @@ if __name__ == '__main__':
 
         # 9th: save [grid value, chi2, row] per grid point -------------------
         os.makedirs(os.path.dirname(f"{args.root}chains/"),exist_ok=True)
-        hd = [names[args.profile],"chi2"] + names
+        hd = [names[profile_index],"chi2"] + names
         hd = hd + list(model.info()['likelihood'].keys()) + ["prior"]
-        np.savetxt(f"{args.root}chains/{args.outroot}.{names[args.profile]}.txt",
+        np.savetxt(f"{args.root}chains/{args.outroot}.{names[profile_index]}.txt",
                    np.concatenate([np.c_[param, chi2res],xf], axis=1),
                    fmt="%.9e",
-                   header=f"nstw={args.nstw}, param={names[args.profile]}\n"+' '.join(hd),
+                   header=f"nstw={args.nstw}, param={names[profile_index]}\n"+' '.join(hd),
                    comments="# ")
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------

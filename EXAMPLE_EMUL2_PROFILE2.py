@@ -13,7 +13,7 @@ run() of cocoa_hybrid_sampling.py (in cosmolike_core) does the work; its
 docstring explains every mode and option. From cocoa/Cocoa:
 
     mpirun -n 2 --bind-to none python ./projects/roman_real/EXAMPLE_EMUL2_PROFILE2.py
-        --profile 0 --nstw 200 --numpts 11 --factor 1 --outroot hybrid_profile2
+        --profile ns --nstw 200 --numpts 11 --factor 1 --outroot hybrid_profile2
         --minfile ./projects/roman_real/chains/hybrid_min2.json
 
 The mpirun command is one line, wrapped here. The project README covers
