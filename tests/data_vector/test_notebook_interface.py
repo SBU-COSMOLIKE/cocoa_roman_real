@@ -87,11 +87,12 @@ def _notebook_chi2_impl():
     like = info["likelihood"]["roman_real.cosmic_shear"]
     camb_args = info["theory"]["camb"]["extra_args"]
     point = u.load_frozen_point(EXAMPLE)
-    # The wrapper's CAMB prescription is Takahashi with a fixed neutrino
+    # The wrapper's CAMB prescription is mead2020 with a fixed neutrino
     # mass. Fail explicitly if a future frozen fixture changes that model.
-    if camb_args["halofit_version"] != "takahashi":
-        raise AssertionError("The notebook comparison requires matched Takahashi power.")
-    if point["mnu"] != nw.mnu:
+    if camb_args["halofit_version"] != "mead2020":
+        raise AssertionError("The notebook comparison requires matched mead2020 power.")
+    # mnu is a fixed parameter of the example: its value is in params
+    if info["params"]["mnu"]["value"] != nw.mnu:
         raise AssertionError("The notebook and frozen neutrino masses differ.")
 
     nw.configure(

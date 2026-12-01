@@ -172,8 +172,11 @@ theory:
     stop_at_error: False
     use_renames: True
     extra_args:
-      halofit_version: takahashi
+      halofit_version: mead2020
       AccuracyBoost: 1.05
+      num_massive_neutrinos: 1
+      nnu: 3.046
+      standard_neutrino_neff: 3.046
       dark_energy_model: ppf
       accurate_massive_neutrino_transfers: false
       k_per_logint: 10

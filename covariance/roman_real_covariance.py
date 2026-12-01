@@ -69,7 +69,7 @@ def configuration(accuracy_boost=None, gaussian=None, **accuracy_overrides):
             "k_per_logint": 20,
             "non_linear_emul": 2,
             "lens_potential_accuracy": 1.0,
-            "halofit_version": "takahashi",
+            "halofit_version": "mead2020",
         },
 
         # n(z) files: each column gives the shape of one bin's redshift
