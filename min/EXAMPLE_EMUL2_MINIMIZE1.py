@@ -10,8 +10,8 @@ with emcee walkers at decreasing temperatures.
 run() of cocoa_hybrid_sampling.py (in cosmolike_core) does the work; its
 docstring explains every mode and option. From cocoa/Cocoa:
 
-    python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --check
-    mpirun -n 2 --bind-to none python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py
+    python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
+    mpirun -n 2 --bind-to none python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py
         --nstw 200 --outroot hybrid_min1
 
 The mpirun command is one line, wrapped here; --check only evaluates
@@ -22,10 +22,12 @@ covers MPI runs across nodes.
 from pathlib import Path
 import sys
 
-# project is this file's folder (projects/roman_real), and parents[1] of
-# it is cocoa/Cocoa: cosmolike_core, which holds cocoa_hybrid_sampling.py,
-# goes first on sys.path, Python's module search list.
-project = Path(__file__).resolve().parent
+# project = the roman_real folder: resolve() makes the path of this file
+# absolute, and parents[1] climbs two folders (parents[0] is min/,
+# parents[1] is roman_real/). core = Cocoa/external_modules/code/
+# cosmolike_core, which holds cocoa_hybrid_sampling.py; putting it
+# first on the import path (sys.path) lets the import below find it.
+project = Path(__file__).resolve().parents[1]
 core = project.parents[1]/"external_modules/code/cosmolike_core"
 sys.path.insert(0, str(core))
 

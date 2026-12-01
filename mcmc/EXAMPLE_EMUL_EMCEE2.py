@@ -24,7 +24,7 @@ posterior, the sampled parameters, chi2 = -2 ln posterior), .ranges,
 
 Run from cocoa/Cocoa with MPI, for example (one command, wrapped here):
 
-    mpirun -n 12 --oversubscribe python ./projects/roman_real/EXAMPLE_EMUL_EMCEE2.py
+    mpirun -n 12 --oversubscribe python ./projects/roman_real/mcmc/EXAMPLE_EMUL_EMCEE2.py
         --root ./projects/roman_real/ --outroot EXAMPLE_EMUL_EMCEE2
         --maxfeval 1000000
 """

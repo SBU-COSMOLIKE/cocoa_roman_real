@@ -3,7 +3,7 @@
 The likelihood is roman_real.cosmic_shear evaluated by the neural-network
 emulator of the whole cosmic-shear data vector (use_emulator: 1, NLA
 intrinsic alignments).
-Model: LCDM (w = -1 and w0 + wa = -1 fixed).
+Model: w0waCDM (w and w0pwa = w0 + wa sampled).
 Nonlinear power of the emulator's training set: Halofit (Takahashi).
 The project's CAMB and EMUL2 examples and synthetic data use mead2020,
 so chains are not comparable to them at accuracy-test precision.
@@ -29,9 +29,9 @@ the prior chi2].
 
 Run from cocoa/Cocoa with MPI, for example (one command, wrapped here):
 
-    mpirun -n 12 --oversubscribe python ./projects/roman_real/EXAMPLE_EMUL_PROFILE1.py
-        --root ./projects/roman_real/ --cov chains/EXAMPLE_EMUL_MCMC1.covmat
-        --outroot EXAMPLE_EMUL_PROFILE1 --factor 3 --nstw 450 --numpts 10
+    mpirun -n 12 --oversubscribe python ./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE2.py
+        --root ./projects/roman_real/ --cov chains/EXAMPLE_EMUL_MCMC2.covmat
+        --outroot EXAMPLE_EMUL_PROFILE2 --factor 3 --nstw 450 --numpts 10
         --profile ns
 
 --profile names a sampled parameter (default ns).
@@ -83,7 +83,7 @@ from schwimmbad import MPIPool
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
-parser = argparse.ArgumentParser(prog='EXAMPLE_EMUL_PROFILE1')
+parser = argparse.ArgumentParser(prog='EXAMPLE_EMUL_PROFILE3')
 parser.add_argument("--nstw",
                     dest="nstw",
                     help="Number of likelihood evaluations (steps) per temperature per walker",
@@ -164,6 +164,8 @@ prior:
   g3: "lambda H0: stats.norm.logpdf(H0, loc=70, scale=10.0)"
   g4: "lambda omegab: stats.norm.logpdf(omegab, loc=0.045, scale=0.012)"
   g5: "lambda omegam: stats.norm.logpdf(omegam, loc=0.3 , scale=0.25)"
+  g6: "lambda w0pwa: stats.norm.logpdf(w0pwa, loc=-1.0 , scale=1.44)"
+  g7: "lambda w: stats.norm.logpdf(w, loc=-1.0, scale=1.44)"
   g8: "lambda roman_A1_1: stats.norm.logpdf(roman_A1_1, loc=0, scale=2.5)"
   g9: "lambda roman_A1_2: stats.norm.logpdf(roman_A1_2, loc=-1.7, scale=2.5)" 
 params:
@@ -219,9 +221,25 @@ params:
     proposal: 0.02
     latex: \Omega_\mathrm{m}
   w0pwa:
-    value: -1
-  w: 
-    value: -1
+    prior:
+      min: -3 # w0 + wa > -3: below it the early phantom regime needs a costlier CAMB
+      max: -0.01
+    ref:
+      dist: norm
+      loc: -0.99
+      scale: 0.05
+    proposal: 0.05
+    latex: w_{0,\mathrm{DE}}+w_{a,\mathrm{DE}}
+  w:
+    prior:
+      min: -3
+      max: -0.01
+    ref:
+      dist: norm
+      loc: -0.99
+      scale: 0.05
+    proposal: 0.05
+    latex: w_{0,\mathrm{DE}}
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
   # Nuisance parameters below (it overwrites the default settings)

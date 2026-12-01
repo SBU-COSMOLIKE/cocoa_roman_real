@@ -131,12 +131,12 @@ and
           --mca pml ob1 --mca btl vader,tcp,self \
           --bind-to core:overload-allowed --report-bindings \
           --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-          cobaya-run ./projects/roman_real/EXAMPLE_MCMC1.yaml -f
+          cobaya-run ./projects/roman_real/mcmc/EXAMPLE_MCMC1.yaml -f
 
   - macOS (arm)
      
           mpirun -n 4 --oversubscribe \
-            cobaya-run ./projects/roman_real/EXAMPLE_MCMC1.yaml -f
+            cobaya-run ./projects/roman_real/mcmc/EXAMPLE_MCMC1.yaml -f
 
 
 # Baryonic feedback on EXAMPLE_EVALUATE1 <a name="roman_baryonic_feedback"></a>
@@ -243,12 +243,12 @@ Now, users must follow all the steps below.
           --mca pml ob1 --mca btl vader,tcp,self \
           --bind-to core:overload-allowed --report-bindings \
           --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-            cobaya-run ./projects/roman_real/EXAMPLE_EMUL_MCMC1.yaml -r
+            cobaya-run ./projects/roman_real/mcmc/EXAMPLE_EMUL_MCMC1.yaml -r
 
   - macOS (arm)
 
         mpirun -n 4 --oversubscribe \
-          cobaya-run ./projects/roman_real/EXAMPLE_EMUL_MCMC1.yaml -r
+          cobaya-run ./projects/roman_real/mcmc/EXAMPLE_EMUL_MCMC1.yaml -r
 
 - **Halofit Comparison**
 
@@ -278,12 +278,12 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
            -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
           --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
           --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
-            cobaya-run ./projects/roman_real/EXAMPLE_EMUL_POLY1.yaml -r
+            cobaya-run ./projects/roman_real/poly/EXAMPLE_EMUL_POLY1.yaml -r
 
   - macOS (arm)
 
         mpirun -n 12 --oversubscribe \
-          cobaya-run ./projects/roman_real/EXAMPLE_EMUL_POLY1.yaml -r
+          cobaya-run ./projects/roman_real/poly/EXAMPLE_EMUL_POLY1.yaml -r
 
 - **Nautilus**:
 
@@ -296,7 +296,7 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
            -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
           --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
           --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
-          python ./projects/roman_real/EXAMPLE_EMUL_NAUTILUS1.py \
+          python ./projects/roman_real/mcmc/EXAMPLE_EMUL_NAUTILUS1.py \
             --root ./projects/roman_real/ \
             --outroot "EXAMPLE_EMUL_NAUTILUS1" \
             --nlive 2048 \
@@ -307,7 +307,7 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
   - macOS (arm)
 
         mpirun -n 12 --oversubscribe \
-          python ./projects/roman_real/EXAMPLE_EMUL_NAUTILUS1.py \
+          python ./projects/roman_real/mcmc/EXAMPLE_EMUL_NAUTILUS1.py \
             --root ./projects/roman_real/ \
             --outroot "EXAMPLE_EMUL_NAUTILUS1" \
             --nlive 2048 \
@@ -350,7 +350,7 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
            -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
           --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
           --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
-          python ./projects/roman_real/EXAMPLE_EMUL_EMCEE1.py \
+          python ./projects/roman_real/mcmc/EXAMPLE_EMUL_EMCEE1.py \
             --root ./projects/roman_real/ \
             --outroot "EXAMPLE_EMUL_EMCEE1" \
             --maxfeval 1000000
@@ -358,7 +358,7 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
   - macOS (arm)
 
         mpirun -n 12 --oversubscribe \
-          python ./projects/roman_real/EXAMPLE_EMUL_EMCEE1.py \
+          python ./projects/roman_real/mcmc/EXAMPLE_EMUL_EMCEE1.py \
             --root ./projects/roman_real/ \
             --outroot "EXAMPLE_EMUL_EMCEE1" \
             --maxfeval 1000000
@@ -402,7 +402,7 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
            -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
           --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
           --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
-          python ./projects/roman_real/EXAMPLE_EMUL_MINIMIZE1.py \
+          python ./projects/roman_real/min/EXAMPLE_EMUL_MINIMIZE1.py \
             --root ./projects/roman_real/ \
             --outroot "EXAMPLE_EMUL_MIN1" \
             --nstw 450
@@ -410,7 +410,7 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
   - macOS (arm)
 
         mpirun -n 12 --oversubscribe \
-          python ./projects/roman_real/EXAMPLE_EMUL_MINIMIZE1.py \
+          python ./projects/roman_real/min/EXAMPLE_EMUL_MINIMIZE1.py \
             --root ./projects/roman_real/ \
             --outroot "EXAMPLE_EMUL_MIN1" \
             --nstw 450
@@ -438,7 +438,7 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
              -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
             --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
             --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
-            python ./projects/roman_real/EXAMPLE_EMUL_PROFILE1.py \
+            python ./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE1.py \
               --root ./projects/roman_real/ \
               --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
               --outroot "EXAMPLE_EMUL_PROFILE1" \
@@ -448,7 +448,7 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
   - macOS (arm)
 
           mpirun -n 12 --oversubscribe \
-            python ./projects/roman_real/EXAMPLE_EMUL_PROFILE1.py \
+            python ./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE1.py \
               --root ./projects/roman_real/ \
               --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
               --outroot "EXAMPLE_EMUL_PROFILE1" \
@@ -580,10 +580,10 @@ BLAS limits before importing numerical libraries.
 | Example | Configuration 1 | Configuration 2 |
 |---|---|---|
 | Fixed evaluation | [EXAMPLE_EMUL2_EVALUATE1.yaml](EXAMPLE_EMUL2_EVALUATE1.yaml) | [EXAMPLE_EMUL2_EVALUATE2.yaml](EXAMPLE_EMUL2_EVALUATE2.yaml) |
-| Cobaya MCMC | [EXAMPLE_EMUL2_MCMC1.yaml](EXAMPLE_EMUL2_MCMC1.yaml) | [EXAMPLE_EMUL2_MCMC2.yaml](EXAMPLE_EMUL2_MCMC2.yaml) |
-| Annealed minimization | [EXAMPLE_EMUL2_MINIMIZE1.py](EXAMPLE_EMUL2_MINIMIZE1.py) | [EXAMPLE_EMUL2_MINIMIZE2.py](EXAMPLE_EMUL2_MINIMIZE2.py) |
-| Parameter profile | [EXAMPLE_EMUL2_PROFILE1.py](EXAMPLE_EMUL2_PROFILE1.py) | [EXAMPLE_EMUL2_PROFILE2.py](EXAMPLE_EMUL2_PROFILE2.py) |
-| Nautilus sampling | [EXAMPLE_EMUL2_NAUTILUS1.py](EXAMPLE_EMUL2_NAUTILUS1.py) | [EXAMPLE_EMUL2_NAUTILUS2.py](EXAMPLE_EMUL2_NAUTILUS2.py) |
+| Cobaya MCMC | [EXAMPLE_EMUL2_MCMC1.yaml](mcmc/EXAMPLE_EMUL2_MCMC1.yaml) | [EXAMPLE_EMUL2_MCMC2.yaml](mcmc/EXAMPLE_EMUL2_MCMC2.yaml) |
+| Annealed minimization | [EXAMPLE_EMUL2_MINIMIZE1.py](min/EXAMPLE_EMUL2_MINIMIZE1.py) | [EXAMPLE_EMUL2_MINIMIZE2.py](min/EXAMPLE_EMUL2_MINIMIZE2.py) |
+| Parameter profile | [EXAMPLE_EMUL2_PROFILE1.py](prof/EXAMPLE_EMUL2_PROFILE1.py) | [EXAMPLE_EMUL2_PROFILE2.py](prof/EXAMPLE_EMUL2_PROFILE2.py) |
+| Nautilus sampling | [EXAMPLE_EMUL2_NAUTILUS1.py](mcmc/EXAMPLE_EMUL2_NAUTILUS1.py) | [EXAMPLE_EMUL2_NAUTILUS2.py](mcmc/EXAMPLE_EMUL2_NAUTILUS2.py) |
 
 Configuration **1** uses `roman_real.cosmic_shear`, NLA, and `example1.dataset`.
 Configuration **2** uses `roman_real.combo_3x2pt`, NLA, and `example1.dataset`.
@@ -631,12 +631,12 @@ export CUDA_VISIBLE_DEVICES=""
         --mca pml ob1 --mca btl vader,tcp,self \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        cobaya-run ./projects/roman_real/EXAMPLE_EMUL2_MCMC1.yaml
+        cobaya-run ./projects/roman_real/mcmc/EXAMPLE_EMUL2_MCMC1.yaml
 
 - macOS (arm)
 
       mpirun -n 4 --oversubscribe \
-        cobaya-run ./projects/roman_real/EXAMPLE_EMUL2_MCMC1.yaml
+        cobaya-run ./projects/roman_real/mcmc/EXAMPLE_EMUL2_MCMC1.yaml
 
 
 ### Minimization, profiles and Nautilus
@@ -667,7 +667,7 @@ export CUDA_VISIBLE_DEVICES=""
 **Step :three:**: check the hybrid setup before a long run.
 
 ```bash
-python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --check
+python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 ```
 
 **Step :four:**: search for a minimum.
@@ -683,12 +683,12 @@ python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --check
         --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
+        python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
 
 - macOS (arm)
 
       mpirun -n 12 --oversubscribe \
-        python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
+        python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
 
 
 **Step :five:**: profile `ns` using that saved minimum.
@@ -704,12 +704,12 @@ python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --check
         --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        python ./projects/roman_real/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_real/chains/hybrid_min1.json --outroot hybrid_profile1
+        python ./projects/roman_real/prof/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_real/chains/hybrid_min1.json --outroot hybrid_profile1
 
 - macOS (arm)
 
       mpirun -n 12 --oversubscribe \
-        python ./projects/roman_real/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_real/chains/hybrid_min1.json --outroot hybrid_profile1
+        python ./projects/roman_real/prof/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_real/chains/hybrid_min1.json --outroot hybrid_profile1
 
 
 **Step :six:**: run Nautilus as an independent sampling example.
@@ -725,12 +725,12 @@ python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --check
         --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        python ./projects/roman_real/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
+        python ./projects/roman_real/mcmc/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
 
 - macOS (arm)
 
       mpirun -n 12 --oversubscribe \
-        python ./projects/roman_real/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
+        python ./projects/roman_real/mcmc/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
 
 The [Nautilus proposal options](#nautilus_proposals) also apply here.
 
@@ -825,7 +825,7 @@ Omit optional CLIK exports if those variables are not set.
   -x ROOTDIR -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX \
   -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES -x OMP_DYNAMIC \
   -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CUDA_VISIBLE_DEVICES \
-  python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_multinode
+  python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_multinode
 ```
 
 For a Planck likelihood add `-x CLIK_PATH -x CLIK_DATA -x CLIK_PLUGIN` when

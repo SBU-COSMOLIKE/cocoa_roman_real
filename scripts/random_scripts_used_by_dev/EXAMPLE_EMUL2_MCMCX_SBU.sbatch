@@ -46,4 +46,4 @@ export MKL_NUM_THREADS=1
   --mca pml ob1 --mca btl vader,tcp,self \
   --bind-to core:overload-allowed --report-bindings \
   --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-  cobaya-run ./projects/roman_real/EXAMPLE_EMUL2_MCMC${SLURM_ARRAY_TASK_ID}.yaml -r
+  cobaya-run ./projects/roman_real/mcmc/EXAMPLE_EMUL2_MCMC${SLURM_ARRAY_TASK_ID}.yaml -r

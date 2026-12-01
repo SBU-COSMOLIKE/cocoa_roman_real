@@ -84,13 +84,13 @@ Hybrid examples can be checked without sampling:
 **Step :one:**: check configuration 1.
 
 ```bash
-python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE1.py --check
+python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 ```
 
 **Step :two:**: check configuration 2.
 
 ```bash
-python ./projects/roman_real/EXAMPLE_EMUL2_MINIMIZE2.py --check
+python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE2.py --check
 ```
 
 Two numerical studies of the hybrid examples have their own sections in

@@ -12,7 +12,7 @@ held value is the profile, priors included.
 run() of cocoa_hybrid_sampling.py (in cosmolike_core) does the work; its
 docstring explains every mode and option. From cocoa/Cocoa:
 
-    mpirun -n 2 --bind-to none python ./projects/roman_real/EXAMPLE_EMUL2_PROFILE1.py
+    mpirun -n 2 --bind-to none python ./projects/roman_real/prof/EXAMPLE_EMUL2_PROFILE1.py
         --profile ns --nstw 200 --numpts 11 --factor 1 --outroot hybrid_profile1
         --minfile ./projects/roman_real/chains/hybrid_min1.json
 
@@ -23,10 +23,12 @@ MPI runs across nodes.
 from pathlib import Path
 import sys
 
-# project is this file's folder (projects/roman_real), and parents[1] of
-# it is cocoa/Cocoa: cosmolike_core, which holds cocoa_hybrid_sampling.py,
-# goes first on sys.path, Python's module search list.
-project = Path(__file__).resolve().parent
+# project = the roman_real folder: resolve() makes the path of this file
+# absolute, and parents[1] climbs two folders (parents[0] is prof/,
+# parents[1] is roman_real/). core = Cocoa/external_modules/code/
+# cosmolike_core, which holds cocoa_hybrid_sampling.py; putting it
+# first on the import path (sys.path) lets the import below find it.
+project = Path(__file__).resolve().parents[1]
 core = project.parents[1]/"external_modules/code/cosmolike_core"
 sys.path.insert(0, str(core))
 

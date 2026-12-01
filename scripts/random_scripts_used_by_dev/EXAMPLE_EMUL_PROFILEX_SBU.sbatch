@@ -50,7 +50,7 @@ export MKL_NUM_THREADS=1
   --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
   --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
   --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0 --report-bindings \
-  python "./projects/roman_real/EXAMPLE_EMUL_PROFILE${profile_case}.py" \
+  python "./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE${profile_case}.py" \
     --root ./projects/roman_real/ \
     --cov "chains/EXAMPLE_EMUL_MCMC${profile_case}.covmat" \
     --outroot "EXAMPLE_EMUL_PROFILE${profile_case}" \

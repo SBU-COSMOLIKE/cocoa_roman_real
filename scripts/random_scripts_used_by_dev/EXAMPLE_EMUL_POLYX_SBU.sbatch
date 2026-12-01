@@ -45,4 +45,4 @@ export MKL_NUM_THREADS=1
   --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
   --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
   --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0 --report-bindings \
-  cobaya-run ./projects/roman_real/EXAMPLE_EMUL_POLY${SLURM_ARRAY_TASK_ID}.yaml -r
+  cobaya-run ./projects/roman_real/poly/EXAMPLE_EMUL_POLY${SLURM_ARRAY_TASK_ID}.yaml -r

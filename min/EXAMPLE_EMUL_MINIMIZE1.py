@@ -3,10 +3,10 @@
 The likelihood is roman_real.cosmic_shear evaluated by the neural-network
 emulator of the whole cosmic-shear data vector (use_emulator: 1, NLA
 intrinsic alignments; cosmolike only applies the shear calibration).
-Model: w0waCDM (w and w0pwa = w0 + wa sampled).
-Nonlinear power of the emulator's training set: HMcode2020 (CAMB's
-mead2020), the same nonlinear matter power model as the project's
-CAMB and EMUL2 examples and its synthetic data.
+Model: LCDM (w = -1 and w0 + wa = -1 fixed).
+Nonlinear power of the emulator's training set: Halofit (Takahashi).
+The project's CAMB and EMUL2 examples and synthetic data use mead2020,
+so chains are not comparable to them at accuracy-test precision.
 
 The search minimizes chi2 = -2 ln(posterior), priors included, with emcee
 walkers at decreasing temperatures (min_chi2): a reimplementation of
@@ -17,8 +17,8 @@ row of <root>chains/<outroot>.txt.
 Run from cocoa/Cocoa with MPI (rank 0 drives the search, the other ranks
 evaluate walkers), for example (one command, wrapped here):
 
-    mpirun -n 12 --oversubscribe python ./projects/roman_real/EXAMPLE_EMUL_MINIMIZE4.py
-        --root ./projects/roman_real/ --outroot EXAMPLE_EMUL_MIN4 --nstw 450
+    mpirun -n 12 --oversubscribe python ./projects/roman_real/min/EXAMPLE_EMUL_MINIMIZE1.py
+        --root ./projects/roman_real/ --outroot EXAMPLE_EMUL_MIN1 --nstw 450
 
 Options: --nstw (emcee steps per walker per temperature), --root (folder
 whose chains/ subfolder receives the output; pass it, the default names
@@ -162,25 +162,9 @@ params:
     proposal: 0.02
     latex: \Omega_\mathrm{m}
   w0pwa:
-    prior:
-      min: -3 # w0 + wa > -3: below it the early phantom regime needs a costlier CAMB
-      max: -0.01
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
-    latex: w_{0,\mathrm{DE}}+w_{a,\mathrm{DE}}
-  w:
-    prior:
-      min: -3
-      max: -0.01
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
-    latex: w_{0,\mathrm{DE}}
+    value: -1
+  w: 
+    value: -1
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
   # Nuisance parameters below (it overwrites the default settings)
@@ -401,8 +385,8 @@ theory:
     stop_at_error: True
     extra_args: 
       device: 'cuda'
-      file:  ['./projects/roman_real/emulators/nla_cosmic_shear/w0wa_hmcode2020_cs_cnn.pt']
-      extra: ['./projects/roman_real/emulators/nla_cosmic_shear/w0wa_hmcode2020_cs_cnn.h5']
+      file:  ['./projects/roman_real/emulators/nla_cosmic_shear/w0wa_takahashi_cs_cnn.pt']
+      extra: ['./projects/roman_real/emulators/nla_cosmic_shear/w0wa_takahashi_cs_cnn.h5']
       ord: [['As_1e9','ns','H0','omegab', 'omegam', 'w', 'w0pwa',
              'roman_DZ_S1','roman_DZ_S2','roman_DZ_S3','roman_DZ_S4',
              'roman_DZ_S5','roman_DZ_S6','roman_DZ_S7','roman_DZ_S8',
