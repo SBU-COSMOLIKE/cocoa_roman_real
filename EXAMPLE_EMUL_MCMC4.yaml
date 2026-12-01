@@ -1,3 +1,6 @@
+# The data-vector emulator was trained on CAMB hmcode2020 (mead2020)
+# vectors, the same nonlinear matter power model as the project's CAMB
+# and EMUL2 examples and its synthetic data.
 timing: True
 debug: False
 stop_at_error: False

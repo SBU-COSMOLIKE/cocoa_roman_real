@@ -1,6 +1,9 @@
 # Sample the Roman real-space cosmic-shear posterior with Nautilus.
 # Run with EXAMPLE_EMUL_NAUTILUS1.py; the override block below is the
 # fiducial point the driver evaluates first (from EXAMPLE_EMUL_EVALUATE1.yaml).
+# Warning: the data-vector emulator was trained on CAMB takahashi halofit
+# vectors; the project's CAMB and EMUL2 examples and synthetic data use
+# mead2020, so chains are not comparable to them at accuracy-test precision.
 likelihood:
   roman_real.cosmic_shear:
     use_emulator: 1

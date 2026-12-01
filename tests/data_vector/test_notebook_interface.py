@@ -94,6 +94,11 @@ def _notebook_chi2_impl():
     # mnu is a fixed parameter of the example: its value is in params
     if info["params"]["mnu"]["value"] != nw.mnu:
         raise AssertionError("The notebook and frozen neutrino masses differ.")
+    # w, w0pwa and the TATT-only amplitudes are fixed parameters of the
+    # example (LCDM, NLA): their values are in params, not in the point
+    for name in ("w", "w0pwa", "roman_A2_1", "roman_A2_2", "roman_BTA_1"):
+        if name not in point:
+            point[name] = info["params"][name]["value"]
 
     nw.configure(
         path=like["path"],

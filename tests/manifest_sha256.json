@@ -1,8 +1,8 @@
 {
   "_comment": "SHA-256 of every file under tests/frozen/; verified by every test before evaluating anything.",
   "files": {
-    "frozen/EXAMPLE_EVALUATE1.yaml": "d54117d66e351613f5d9167e0ada4ef3eca55d1eb6e1aa0aec5668e004881799",
-    "frozen/EXAMPLE_EVALUATE2.yaml": "076f243cf27db996752a812fc92dfc2af2359be16ce33483780c410dabeba42b",
+    "frozen/EXAMPLE_EVALUATE1.yaml": "d12050b1bfdfc4945ff05d5e2902b7b357fb164b1a7442c1ff0816c99816f6d5",
+    "frozen/EXAMPLE_EVALUATE2.yaml": "d18a5caa4756fc6f5faa3cf065a4e89feb13c19a750314e81b648af288290979",
     "frozen/data/baryon_baccoemu.dataset": "9f83b7f85d018ce8c28f0016194eb02c2c2c74184bd92267e8dd47ceab908a07",
     "frozen/data/baryon_baccoemu.modelvector": "67e6ed5626100c32a15c835ca85ea65931bd0d086f49e867f600d0892f8d6c05",
     "frozen/data/baryon_bcemu.dataset": "0b95bd9c0f318ff2bacde685c91b61ae8c7cfcd2ce242bf2af54c108b5fbfa1c",
@@ -31,11 +31,13 @@
     "frozen/data/tatt_roman_real.dataset": "d66ecdd2fd29ef5a3137fae6372d890aa4a8cae70c76743d65648cbff344ab6a",
     "frozen/data/tatt_roman_real.modelvector": "e951f0e3dcaa2422dd8b1274dc7831b506de5b4fbb2d9b618cf1e0d6830fb75c",
     "frozen/data/tatt_roman_real_ones.dataset": "39ac1c6895a20bde1ee366c9b3be81a76dfd5cacef84b76bdc035781b459fc15",
-    "frozen/frozen_config_example1.py": "3e26352df08ee364da4d466d93eac1033b47541393b4048ff8f8af9c0113c8fb",
-    "frozen/frozen_config_example2.py": "ec733776602779dc8b7d0537e98ffd71ff94f9b251c784c8ac0dd43890fb4de0",
-    "frozen/frozen_config_example2_2x2pt.py": "61f4970d59cf66bbab19872e868868d8a75b1b05a5e252c82ffa2f18a4e9ea79",
-    "frozen/halo_reference.json": "f1a04e7639f81b63a84e48eb4949356d30be3b6ecc6faf762c44ab3a05de59fa",
-    "frozen/nmodels_example2.npz": "f920af80de53ed5c7365f0f54c9f4095e885db3b68d05d7d36072174585047c1",
-    "frozen/reference_chi2.json": "29716628efda9d62268fa729b722492059c2a1ac8b7e23bfdbdc1ef57732aea0"
+    "frozen/emulator_precision/focused_25.txt": "1019470d7bcf2d2794e03e74067b2b15a5801ec785e070fec358bb08e584c117",
+    "frozen/emulator_precision/prior_50.txt": "144f5038a33977a29621ce5e69ea663872ab3659c2dfb1d2a20b67c784876391",
+    "frozen/frozen_config_example1.py": "e1e79f65fbb00403424ac2e50aa9c54f548e616442a9553d3edec1a7e178b324",
+    "frozen/frozen_config_example2.py": "45f3399b28b77caae0f2aa207c0c0f14cfb8a85555e832013c7344716437963b",
+    "frozen/frozen_config_example2_2x2pt.py": "be52162213021fa350212aee9681e67ee3812a4fb0f39b7ef311bfe59cd2795c",
+    "frozen/halo_reference.json": "84b960b06755efde24a9fca2ce4af0d81f03729ff28994071b9b9c8e455d7901",
+    "frozen/nmodels_example2.npz": "6cde924a70fe3249501908242e8ef853145851723f4f2b286910ea58ec29b5c7",
+    "frozen/reference_chi2.json": "8fe3bb2fb4223f03de86968afed061b7db7ea9b55944b9f3d74561087cb424c3"
   }
 }

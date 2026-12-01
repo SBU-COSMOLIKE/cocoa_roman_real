@@ -66,7 +66,7 @@ import cocoa_test_utils as u
 # with rank 5 and the SVD cap of 200; FKEM uses its separate cap
 # of 200. The reference metadata records the validation thread count.
 # See assertion 4 of the module docstring.
-DCHI2_MEASURED = 0.0001584491202
+DCHI2_MEASURED = 0.000134387
 
 # The shared factory (cosmolike_core/cocoa_testing_suites.py) builds
 # the class; assigning its return value to the usual module-level name

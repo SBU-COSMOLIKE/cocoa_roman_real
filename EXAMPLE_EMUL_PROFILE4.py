@@ -4,7 +4,9 @@ The likelihood is roman_real.cosmic_shear evaluated by the neural-network
 emulator of the whole cosmic-shear data vector (use_emulator: 1, NLA
 intrinsic alignments).
 Model: w0waCDM (w and w0pwa = w0 + wa sampled).
-Nonlinear power of the emulator's training set: HMcode2020.
+Nonlinear power of the emulator's training set: HMcode2020 (CAMB's
+mead2020), the same nonlinear matter power model as the project's
+CAMB and EMUL2 examples and its synthetic data.
 The yaml's prior block adds Gaussian priors on the cosmological
 parameters and the NLA amplitudes, which keep the search inside the
 emulator's training region.

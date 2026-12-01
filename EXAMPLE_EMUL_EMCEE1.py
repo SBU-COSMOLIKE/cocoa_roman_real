@@ -4,7 +4,9 @@ The likelihood is roman_real.cosmic_shear evaluated by the neural-network
 emulator of the whole cosmic-shear data vector (use_emulator: 1, NLA
 intrinsic alignments).
 Model: LCDM (w = -1 and w0 + wa = -1 fixed).
-Nonlinear power of the emulator's training set: HMcode2020.
+Nonlinear power of the emulator's training set: HMcode2020 (CAMB's
+mead2020), the same nonlinear matter power model as the project's
+CAMB and EMUL2 examples and its synthetic data.
 
 emcee is an ensemble sampler: nwalkers = max(3 ndim, number of MPI
 processes) walkers move together, each proposal built from the positions

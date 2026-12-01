@@ -1,3 +1,6 @@
+# Warning: the data-vector emulator was trained on CAMB takahashi halofit
+# vectors; the project's CAMB and EMUL2 examples and synthetic data use
+# mead2020, so chains are not comparable to them at accuracy-test precision.
 timing: True
 debug: False
 stop_at_error: False
@@ -63,26 +66,9 @@ params:
     proposal: 0.02
     latex: \Omega_\mathrm{m}
   w0pwa:
-    prior:
-      min: -3 # w0 + wa > -3: below it the early phantom regime needs a costlier CAMB
-      # Exclusive w0 + wa < -0.4 in Cobaya's float64 prior.
-      max: -0.40000000000000013
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
-    latex: w_{0,\mathrm{DE}}+w_{a,\mathrm{DE}}
-  w:
-    prior:
-      min: -1.9999999999999998
-      max: -0.01
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
-    latex: w_{0,\mathrm{DE}}
+    value: -1
+  w: 
+    value: -1
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
   # Nuisance parameters below (it overwrites the default settings)
@@ -343,7 +329,5 @@ sampler:
       roman_M8: 0.0
       roman_A1_1: 0.6
       roman_A1_2: -1.5
-      w0pwa: -1.0
-      w: -1.0
 
 output: ./projects/roman_real/chains/EXAMPLE_EMUL_EVALUATE1

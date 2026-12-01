@@ -5,6 +5,8 @@ emulator of the whole cosmic-shear data vector (use_emulator: 1, NLA
 intrinsic alignments).
 Model: w0waCDM (w and w0pwa = w0 + wa sampled).
 Nonlinear power of the emulator's training set: Halofit (Takahashi).
+The project's CAMB and EMUL2 examples and synthetic data use mead2020,
+so chains are not comparable to them at accuracy-test precision.
 The yaml's prior block adds Gaussian priors on the cosmological
 parameters and the NLA amplitudes, which keep the search inside the
 emulator's training region.

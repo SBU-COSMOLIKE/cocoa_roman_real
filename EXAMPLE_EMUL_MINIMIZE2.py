@@ -5,6 +5,8 @@ emulator of the whole cosmic-shear data vector (use_emulator: 1, NLA
 intrinsic alignments; cosmolike only applies the shear calibration).
 Model: w0waCDM (w and w0pwa = w0 + wa sampled).
 Nonlinear power of the emulator's training set: Halofit (Takahashi).
+The project's CAMB and EMUL2 examples and synthetic data use mead2020,
+so chains are not comparable to them at accuracy-test precision.
 
 The search minimizes chi2 = -2 ln(posterior), priors included, with emcee
 walkers at decreasing temperatures (min_chi2): a reimplementation of

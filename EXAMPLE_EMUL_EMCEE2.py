@@ -5,6 +5,8 @@ emulator of the whole cosmic-shear data vector (use_emulator: 1, NLA
 intrinsic alignments).
 Model: w0waCDM (w and w0pwa = w0 + wa sampled).
 Nonlinear power of the emulator's training set: Halofit (Takahashi).
+The project's CAMB and EMUL2 examples and synthetic data use mead2020,
+so chains are not comparable to them at accuracy-test precision.
 
 emcee is an ensemble sampler: nwalkers = max(3 ndim, number of MPI
 processes) walkers move together, each proposal built from the positions

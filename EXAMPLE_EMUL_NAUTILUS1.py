@@ -21,6 +21,10 @@ Writes chains/EXAMPLE_EMUL_NAUTILUS1.1.txt (weight, -log likelihood, the
 sampled parameters), .paramnames, the run record EXAMPLE_EMUL_NAUTILUS1.yaml
 and the checkpoint; an existing result is never overwritten (--outroot
 picks a new name).
+
+Warning: the data-vector emulator was trained on CAMB takahashi halofit
+vectors; the project's CAMB and EMUL2 examples and synthetic data use
+mead2020, so chains are not comparable to them at accuracy-test precision.
 """
 
 from pathlib import Path

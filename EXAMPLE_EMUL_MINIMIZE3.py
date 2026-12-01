@@ -3,8 +3,10 @@
 The likelihood is roman_real.cosmic_shear evaluated by the neural-network
 emulator of the whole cosmic-shear data vector (use_emulator: 1, NLA
 intrinsic alignments; cosmolike only applies the shear calibration).
-Model: LCDM (no w or w0pwa among the emulator inputs).
-Nonlinear power of the emulator's training set: HMcode2020.
+Model: LCDM (w = -1 and w0 + wa = -1 fixed).
+Nonlinear power of the emulator's training set: HMcode2020 (CAMB's
+mead2020), the same nonlinear matter power model as the project's
+CAMB and EMUL2 examples and its synthetic data.
 
 The search minimizes chi2 = -2 ln(posterior), priors included, with emcee
 walkers at decreasing temperatures (min_chi2): a reimplementation of
@@ -159,6 +161,10 @@ params:
       scale: 0.02
     proposal: 0.02
     latex: \Omega_\mathrm{m}
+  w0pwa:
+    value: -1
+  w: 
+    value: -1
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
   # Nuisance parameters below (it overwrites the default settings)
@@ -381,7 +387,7 @@ theory:
       device: 'cuda'
       file:  ['./projects/roman_real/emulators/nla_cosmic_shear/w0wa_hmcode2020_cs_cnn.pt']
       extra: ['./projects/roman_real/emulators/nla_cosmic_shear/w0wa_hmcode2020_cs_cnn.h5']
-      ord: [['As_1e9','ns','H0','omegab', 'omegam',
+      ord: [['As_1e9','ns','H0','omegab', 'omegam', 'w', 'w0pwa',
              'roman_DZ_S1','roman_DZ_S2','roman_DZ_S3','roman_DZ_S4',
              'roman_DZ_S5','roman_DZ_S6','roman_DZ_S7','roman_DZ_S8',
              'roman_A1_1','roman_A1_2']]
