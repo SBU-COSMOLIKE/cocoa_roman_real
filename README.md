@@ -849,18 +849,17 @@ supply the hosts and slots with the cluster's `--hostfile` or `--host` recipe.
 Emulators for Roman are stored on `emulators/`, we usually provide the YAML files used to train them. For example, datavectors required to train an emulator 
 with settings similar to
 
-    nla_cosmic_shear/w0wa_takahashi_cs_cnn.h5
     nla_cosmic_shear/w0wa_hmcode2020_cs_cnn.h5
 
 can be found at
 
-    nla_cosmic_shear/w0wa_takahashi_cs_cnn.yaml
+    nla_cosmic_shear/w0wa_hmcode2020_cs_cnn.yaml
 
 The repository `emulators_code` provides the script `dataset_generator_lensing.py` that can generate data vectors for any cosmological project. 
 
 ## Compute data vectors to train a cosmic shear data vector emulator
 
-   The script below computes data vectors for cosmic shear (NLA, $w_0w_a$ model, and Halofit).
+   The script below computes data vectors for cosmic shear (NLA, $w_0w_a$ model, and HMCode2020).
 
     "${CONDA_PREFIX}"/bin/mpirun -n 10 --oversubscribe \
     -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
@@ -873,10 +872,10 @@ The repository `emulators_code` provides the script `dataset_generator_lensing.p
       --root projects/roman_real/  \
       --fileroot emulators/nla_cosmic_shear/ \
       --nparams 10000 \
-      --yaml 'w0wa_takahashi_cs_cnn.yaml' \
-      --datavsfile 'w0wa_takahashi_dvs_train' \
-      --paramfile 'w0wa_takahashi_params_train' \
-      --failfile  'w0wa_takahashi_params_failed_train' \
+      --yaml 'w0wa_hmcode2020_cs_cnn.yaml' \
+      --datavsfile 'w0wa_hmcode2020_dvs_train' \
+      --paramfile 'w0wa_hmcode2020_params_train' \
+      --failfile  'w0wa_hmcode2020_params_failed_train' \
       --chain 0 \
       --unif 0 \
       --temp 64 \
@@ -897,18 +896,18 @@ The repository `emulators_code` provides the script `dataset_generator_lensing.p
 
 - For visualization purposes, setting `--chain 1` sets the script to generate the training parameters without computing the data vectors.
 
-- The output files are
+- The output files, in `projects/roman_real/chains/`, are
 
       # Distribution of training points ready to be plotted by GetDist
-      w0wa_params_train_cs_64.1.txt
-      w0wa_params_train_cs_64.covmat
-      w0wa_params_train_cs_64.paramnames
-      w0wa_params_train_cs_64.ranges
+      w0wa_hmcode2020_params_train_cs_64.1.txt
+      w0wa_hmcode2020_params_train_cs_64.covmat
+      w0wa_hmcode2020_params_train_cs_64.paramnames
+      w0wa_hmcode2020_params_train_cs_64.ranges
 
-      #Corresponding data vectors
-      w0wa_takahashi_nobaryon_dvs_train_cs_64.npy
+      # Corresponding data vectors
+      w0wa_hmcode2020_dvs_train_cs_64.npy
       # Training parameters in which the data vector computation failed
-      w0wa_params_failed_train_cs_64.txt
+      w0wa_hmcode2020_params_failed_train_cs_64.txt
 
 - The flags `--freqchk`, `--loadchk`, and `--append` are related to checkpoints. 
   - The option `--freqchk` sets the frequency at which the code saves checkpoints (chk).

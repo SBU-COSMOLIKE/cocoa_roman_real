@@ -1,14 +1,15 @@
 """Advisory checks NL1-NL2: Halofit vs EuclidEmulator2.
 
 The likelihood can source the nonlinear matter power from CAMB's
-Takahashi halofit (non_linear_emul: 2, the frozen contract's
-setting) or from EuclidEmulator2 (non_linear_emul: 1). Each check
-evaluates its data vector with both at ten fixed cosmologies across
-the omegam/ns/As space (NONLINEAR_COMPARISON_POINTS; every other
-parameter stays at the frozen fiducial) and reports, at each
-cosmology, the chi2 of the Halofit vector against the EE2 vector
-(delta^T C^-1 delta; the EE2 vector is that cosmology's fiducial, so
-the baseline is zero by construction).
+Halofit class, here HMCode2020 (halofit_version: mead2020;
+non_linear_emul: 2, the frozen contract's setting) or from
+EuclidEmulator2 (non_linear_emul: 1). Each check evaluates its data
+vector with both at ten fixed cosmologies across the omegam/ns/As
+space (NONLINEAR_COMPARISON_POINTS; every other parameter stays at the
+frozen fiducial) and reports, at each cosmology, the chi2 of the
+Halofit vector against the EE2 vector (delta^T C^-1 delta; the EE2
+vector is that cosmology's fiducial, so the baseline is zero by
+construction).
 
 NL1. example1 (cosmic shear): the comparison under the cosmic-shear
      masked inverse covariance.
