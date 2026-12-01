@@ -184,6 +184,14 @@ model).
 
 Cocoa contains a few transformer- and CNN-based neural network emulators capable of simulating the CMB, cosmolike outputs, matter power spectrum, and distances. We provide a few scripts that exemplify their API. To run them, users ensure the following lines are commented out in `set_installation_options.sh` before running the `setup_cocoa.sh` and `compile_cocoa.sh`. By default, these lines should be commented out, but it is worth checking.
 
+The data-vector networks in `emulators/` come in two families.
+The `*_takahashi_*` networks were trained on CAMB `takahashi` halofit
+vectors; the project's CAMB and EMUL2 examples and its synthetic data use
+`mead2020`, so chains from the Takahashi-trained examples are not
+comparable to them at accuracy-test precision. The `*_hmcode2020_*`
+networks were trained on CAMB `mead2020` (HMCode-2020) vectors, the same
+nonlinear matter power model as those examples.
+
       [Adapted from Cocoa/set_installation_options.sh shell script] 
       # insert the # symbol (i.e., unset these environmental keys  on `set_installation_options.sh`)
       #export IGNORE_EMULTRF_CODE=1              #SaraivanovZhongZhu (SZZ) transformer/CNN-based emulators
@@ -586,11 +594,14 @@ BLAS limits before importing numerical libraries.
 | Nautilus sampling | [EXAMPLE_EMUL2_NAUTILUS1.py](mcmc/EXAMPLE_EMUL2_NAUTILUS1.py) | [EXAMPLE_EMUL2_NAUTILUS2.py](mcmc/EXAMPLE_EMUL2_NAUTILUS2.py) |
 
 Configuration **1** uses `roman_real.cosmic_shear`, NLA, and `example1.dataset`.
-Configuration **2** uses `roman_real.combo_3x2pt`, NLA, and `example1.dataset`.
+Configuration **2** uses `roman_real.combo_3x2pt`, NLA, and `example1.dataset`,
+and samples w0waCDM dark energy (`w` ($`w_0`$) in $`U[-2, -0.01]`$ and `w0pwa`
+($`w_0+w_a`$) in $`U[-3, -0.4)`$); configuration 1 fixes $`w_0 = -1`$ and
+$`w_a = 0`$.
 
-The minimization, profile and Nautilus scripts read the corresponding
-`EXAMPLE_EMUL2_EVALUATE1.yaml` or `2.yaml`; `--input` selects another evaluate
-YAML. They require `cocoa_hybrid_sampling.py` from the matching shared core
+The minimization, profile and Nautilus scripts live in `min/`, `prof/` and
+`mcmc/` and read the corresponding `EXAMPLE_EMUL2_EVALUATE1.yaml` or `2.yaml`
+at the project root; `--input` selects another evaluate YAML. They require `cocoa_hybrid_sampling.py` from the matching shared core
 revision. They do not maintain separate embedded cosmologies. `--check` evaluates
 the specified fiducial and prints the sampled parameter order without sampling.
 Use an unused `--outroot` for a new run. Nautilus can continue a matching

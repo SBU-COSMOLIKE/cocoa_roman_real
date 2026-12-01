@@ -21,10 +21,13 @@ training, the hybrid emulators, tests, covariances and notebooks.
   `combo_xi_ggl`), each a .py + .yaml pair, with `params_lens.yaml` and
   `params_source.yaml`. The yaml headers document every accuracy key with its
   measured convergence.
-- EXAMPLE families at the project root: `EXAMPLE_EVALUATE1-3` (with
-  notebooks), `EXAMPLE_EVALUATE_COVARIANCE.*`, `EXAMPLE_MCMC1-5`,
-  `EXAMPLE_EMUL_*` (data-vector emulators: evaluate, MCMC, nautilus, poly,
-  minimize, profile, emcee) and `EXAMPLE_EMUL2_*` (hybrid).
+- EXAMPLE files at the project root: `EXAMPLE_EVALUATE1-2.yaml` with the
+  notebooks `EXAMPLE_EVALUATE1-3.ipynb`, `EXAMPLE_EVALUATE_COVARIANCE.*`,
+  the data-vector-emulator evaluates `EXAMPLE_EMUL_EVALUATE1-4.yaml` and the
+  hybrid evaluates `EXAMPLE_EMUL2_EVALUATE1-2.yaml`. The samplers live in
+  subfolders: mcmc/ (`EXAMPLE_MCMC1-5`, the EMUL and EMUL2 MCMC yamls,
+  NAUTILUS, EMCEE), min/ (MINIMIZE), prof/ (PROFILE) and poly/
+  (`EXAMPLE_EMUL_POLY1-2.yaml`).
 - emulators/ holds the trained data-vector emulators (`nla_cosmic_shear`,
   `nla_ggl`, `nla_wtheta`); the README's "Training Roman ML emulators"
   section documents the training; `example_chains/` archives reference
