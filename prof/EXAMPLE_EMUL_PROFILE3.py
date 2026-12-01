@@ -154,9 +154,202 @@ args, unknown = parser.parse_known_args()
 yaml_string=r"""
 likelihood:
   roman_real.cosmic_shear:
-    use_emulator: 1
+    # path: the folder with this project's data (the .dataset file and the files it names)
     path: ./external_modules/data/roman_real
-    data_file: example1.dataset # that assumes lens = source
+    # data_file: the .dataset file naming the data vector, covariance, n(z) files and mask
+    # (example1.dataset assumes the lens sample equals the source sample)
+    data_file: example1.dataset
+
+    # numerical accuracy
+    # accuracyboost: the global CosmoLike accuracy knob. It multiplies the density of
+    # CosmoLike's internal tables (redshift, wavenumber and multipole grids, and the
+    # radial grid of the non-Limber C_ell) and the k_max asked of CAMB
+    # (kmax_boltzmann x accuracyboost); above 1 it also tightens the non-Limber
+    # early-exit tolerances. Larger = more accurate, slower. The quadrature node counts
+    # are set separately (integration_accuracy)
+    accuracyboost: 1.0
+    # the options below are used only when use_emulator: 0 or 2
+    # internal_accuracyboost: resolution of CFAST-PT, the C code that computes the
+    # one-loop power spectra (TATT intrinsic alignments, nonlinear galaxy bias): it
+    # multiplies the FFTLog k grid of its convolutions. accuracyboost sets the density
+    # of the output table CosmoLike interpolates and multiplies this grid too.
+    # Larger = finer convolutions, slower
+    internal_accuracyboost: 1.0
+    # nonlimber_accuracyboost: density of the radial (comoving-distance) grid on which
+    # the exact (non-Limber) C_ell sample the galaxy kernels before the FFTLog
+    # transform, on top of accuracyboost (which multiplies it too). Thin lens bins, or
+    # an n(z) that ends between grid points, need a finer grid. It does not change the
+    # Limber C_ell or the P(k, z) tables
+    # 4 in this project: the highest source bin's n(z) ends at z = 3.99, between radial
+    # nodes at boost 1, where that bin's non-Limber correction to gamma_t is off by up
+    # to 60% (tests/data_vector/README.md);
+    # used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
+    nonlimber_accuracyboost: 4.0
+    # nonlimber_zmax: upper redshift of that radial grid (core default and minimum 4.0).
+    # Every lens and source kernel must end below it: a grid that stops inside a kernel
+    # truncates its non-Limber C_ell
+    # 4.5 in this project clears the n(z) end at z = 3.99, which a grid ending at 4.0
+    # truncates (tests/data_vector/README.md);
+    # used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
+    nonlimber_zmax: 4.5
+    # pk_z_refinement: how finely CosmoLike samples P(k, z) in redshift. CAMB (or the
+    # emulator) returns P(k, z) at a few redshifts (140 for CAMB), joined by a smooth
+    # cubic spline. Once per cosmology, CosmoLike evaluates that spline on its own,
+    # denser z grid; inside every integral it then interpolates linearly between those
+    # grid points (fast, with an error that shrinks as the grid gets denser).
+    # accuracyboost sets the grid density and pk_z_refinement multiplies it by an
+    # integer; the CAMB or emulator run itself does not change. Fourier-space C_ell feel
+    # the linear-interpolation error most: roman_fourier uses 2, real-space projects 1
+    pk_z_refinement: 1
+    # nonlimber_tolerance_gg: when galaxy clustering switches from the exact (non-Limber)
+    # C_ell to the Limber approximation. The exact C_ell is costly, and at high ell it
+    # approaches the cheap Limber one. For each lens bin, CosmoLike stops the exact
+    # calculation at the first ell where the two differ by less than this fraction
+    # (0.002 = 0.2%) and uses Limber above it. Smaller = more exact multipoles, slower;
+    # accuracyboost above 1 tightens it (accuracyboost 2 gives a third). 0 = never switch,
+    # the Fisher setting: a switch point that moves with the parameters would put a jump
+    # in the derivatives
+    # No early exit in this project: across the example priors the exit errs by up to
+    # delta chi2 = 16, almost all in gamma_t (tests/data_vector/README.md);
+    # used only when adopt_limber_gg: 0
+    nonlimber_tolerance_gg: 0.0
+    # nonlimber_tolerance_gs: the same switch for galaxy-galaxy lensing (0.01 = 1%)
+    # No early exit in this project (see nonlimber_tolerance_gg);
+    # used only when adopt_limber_gs: 0
+    nonlimber_tolerance_gs: 0.0
+    # lmax_nonlimber: the multipole where galaxy clustering and galaxy-galaxy lensing
+    # switch from the exact (non-Limber, FKEM) C_ell to the Limber approximation (core
+    # default 150): exact below it, Limber above, where Limber is accurate.
+    # Larger = more exact multipoles, slower
+    # This project caps at 200: across the example priors cap 150 errs by up to
+    # delta chi2 = 48, almost all in gamma_t (tests/data_vector/README.md);
+    # used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
+    lmax_nonlimber: 200
+    # integration_accuracy: number of quadrature nodes of the line-of-sight integrals.
+    # Each C_ell is an integral over comoving distance, computed as a weighted sum of the
+    # integrand at fixed Gauss-Legendre nodes. This integer picks the node count from a
+    # ladder that grows with the level (cosmic shear: 0 -> 96, 1 -> 128, 2 -> 256,
+    # 3 -> 512 nodes, ...; each probe has its own ladder). More nodes = more accurate, slower
+    integration_accuracy: 0
+
+    # per-probe integration multipliers (used on every route)
+    # integration_accuracy_ss: cosmic shear only: multiplies the node count the ladder
+    # gives (1.0 = unchanged, 2.0 = twice the nodes), so one probe can be refined alone
+    integration_accuracy_ss: 1.0
+    # integration_accuracy_gs: the same multiplier for galaxy-galaxy lensing
+    integration_accuracy_gs: 1.0
+    # integration_accuracy_gg: the same multiplier for galaxy clustering
+    integration_accuracy_gg: 1.0
+
+    # Limber and non-Limber choices
+    # the options below are used only when use_emulator: 0 or 2
+    # adopt_limber_gs: galaxy-galaxy lensing: 1 = Limber at every multipole,
+    # 0 = non-Limber below lmax_nonlimber
+    adopt_limber_gs: 0
+    # adopt_limber_gg: galaxy clustering: 0 = non-Limber below lmax_nonlimber,
+    # 1 = Limber at every multipole
+    adopt_limber_gg: 0
+    # include_HOD_GX: galaxy probes: 0 = perturbative galaxy bias, 1 = halo-model (HOD)
+    # galaxy power (Limber only: needs adopt_limber_gg = adopt_limber_gs = 1)
+    include_HOD_GX: 0
+    # nonlimber_lowrank_gg: method of the non-Limber galaxy clustering: 0 = FKEM (default),
+    # 1 = low-rank. FKEM computes the exact (non-Limber) C_ell with the linear P(k) only
+    # and adds the nonlinear part in the Limber approximation. For a thin lens bin that
+    # Limber part stays inaccurate up to high ell. The low-rank method keeps the full
+    # nonlinear galaxy power in the exact calculation: an SVD writes sqrt(P_g(k, z)) as
+    # a short sum of terms, each a function of k times a function of z, and FFTLog
+    # projects each term. It matters only for thin bins (width dz << 0.2); for broader
+    # bins FKEM is accurate and cheaper; used only when adopt_limber_gg: 0
+    nonlimber_lowrank_gg: 0
+    # nonlimber_lowrank_rank: number of SVD terms kept per lens bin (1-16; more = more
+    # exact, slower); used only when nonlimber_lowrank_gg: 1
+    nonlimber_lowrank_rank: 5
+    # nonlimber_lowrank_lmax: ell below which the low-rank method computes the exact C_ell
+    # (Limber above it); used only when nonlimber_lowrank_gg: 1
+    nonlimber_lowrank_lmax: 150
+
+    # table limits
+    # the options below are used only when use_emulator: 0 or 2
+    # lmax: highest multipole of CosmoLike's C_l tables. The real-space correlation
+    # functions are Legendre sums of the C_l up to this multipole; the smallest angles
+    # need the largest lmax
+    lmax: 70000
+    # kmax_boltzmann: largest wavenumber [1/Mpc] of the P(k, z) asked of CAMB (or the
+    # emulator), times accuracyboost; CosmoLike extrapolates P(k) above it. It raises
+    # the camb block's kmax when larger
+    kmax_boltzmann: 7.5
+    # growth_k: wavenumber [1/Mpc] at which the growth factor is read, as
+    # D(z)/D(0) = sqrt(P_lin(z, k)/P_lin(0, k)). With massive neutrinos and dark-energy
+    # perturbations the growth depends slightly on k; 0.05/Mpc is a sub-horizon scale,
+    # the one the users of D(z) (IA amplitudes, one-loop terms, halo model) describe
+    growth_k: 0.05
+
+    # theory route and run options
+    # use_emulator: theory route: 0 = Boltzmann code, 1 = data-vector emulators,
+    # 2 = hybrid (emulated background and P(k), CosmoLike projections)
+    use_emulator: 1
+    # debug: CosmoLike log level debug instead of info
+    debug: False
+    # the options below are used only when use_emulator: 0 or 2
+    # non_linear_emul: nonlinear P(k) on the Boltzmann route: 1 = EuclidEmulator2,
+    # 2 = halofit (the camb block's halofit_version)
+    non_linear_emul: 2
+    # external_nz_modeling: who holds the redshift distributions n(z). 0 = CosmoLike reads
+    # the n(z) files once and keeps them fixed for the whole run. 1 = Python keeps them
+    # and resends them to CosmoLike at every evaluation, so they can change with nuisance
+    # parameters. This is what PCA (principal-component) n(z) models need: each bin's n(z)
+    # is the mean shape plus a few modes, n_i(z) = nbar_i(z) + sum_j u_j U_ij(z), whose
+    # amplitudes u_j are sampled with the cosmology, so the full n(z) shape varies, not
+    # only its mean (de Souza et al. 2026, arXiv:2602.09230, for Roman). Costs a little time
+    # per evaluation; leave 0 when the n(z) is fixed or moves only by shifts
+    external_nz_modeling: 0
+
+    # intrinsic alignments
+    # the options below are used only when use_emulator: 0 or 2
+    # IA_redshift_evolution: 0 = no IA (amplitudes zero), 1 = the luminosity-function NLA
+    # amplitude (IA_NLA_LF), 2 = one amplitude per source bin, 3 = a power law in (1+z)
+    IA_redshift_evolution: 3
+    # IA_model: 0 = NLA, 1 = TATT
+    IA_model: 0
+    # IA_code: 0 = CFAST-PT (default), 1 = FAST-PT (accuracy tests only);
+    # used only when IA_model: 1
+    IA_code: 0
+
+    # baryonic feedback
+    # use_baryon_pca: marginalize baryonic feedback over the amplitudes of principal
+    # components added to the data vector (read from the .dataset's baryon_pca_file);
+    # used only when create_baryon_pca: False and external_baryon_suppression: False
+    use_baryon_pca: False
+    # the options below are used only when use_emulator: 0 or 2
+    # add_baryons_on_dv: contaminate the matter power with the hydro simulation named
+    # by which_bsims_add_on_dv;
+    # used only when create_baryon_pca: False and external_baryon_suppression: False
+    add_baryons_on_dv: False
+    # which_bsims_add_on_dv: the hydro-simulation scenario add_baryons_on_dv applies;
+    # used only when add_baryons_on_dv: True
+    which_bsims_add_on_dv: "antilles-2"
+    # create_baryon_pca: this run computes the baryon PCs from baryon_pca_select_sims
+    # and writes them to filename_baryon_pca
+    create_baryon_pca: False
+    # baryon_pca_select_sims: the simulation scenarios the PCs are built from;
+    # used only when create_baryon_pca: True
+    baryon_pca_select_sims: "antilles-2-99/antilles-101-378/antilles-380-400"
+    # filename_baryon_pca: where create_baryon_pca writes the PCs;
+    # used only when create_baryon_pca: True
+    filename_baryon_pca: "./projects/roman_real/chains/pca.txt"
+    # external_baryon_suppression: the bfmt theory block supplies the suppression S(k, z)
+    # of the nonlinear power (excludes use_baryon_pca and add_baryons_on_dv);
+    # used only when create_baryon_pca: False
+    external_baryon_suppression: False
+
+    # diagnostics
+    # print_datavector: write the theory data vector to print_datavector_file at
+    # every evaluation
+    print_datavector: False
+    # print_datavector_file: where the data vector is written;
+    # used only when print_datavector: True
+    print_datavector_file: "./projects/roman_real/chains/theory.modelvector"
+
 prior:
   # These priors are meant to prevent the sampler to wander far off training
   g1: "lambda As_1e9: stats.norm.logpdf(As_1e9, loc=2.35, scale=1.6)"
@@ -165,7 +358,8 @@ prior:
   g4: "lambda omegab: stats.norm.logpdf(omegab, loc=0.045, scale=0.012)"
   g5: "lambda omegam: stats.norm.logpdf(omegam, loc=0.3 , scale=0.25)"
   g8: "lambda roman_A1_1: stats.norm.logpdf(roman_A1_1, loc=0, scale=2.5)"
-  g9: "lambda roman_A1_2: stats.norm.logpdf(roman_A1_2, loc=-1.7, scale=2.5)" 
+  g9: "lambda roman_A1_2: stats.norm.logpdf(roman_A1_2, loc=-1.7, scale=2.5)"
+
 params:
   As_1e9:
     prior:
@@ -220,7 +414,7 @@ params:
     latex: \Omega_\mathrm{m}
   w0pwa:
     value: -1
-  w: 
+  w:
     value: -1
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
@@ -436,11 +630,14 @@ params:
       scale: 0.005
     proposal: 0.005
     latex: m_\mathrm{roman}^8
+
 theory:
+  # emul_cosmic_shear: neural emulator of the cosmic-shear data vector (use_emulator: 1)
   emul_cosmic_shear:
     path: ./cobaya/cobaya/theories/
     stop_at_error: True
-    extra_args: 
+    extra_args:
+      # device: the torch device ("cpu"; "cuda" only when asked for and available)
       device: 'cuda'
       file:  ['./projects/roman_real/emulators/nla_cosmic_shear/w0wa_hmcode2020_cs_cnn.pt']
       extra: ['./projects/roman_real/emulators/nla_cosmic_shear/w0wa_hmcode2020_cs_cnn.h5']
@@ -450,9 +647,9 @@ theory:
              'roman_A1_1','roman_A1_2']]
       fast_params: [['roman_M1','roman_M2','roman_M3','roman_M4',
                      'roman_M5','roman_M6','roman_M7','roman_M8']]
-      extrapar: [{'MLA': 'CNN', 
-                  'INT_DIM_RES': 256, 
-                  'CNN_DIM': 576, 
+      extrapar: [{'MLA': 'CNN',
+                  'INT_DIM_RES': 256,
+                  'CNN_DIM': 576,
                   'KERNEL_DIM': 21,
                   'OUTPUT_DIM': 1080}]
 """
