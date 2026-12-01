@@ -1,46 +1,68 @@
 ---
 name: roman-real-dev
 description: >-
-  Maintain the Roman real-space forecast in Cocoa. Use for emulator accuracy, cheap FoM
-  checks and numerical convergence in Cocoa/projects/roman_real.
+  Use for any work in Cocoa/projects/roman_real: likelihoods, yamls,
+  notebooks, tests, scripts, READMEs, emulators and FoM checks. Roman Space
+  Telescope 3x2pt forecast in real space.
 ---
 
-# Roman real space
+# Roman real (roman_real)
 
-## Emulator accuracy and cheap FoM tests
+Synthetic Roman 3x2pt forecast in real space: cosmic shear $\xi_\pm$,
+galaxy-galaxy lensing $\gamma_t$ and galaxy clustering $w(\theta)$, read
+through `roman_real_M1_GGL0.05.dataset`. The [README](../../../README.md)
+covers running the project, baryonic feedback, the ML emulators and their
+training, the hybrid emulators, tests, covariances and notebooks.
 
-Follow Cocoa's [emulator accuracy and cheap FoM guidance](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#emulator-accuracy-and-cheap-fom-tests-keep-their-purposes-separate).
+## Files an agent needs
 
-- EMUL2 must never calculate with CAMB, including distances, acoustic-scale
-  conversion or derived sigma8/S8. Use the existing emulators and verify
-  resolved providers and nested backends for MCMC, Nautilus, minimization,
-  profile and EMUL2 accuracy candidates. Plain CAMB references, evaluations
-  and postprocessing remain separate. A matter-only comparison that retains
-  CAMB elsewhere does not validate an EMUL2 pipeline.
-- Evaluate each candidate on the saved benchmark configuration, mask,
-  covariance, nuisance values, and fixed 50 broad and 25 focused points.
-  Reuse the saved approximate nuisance-marginalized Fisher reference.
-  Check file readability and dimensions. Keep source hashes, automatic
-  invalidation, and reference rebuilds outside the benchmark. Use ordinary
-  MCMC/chi-squared settings for both predictions. Verify the effective
-  CAMB `AccuracyBoost`, `k_per_logint` and native settings after overrides.
-  Score `delta_d.T @ C_inverse @ delta_d` with
-  `delta_d = d_emulator - d_CAMB` on the retained rows. Use the shared plot
-  with a distinct failure marker. Evaluate all valid points even when the
-  contours are approximate.
-- For the cheap FoM test, compute one full set of derivatives at the
-  project's default accuracy, including its non-Limber tolerances.
-  Marginalize nuisance parameters with the shared Fisher machinery.
-  Use a fixed relative step of 2.5% and documented absolute steps at zero.
-  The shared LSST Y1 × DESI noise estimate uses higher accuracy only for
-  the selected sensitive columns. Do not compute the remaining columns
-  afterward. Mark their corrections as unknown. For nuisance-only columns,
-  reuse theory through shared batching while refreshing the native vector.
-  Record the estimated shift and selected columns. Full refinements and
-  half-step checks belong to separate publication or convergence studies.
-- For the laptop benchmark schedule, run one project at a time with two MPI
-  ranks, four native OpenMP threads per rank and one BLAS thread. Verify
-  effective settings and the native thread count after initialization.
-  Time the benchmark and FoM test separately, recording wall time,
-  evaluation counts and fresh versus reused predictions. Keep drivers thin
-  and reuse the shared calculation and plotting functions.
+- likelihood/: `_cosmolike_prototype_base.py` plus five combos
+  (`cosmic_shear`, `combo_2x2pt`, `combo_3x2pt`, `combo_xi_gg`,
+  `combo_xi_ggl`), each a .py + .yaml pair, with `params_lens.yaml` and
+  `params_source.yaml`. The yaml headers document every accuracy key with its
+  measured convergence.
+- EXAMPLE families at the project root: `EXAMPLE_EVALUATE1-3` (with
+  notebooks), `EXAMPLE_EVALUATE_COVARIANCE.*`, `EXAMPLE_MCMC1-5`,
+  `EXAMPLE_EMUL_*` (data-vector emulators: evaluate, MCMC, nautilus, poly,
+  minimize, profile, emcee) and `EXAMPLE_EMUL2_*` (hybrid).
+- emulators/ holds the trained data-vector emulators (`nla_cosmic_shear`,
+  `nla_ggl`, `nla_wtheta`); the README's "Training Roman ML emulators"
+  section documents the training; `example_chains/` archives reference
+  chains.
+- interface/: `interface.cpp`, the compiled stub
+  `cosmolike_roman_real_interface.py` and one wrappers module
+  `cosmolike_roman_real_notebook_wrappers.py` — never a third wrapper file.
+- [tests/README.md](../../../tests/README.md) routes the sectors: data_vector/
+  (reads only the pinned `frozen/` snapshot plus `manifest_sha256.json`),
+  covariance/ (needs the covariance build) and the optional studies/. The
+  setting sequences include the galaxy-galaxy lensing exclusion list replaced
+  in one process. Run sectors in separate Python invocations, one project at
+  a time.
+- [covariance/README.md](../../../covariance/README.md) and
+  `covariance/compute_covariance.py` build the forecast covariance.
+
+## Differences from lsst_y1, with their reasons
+
+- `nonlimber_accuracyboost: 4.0` and `nonlimber_zmax: 4.5`: the highest
+  source bin's n(z) ends at z = 3.99, between boost-1 radial nodes, where its
+  non-Limber gamma_t correction is off by up to 60%; 4.5 clears the n(z) end
+  that a grid ending at 4.0 truncates (combo yaml headers,
+  tests/data_vector/README.md).
+- No non-Limber early exit (`nonlimber_tolerance_gg/gs: 0.0`): across the
+  example priors the exit errs by up to delta chi2 = 16, almost all in
+  gamma_t (combo yaml headers, tests/data_vector/README.md).
+- `lmax_nonlimber: 200`: the default cap 150 errs by up to delta chi2 = 48,
+  almost all in gamma_t (combo yaml headers, tests/data_vector/README.md).
+- The project keeps the `use_emulator: 1` data-vector-emulator route with its
+  own trained emulators in emulators/ — the Roman forecast's fast-sampling
+  path (README).
+
+## Shared guidance
+
+- Emulator accuracy and cheap FoM tests follow Cocoa's
+  [emulator accuracy and cheap FoM guidance](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#emulator-accuracy-and-cheap-fom-tests-keep-their-purposes-separate);
+  the benchmark and FoM recipes live only there.
+- Check every change against the
+  [golden rules](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#golden-rules-check-every-change-against-these).
+- C, interface and performance work follows the core
+  [cosmolike-dev skill](../../../../../external_modules/code/cosmolike_core/.claude/skills/cosmolike-dev/SKILL.md).
