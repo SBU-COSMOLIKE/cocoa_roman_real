@@ -209,7 +209,7 @@ model).
 
 # Running ML emulators <a name="roman_examples_emul"></a>
 
-Cocoa contains a few transformer- and CNN-based neural network emulators capable of simulating the CMB, cosmolike outputs, matter power spectrum, and distances. We provide a few scripts that exemplify their API. To run them, users ensure the following lines are commented out in `set_installation_options.sh` before running the `setup_cocoa.sh` and `compile_cocoa.sh`. By default, these lines should be commented out, but it is worth checking.
+Cocoa contains a few transformer- and CNN-based neural network emulators capable of simulating the CMB, cosmolike outputs, matter power spectrum, and distances. The scripts below exemplify their API. To run them, keep the following lines commented out in `set_installation_options.sh` before running `setup_cocoa.sh` and `compile_cocoa.sh`; they are commented out by default.
 
 The data-vector networks in `emulators/` come in two families.
 The `*_takahashi_*` networks were trained on CAMB `takahashi` halofit
@@ -220,28 +220,16 @@ networks were trained on CAMB `mead2020` (HMCode-2020) vectors, the same
 nonlinear matter power model as those examples.
 
       [Adapted from Cocoa/set_installation_options.sh shell script] 
-      # insert the # symbol (i.e., unset these environmental keys  on `set_installation_options.sh`)
-      #export IGNORE_EMULTRF_CODE=1              #SaraivanovZhongZhu (SZZ) transformer/CNN-based emulators
-      #export IGNORE_EMULTRF_DATA=1            
-      #export IGNORE_LIPOP_LIKELIHOOD_CODE=1     # to run EXAMPLE_EMUL_(EVALUATE/MCMC/NAUTILUS/EMCEE1).yaml
-      #export IGNORE_LIPOP_CMB_DATA=1           
-      #export IGNORE_ACTDR6_CODE=1               # to run EXAMPLE_EMUL_(EVALUATE/MCMC/NAUTILUS/EMCEE1).yaml
-      #export IGNORE_ACTDR6_DATA=1         
-      #export IGNORE_NAUTILUS_SAMPLER_CODE=1     # to run PROJECTS/EXAMPLE/EXAMPLE_EMUL_NAUTILUS1.py
-      #export IGNORE_POLYCHORD_SAMPLER_CODE=1    # to run PROJECTS/EXAMPLE/EXAMPLE_EMUL_POLY1.yaml
-      #export IGNORE_GETDIST_CODE=1              # to run EXAMPLE_TENSION_METRICS.ipynb
-      #export IGNORE_TENSIOMETER_CODE=1          # to run EXAMPLE_TENSION_METRICS.ipynb
-      
+      # keep the # symbol (i.e., leave these environmental keys unset in `set_installation_options.sh`)
+      #export IGNORE_EMULTRF_CODE=1              # SaraivanovZhongZhu (SZZ) transformer/CNN-based emulators
+      #export IGNORE_EMULTRF_DATA=1              # distance and power networks (EXAMPLE_EMUL_EVALUATE[2,4].yaml and hybrid examples)
+      #export IGNORE_NAUTILUS_SAMPLER_CODE=1     # mcmc/EXAMPLE_EMUL_NAUTILUS[1-2].py
+      #export IGNORE_POLYCHORD_SAMPLER_CODE=1    # poly/EXAMPLE_EMUL_POLY[1-2].yaml
+      #export IGNORE_GETDIST_CODE=1              # Emcee, minimizer and profile scripts, scripts/EXAMPLE_PLOT_COMPARE_CHAINS_EMUL*.py
+
 > [!TIP]
-> What if users have not configured ML-related keys before sourcing `setup_cocoa.sh`?
-> 
-> Answer: Comment the keys below before rerunning `setup_cocoa.sh`.
-> 
->     [Adapted from Cocoa/set_installation_options.sh shell script]
->     # These keys are only relevant if you run setup_cocoa multiple times
->     #export OVERWRITE_EXISTING_ALL_PACKAGES=1    
->     #export OVERWRITE_EXISTING_COSMOLIKE_CODE=1 
->     #export REDOWNLOAD_EXISTING_ALL_DATA=1
+> If one of these keys was active when `setup_cocoa.sh` ran, see the Cocoa
+> [FAQ: How can users compile a single external module (not involving Cosmolike)?](https://github.com/CosmoLike/cocoa#appendix_compile_separately)
 
 Now, users must follow all the steps below.
 
@@ -255,7 +243,7 @@ Now, users must follow all the steps below.
 
  **Step :three:** Run `cobaya-run` on the first emulator example following the commands below.
 
- - **One model evaluation**:
+- **One model evaluation**:
 
   - Linux
     
@@ -267,7 +255,7 @@ Now, users must follow all the steps below.
 
   - macOS (arm)
  
-         mpirun -n 1 --oversubscribe \
+        mpirun -n 1 --oversubscribe \
           cobaya-run ./projects/roman_real/EXAMPLE_EMUL_EVALUATE1.yaml -f
 
 ## MCMC (Metropolis-Hastings Algorithm) <a name="emul_mcmc"></a>
@@ -448,17 +436,13 @@ with the number of walkers being $n_{\rm w}={\rm max}(3n_{\rm params},n_{\rm MPI
 For proper convergence, each walker should traverse 50 times the autocorrelation length ($\tau$),
 which is provided in the header of the output chain file. A reasonable rule of thumb is to assume
 $\tau > 200$ and therefore set ${\rm maxfeval} > 10,000 \times n_{\rm w}$.
-Finally, our code sets burn-in (per walker) at $5 \times \tau$.
+Finally, the script sets burn-in (per walker) at $5 \times \tau$.
 
 With these numbers, users may ask when `Emcee` is preferable to `Metropolis-Hastings`?
-Here are a few numbers based on our `Planck CMB (l < 396) + SN + BAO + LSST-Y1` test case.
-1) `MH` achieves convergence with $n_{\rm sw} \sim 150,000$ (number of steps per walker), but only requires four walkers.
-2) `Emcee` has $\tau \sim 300$, so it requires $n_{\rm sw} \sim 15,000$ when running with $n_{\rm w}=114$.
-
-Conclusion: `Emcee` requires $\sim 3$ more evaluations in this case, but the number of evaluations per MPI worker (assuming one MPI worker per walker) is reduced by $\sim 10$.
+`Emcee` can require more evaluations in total, but its many walkers share them: with one MPI worker per walker, each worker runs fewer evaluations than one `MH` chain.
 Therefore, `Emcee` seems well-suited for chains where the evaluation of a single cosmology is time-consuming (and there is no slow/fast decomposition).
 
-What if the user runs an `Emcee` chain with `maxeval` insufficient for convergence? `Emcee` saves the chain checkpoint at `chains/outroot.h5`.
+What if the user runs an `Emcee` chain with `--maxfeval` insufficient for convergence? `Emcee` saves the chain checkpoint at `chains/outroot.h5`.
 
 ## Sampler Comparison <a name="emul_sampler_comparison"></a>
 
@@ -481,7 +465,7 @@ See [Before the large MPI examples](#emul_large_mpi) first.
 
 **Step :two:**: run the minimizer example.
 
-Our minimizer is a reimplementation of `Procoli`, developed by Karwal et al (arXiv:2401.14225) 
+The minimizer reimplements `Procoli`, developed by Karwal et al (arXiv:2401.14225).
 
 - Linux
 
@@ -517,7 +501,7 @@ The scripts that generated the plots below are provided at `scripts/EXAMPLE_PLOT
 <img width="750" height="500" alt="compare_min_roman_real" src="https://github.com/user-attachments/assets/1db89ed7-c186-4967-85a6-1f9b59e1f3ce" />
 </p>
 
-In our testing, $n_{\rm stw} \sim 250$ worked reasonably well up to $n_{\rm param} \sim \mathcal{O}(10)$.
+In the tests of these examples, $n_{\rm stw} \sim 250$ worked reasonably well up to $n_{\rm param} \sim \mathcal{O}(10)$.
 
 ## Profile <a name="emul_profile"></a>
 
@@ -537,29 +521,29 @@ The profile reads a chain covariance from the [MCMC](#emul_mcmc)
 
 - Linux
 
-        "${CONDA_PREFIX}"/bin/mpirun -n 51 --oversubscribe \
-          -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
-          -x ROOTDIR -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES \
-          -x CLIK_PLUGIN -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CLIK_PATH \
-           -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
-          --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
-          --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
-          python ./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE1.py \
-            --root ./projects/roman_real/ \
-            --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
-            --outroot "EXAMPLE_EMUL_PROFILE1" \
-            --factor 3 --nstw 450 --numpts 10 \
-            --profile ns
+      "${CONDA_PREFIX}"/bin/mpirun -n 51 --oversubscribe \
+        -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
+        -x ROOTDIR -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES \
+        -x CLIK_PLUGIN -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CLIK_PATH \
+         -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
+        --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
+        --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
+        python ./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE1.py \
+          --root ./projects/roman_real/ \
+          --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
+          --outroot "EXAMPLE_EMUL_PROFILE1" \
+          --factor 3 --nstw 450 --numpts 10 \
+          --profile ns
 
 - macOS (arm)
 
-        mpirun -n 12 --oversubscribe \
-          python ./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE1.py \
-            --root ./projects/roman_real/ \
-            --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
-            --outroot "EXAMPLE_EMUL_PROFILE1" \
-            --factor 3 --nstw 450 --numpts 10 \
-            --profile ns
+      mpirun -n 12 --oversubscribe \
+        python ./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE1.py \
+          --root ./projects/roman_real/ \
+          --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
+          --outroot "EXAMPLE_EMUL_PROFILE1" \
+          --factor 3 --nstw 450 --numpts 10 \
+          --profile ns
 
 The profile minimizes its own posterior, which includes weak Gaussian
 priors, to find the grid center. Supply `--minfile` only for a saved
@@ -572,9 +556,9 @@ The argument `factor` specifies the start and end of the parameter being profile
     start value ~ minimum value - factor*np.sqrt(np.diag(cov))
     end   value ~ minimum value + factor*np.sqrt(np.diag(cov))
 
-We advise ${\rm factor} \sim 3$ for parameters that are well constrained by the data when a covariance matrix is provided.
+Use ${\rm factor} \sim 3$ for parameters that are well constrained by the data when a covariance matrix is provided.
 If `cov` is not supplied, the code estimates one internally from the prior.
-If a parameter is poorly constrained or `cov` is not given, we recommend ${\rm factor} \ll 1$.
+If a parameter is poorly constrained or `cov` is not given, use ${\rm factor} \ll 1$.
 
 ### Slurm scripts for profiles <a name="emul_profile_slurm"></a>
 
@@ -602,7 +586,7 @@ Profile 1: `Cosmic Shear only (plus weak Gaussian priors)`
 > When running Profiles, you should not set flat priors on parameters that are not well constrained by the data. 
 > By doing that, you then risk having the minimizer select values near the boundary of parameter space. This is a big problem when using emulators, as volume near the
 > boundary will be inevitable outside the training range. You can convert a flat prior to a Gaussian one by setting the standard deviation to be $\sigma^2 = (hi - lo)^2/12$,
-> where $(lo, hi)$ are the flat prior boundaries. In our scripts, we implement a truncated Gaussian prior by adding the following prior block
+> where $(lo, hi)$ are the flat prior boundaries. The profile scripts implement a truncated Gaussian prior by adding the following prior block
 >
 >      prior:
 >        # These priors are meant to prevent the sampler to wander far off training
@@ -905,10 +889,10 @@ accuracy or posterior convergence.
 
 Details on the matter power spectrum emulator designs will be presented in the [emulator_code](https://github.com/CosmoLike/emulators_code) repository.
 
-Basically, we apply standard neural network techniques to generalize the *syren-new* Eq. 6 of [arXiv:2410.14623](https://arxiv.org/abs/2410.14623) formula for the linear power spectrum (w0waCDM with a fixed neutrino mass of $0.06$ eV) to new models, extended ranges, or higher precision. Similarly, we use networks to generalize the *syren-Halofit* LCDM nonlinear boost fit (Eq. 11 of [arXiv:2402.17492](https://arxiv.org/abs/2402.17492)).
+The networks apply standard neural network techniques to generalize the *syren-new* Eq. 6 of [arXiv:2410.14623](https://arxiv.org/abs/2410.14623) formula for the linear power spectrum (w0waCDM with a fixed neutrino mass of $0.06$ eV) to new models, extended ranges, or higher precision. Similar networks generalize the *syren-Halofit* LCDM nonlinear boost fit (Eq. 11 of [arXiv:2402.17492](https://arxiv.org/abs/2402.17492)).
 
 > [!NOTE]
-> Users can decide not to correct the *syren-new* formula for the linear power spectrum (flag in the yaml). Although we have not conducted extensive studies of the caveats of the syren-new approximation, it appears sufficient for w0waCDM forecasts when combined with the Euclid Emulator to compute the nonlinear boost.
+> Users can decide not to correct the *syren-new* formula for the linear power spectrum (flag in the yaml). The caveats of the syren-new approximation have not been studied extensively; it appears sufficient for w0waCDM forecasts when combined with the Euclid Emulator to compute the nonlinear boost.
 >
 > For back-of-the-envelope LCDM calculations (e.g., to test cosmolike features), users can also choose not to correct the *syren-Halofit* formula for the LCDM nonlinear boost (see figure below). In this case, the overhead on top of cosmolike computations is minimum, at the order of $0.01$ seconds on a macOS M2Pro laptop.
 
@@ -978,7 +962,7 @@ supply the hosts and slots with the cluster's `--hostfile` or `--host` recipe.
 
 # Training Roman ML emulators <a name="roman_train__emul"></a>
 
-Emulators for Roman are stored on `emulators/`, we usually provide the YAML files used to train them. For example, datavectors required to train an emulator 
+Emulators for Roman are stored on `emulators/`, usually next to the YAML files used to train them. For example, datavectors required to train an emulator 
 with settings similar to
 
     nla_cosmic_shear/w0wa_hmcode2020_cs_cnn.h5
@@ -1022,7 +1006,7 @@ The repository `emulators_code` provides the script `dataset_generator_lensing.p
   - The option `--unif 1` sets the sampling to follow a uniform distribution (respecting parameter boundaries set in the YAML file)
   - The option `--unif 0` sets the sampling to follow a Gaussian distribution with the following options
     -  The covariance matrix is set in the YAML file (keyword `params_covmat_file` inside the `train_args` block).
-       For example, our provided YAML selects the Fisher-based *w0wa_fisher_covmat.txt* covariance matrix
+       For example, the provided YAML selects the Fisher-based *w0wa_fisher_covmat.txt* covariance matrix
     -  Temperature reduces the curvature of the likelihood (`cov = cov/T`) and is set by `--temp` flag 
     -  The correlations of the original covariance matrix are reduced to be less than `--maxcorr`.
 

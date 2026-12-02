@@ -438,6 +438,8 @@ respectively. [Saved 3×2pt NLA contours](../fisher_reference/3x2pt/contours.jso
 Run from the activated `Cocoa/` directory with the thread settings in
 [Running the tests](#run_tests).
 
+**Compare with the saved vectors**
+
 **Step :one:** Compare the ordinary predictions with the saved vectors.
 
 ```bash
@@ -448,6 +450,8 @@ The run prints where it wrote the figure and its plotted values.
 `COCOA_ACCURACY_NMODELS_FIGURES` can set that directory.
 
 To refresh the pushed reference, use the same environment.
+
+**Refresh the saved vectors**
 
 **Step :one:** Recompute and save the 50 pushed predictions.
 
@@ -504,10 +508,10 @@ Galaxy-galaxy lensing (the test pins $\Delta\chi^2 = 0.4582$ to 5%):
   (3,3), (4,4), (2,2), (5,5), (1,1), (6,6) with 0.16, 0.16, 0.15,
   0.14, 0.10, 0.09.
 
-On 2026-09-28 the default switched from Limber to the exact
-projection: the measured $\Delta\chi^2$ was judged too large to
-absorb. The shipped data vector was regenerated with the non-Limber
-default and the frozen references were refrozen from it.
+The galaxy-galaxy lensing default is the exact projection: the
+measured $\Delta\chi^2$ is too large to absorb. The shipped data vector
+was generated with the non-Limber default and the stored references
+under `frozen/` were made from it.
 
 Galaxy clustering (the test pins $\Delta\chi^2 = 8.664$ to 5%):
 
