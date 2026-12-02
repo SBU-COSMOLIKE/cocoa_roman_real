@@ -119,7 +119,7 @@ likelihood:
     speed: 1
     non_linear_emul: 2
     external_nz_modeling: 0
-    use_emulator: false
+    use_emulator: 0
     debug: false
     IA_redshift_evolution: 3
     IA_model: 0
