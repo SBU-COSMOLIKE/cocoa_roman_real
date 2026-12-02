@@ -195,16 +195,22 @@ likelihood:
     # delta chi2 = 48, almost all in gamma_t (tests/data_vector/README.md);
     # used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
     lmax_nonlimber: 200
-    # integration_accuracy: number of quadrature nodes of the line-of-sight integrals.
+    # integration_accuracy: how many quadrature nodes the line-of-sight integrals use.
     # Each C_ell is an integral over comoving distance, computed as a weighted sum of the
-    # integrand at fixed Gauss-Legendre nodes. This integer picks the node count from a
-    # ladder that grows with the level (cosmic shear: 0 -> 96, 1 -> 128, 2 -> 256,
-    # 3 -> 512 nodes, ...; each probe has its own ladder). More nodes = more accurate, slower
+    # integrand at fixed Gauss-Legendre nodes. This integer is a level on a ladder of
+    # base node counts; every probe uses the same level, on its own ladder (cosmic
+    # shear: 0 -> 96, 1 -> 128, 2 -> 256, 3 -> 512, ...; galaxy-galaxy lensing: 0 -> 64,
+    # then the same). More nodes = more accurate, slower. accuracyboost, the global
+    # knob for CosmoLike's tables, does not change these node counts
     integration_accuracy: 0
 
     # per-probe integration multipliers (used on every route)
-    # integration_accuracy_ss: cosmic shear only: multiplies the node count the ladder
-    # gives (1.0 = unchanged, 2.0 = twice the nodes), so one probe can be refined alone
+    # A probe's node count is its ladder count times its own multiplier, rounded up:
+    #   nodes = base(integration_accuracy) x integration_accuracy_<probe>
+    # integration_accuracy refines every probe at once; a multiplier refines one probe
+    # alone (integration_accuracy_gs: 2.0 at level 0 gives galaxy-galaxy lensing 128
+    # nodes and leaves the other probes unchanged). 1.0 = the ladder count
+    # integration_accuracy_ss: the multiplier for cosmic shear
     integration_accuracy_ss: 1.0
     # integration_accuracy_gs: the same multiplier for galaxy-galaxy lensing
     integration_accuracy_gs: 1.0
@@ -219,9 +225,6 @@ likelihood:
     # adopt_limber_gg: galaxy clustering: 0 = non-Limber below lmax_nonlimber,
     # 1 = Limber at every multipole
     adopt_limber_gg: 0
-    # include_HOD_GX: galaxy probes: 0 = perturbative galaxy bias, 1 = halo-model (HOD)
-    # galaxy power (Limber only: needs adopt_limber_gg = adopt_limber_gs = 1)
-    include_HOD_GX: 0
     # nonlimber_lowrank_gg: method of the non-Limber galaxy clustering: 0 = FKEM (default),
     # 1 = low-rank. FKEM computes the exact (non-Limber) C_ell with the linear P(k) only
     # and adds the nonlinear part in the Limber approximation. For a thin lens bin that
