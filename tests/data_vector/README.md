@@ -842,36 +842,45 @@ joint rung of the `--ladder` runs:
 | CAMB `AccuracyBoost` (cosmic shear) | 1.05 | 2 |
 | CAMB `AccuracyBoost` (3×2pt) | 1.1 | 2 |
 | CAMB `k_per_logint` | 15 | 50 |
+| Non-Limber early exit (`nonlimber_tolerance_gg`, `_gs`) | 0, 0 (already off) | off (0, 0) |
 
-Measured with the `--ladder` runs (saved records:
-[shear](../frozen/fom_ladder_shear.tsv),
-[3×2pt](../frozen/fom_ladder_3x2pt.tsv)). Each run gives three FoM
+**How it differs from the examples.** The Fisher setting raises the
+CosmoLike controls and CAMB together (CAMB `AccuracyBoost` 1.05 or 1.1 →
+2 and `k_per_logint` 15 → 50), and it keeps the non-Limber early exit
+off for every derivative (the examples already set it off), because a
+switch multipole that moves with the parameters puts steps into the
+finite-difference derivatives ([non-Limber early-exit
+checks](#nonlimber_tolerance)).
+
+The `--ladder` runs fill the table below. Each run gives three FoM
 targets from one Fisher matrix: $`(w_0,w_a)`$; $`(10^9 A_s,\Omega_m)`$
 with $`w_0,w_a`$ marginalized; and $`(10^9 A_s,\Omega_m)`$ in ΛCDM, with
-$`w_0=-1`$, $`w_a=0`$ fixed. A negative entry means the coarser setting
-overestimates the FoM. The last step, between the two highest rungs,
-decides the pass (below 1%).
+$`w_0=-1`$, $`w_a=0`$ fixed. The column "MCMC settings as run (early
+exit on) → Fisher setting" compares the full Fisher matrix at the MCMC
+settings exactly as an MCMC uses them, early exit included, with the
+Fisher setting: it is the test of whether the MCMC settings are enough
+for Fisher. Every ladder rung, Default included, runs with the early
+exit off, so the column "Examples (early exit off) → Fisher setting"
+measures only the accuracy controls. The ladder raises CAMB and
+CosmoLike together, so the table does not separate CAMB's own share. A
+negative entry means the coarser setting overestimates the FoM. The last
+step, between the two highest rungs, decides the pass (below 1%).
 
-| Probe | FoM pair | Examples → Fisher setting | Fisher setting → next rung | Last step |
-| --- | --- | ---: | ---: | ---: |
-| shear | $`(w_0,w_a)`$ | −0.021% | −2.6×10⁻³% | +1.1×10⁻⁴% |
-| shear | $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | −0.19% | −2.4×10⁻³% | +1.5×10⁻⁴% |
-| shear | $`(10^9 A_s,\Omega_m)`$, ΛCDM | −0.18% | −3.8×10⁻⁴% | +7.0×10⁻⁵% |
-| 3×2pt | $`(w_0,w_a)`$ | −0.038% | −7.9×10⁻³% | +3.4×10⁻⁴% |
-| 3×2pt | $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | −0.025% | −4.9×10⁻³% | +2.2×10⁻⁴% |
-| 3×2pt | $`(10^9 A_s,\Omega_m)`$, ΛCDM | −0.015% | −3.1×10⁻³% | +1.4×10⁻⁴% |
+| Probe | FoM pair | MCMC settings as run (early exit on) → Fisher setting | Examples (early exit off) → Fisher setting | Fisher setting → next rung | Last step |
+| --- | --- | ---: | ---: | ---: | ---: |
+| shear | $`(w_0,w_a)`$ | pending | pending (rerun on the HMCode2020 benchmark) | pending | pending |
+| shear | $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | pending | pending (rerun on the HMCode2020 benchmark) | pending | pending |
+| shear | $`(10^9 A_s,\Omega_m)`$, ΛCDM | pending | pending (rerun on the HMCode2020 benchmark) | pending | pending |
+| 3×2pt | $`(w_0,w_a)`$ | pending | pending (rerun on the HMCode2020 benchmark) | pending | pending |
+| 3×2pt | $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | pending | pending (rerun on the HMCode2020 benchmark) | pending | pending |
+| 3×2pt | $`(10^9 A_s,\Omega_m)`$, ΛCDM | pending | pending (rerun on the HMCode2020 benchmark) | pending | pending |
 
-The Fisher setting is converged: above it the FoM moves by at most
-7.9×10⁻³%, far below the 1% limit. For this project the example settings
-would also have been good enough: their largest FoM change is −0.19%
-(shear, $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free). Fisher matrices
-still use the Fisher setting.
-
-The runs evaluate the frozen benchmark of
-[`fisher_reference/`](../fisher_reference), which has the accuracy
-settings of the examples but Halofit (`takahashi`) as nonlinear model,
-while the examples use HMCode2020. The entries are numerical-convergence
-ratios, which that change of nonlinear model is not expected to move.
+Fisher matrices never use the MCMC example settings as they are: the
+early exit is off for every derivative and the accuracy controls, CAMB
+included, are raised to the Fisher setting. How much the raised controls
+change the FoM of this project, and how much it moves above the Fisher
+setting, are pending: the ladders ran on a benchmark with Halofit
+(`takahashi`) and are rerun on the HMCode2020 benchmark.
 
 The rest of this section explains the estimate and the commands.
 
