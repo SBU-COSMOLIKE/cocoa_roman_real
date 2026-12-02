@@ -1,9 +1,32 @@
 # Table of contents <a name="table_of_contents"></a>
 
 1. [Running Cosmolike projects (Basic instructions)](#roman_running_cosmolike_projects)
+    1. [Jupyter notebooks](#running_notebooks)
+    2. [Running the examples](#running_examples)
 2. [Baryonic feedback on EXAMPLE_EVALUATE1](#roman_baryonic_feedback)
 3. [Running ML emulators](#roman_examples_emul)
+    1. [MCMC (Metropolis-Hastings Algorithm)](#emul_mcmc)
+    2. [Halofit Comparison](#emul_halofit_comparison)
+    3. [Before the large MPI examples](#emul_large_mpi)
+    4. [PolyChord](#emul_polychord)
+    5. [Nautilus](#emul_nautilus)
+        1. [Nautilus proposal options](#nautilus_proposals)
+    6. [Emcee](#emul_emcee)
+    7. [Sampler Comparison](#emul_sampler_comparison)
+    8. [Global Minimizer](#emul_minimizer)
+        1. [Minimizer convergence](#emul_minimizer_convergence)
+    9. [Profile](#emul_profile)
+        1. [The profile range](#emul_profile_range)
+        2. [Slurm scripts for profiles](#emul_profile_slurm)
+        3. [Profile figures](#emul_profile_figures)
+        4. [Priors for profiles](#emul_profile_priors)
 4. [Running Hybrid Cosmolike-ML emulators](#roman_examples_emul2)
+    1. [Hybrid example files](#emul2_example_files)
+    2. [Cobaya MCMC](#emul2_mcmc)
+    3. [Minimization and profiles](#emul2_min_profiles)
+    4. [Nautilus](#emul2_nautilus)
+    5. [Emulator design and optional approximations](#emul2_design)
+    6. [MPI across nodes](#mpi_across_nodes)
 5. [Training Roman ML emulators](#roman_train__emul)
 6. [Unit tests](#unit_tests)
 7. [Computing covariances](#computing_covariances)
@@ -51,8 +74,10 @@ From `Cocoa/Readme` instructions:
 >
 >       source ./projects/roman_real/scripts/compile_roman_real.sh
 
+### Jupyter notebooks <a name="running_notebooks"></a>
+
 > [!TIP]
-> Assuming Cocoa is installed on a local (not remote!) machine, type the command below after step 2️⃣ to run Jupyter Notebooks.
+> Assuming Cocoa is installed on a local (not remote!) machine, type the command below after Step :two: of [Running the examples](#running_examples) to run Jupyter Notebooks.
 >
 >     jupyter notebook --no-browser --port=8888
 >
@@ -77,6 +102,8 @@ From `Cocoa/Readme` instructions:
 > Fisher-forecast helpers. The notebooks keep only what is specific to
 > this project: fiducial values, the compiled-interface calls, and thin
 > wrappers binding them to the shared functions.
+
+### Running the examples <a name="running_examples"></a>
 
 To run the example
 
@@ -243,28 +270,39 @@ Now, users must follow all the steps below.
          mpirun -n 1 --oversubscribe \
           cobaya-run ./projects/roman_real/EXAMPLE_EMUL_EVALUATE1.yaml -f
 
-- **MCMC (Metropolis-Hastings Algorithm)**:
+## MCMC (Metropolis-Hastings Algorithm) <a name="emul_mcmc"></a>
 
-  - Linux
-    
-        "${CONDA_PREFIX}"/bin/mpirun -n 4 --oversubscribe \
-          --mca pml ob1 --mca btl vader,tcp,self \
-          --bind-to core:overload-allowed --report-bindings \
-          --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-            cobaya-run ./projects/roman_real/mcmc/EXAMPLE_EMUL_MCMC1.yaml -r
+We assume Cocoa is activated (`source start_cocoa.sh`), the shell is
+Bash, and the current folder is `cocoa/Cocoa/`.
 
-  - macOS (arm)
+**Step :one:**: Ensure OpenMP is **OFF**.
 
-        mpirun -n 4 --oversubscribe \
+    export OMP_NUM_THREADS=1
+
+**Step :two:**: run `cobaya-run` on the MCMC example.
+
+- Linux
+
+      "${CONDA_PREFIX}"/bin/mpirun -n 4 --oversubscribe \
+        --mca pml ob1 --mca btl vader,tcp,self \
+        --bind-to core:overload-allowed --report-bindings \
+        --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
           cobaya-run ./projects/roman_real/mcmc/EXAMPLE_EMUL_MCMC1.yaml -r
 
-- **Halofit Comparison**
+- macOS (arm)
 
-  The scripts that generated the plots below are provided at `scripts/EXAMPLE_PLOT_COMPARE_CHAINS_EMUL[1-4].py`.
+      mpirun -n 4 --oversubscribe \
+        cobaya-run ./projects/roman_real/mcmc/EXAMPLE_EMUL_MCMC1.yaml -r
 
-  <p align="center">
-  <img width="750" height="750" alt="project_roman_real_plot_halofit_comparison_1" src="https://github.com/user-attachments/assets/e9779555-e27c-4d19-a1f0-0533267762ab" />
-  </p>
+## Halofit Comparison <a name="emul_halofit_comparison"></a>
+
+The scripts that generated the plots below are provided at `scripts/EXAMPLE_PLOT_COMPARE_CHAINS_EMUL[1-4].py`.
+
+<p align="center">
+<img width="750" height="750" alt="project_roman_real_plot_halofit_comparison_1" src="https://github.com/user-attachments/assets/e9779555-e27c-4d19-a1f0-0533267762ab" />
+</p>
+
+## Before the large MPI examples <a name="emul_large_mpi"></a>
 
 For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
 
@@ -275,55 +313,77 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
 > up the CPU, but its detection can be fooled. Adding `--mca mpi_yield_when_idle 1` forces
 > that behavior; it is harmless otherwise.
 
-- **PolyChord**:
+## PolyChord <a name="emul_polychord"></a>
 
-  - Linux
-    
-        "${CONDA_PREFIX}"/bin/mpirun -n 90 --oversubscribe \
-          -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
-          -x ROOTDIR -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES \
-          -x CLIK_PLUGIN -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CLIK_PATH \
-           -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
-          --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
-          --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
-            cobaya-run ./projects/roman_real/poly/EXAMPLE_EMUL_POLY1.yaml -r
+We assume Cocoa is activated (`source start_cocoa.sh`), the shell is
+Bash, and the current folder is `cocoa/Cocoa/`.
 
-  - macOS (arm)
+See [Before the large MPI examples](#emul_large_mpi) first.
 
-        mpirun -n 12 --oversubscribe \
+**Step :one:**: Ensure OpenMP is **OFF**.
+
+    export OMP_NUM_THREADS=1
+
+**Step :two:**: run `cobaya-run` on the PolyChord example.
+
+- Linux
+
+      "${CONDA_PREFIX}"/bin/mpirun -n 90 --oversubscribe \
+        -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
+        -x ROOTDIR -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES \
+        -x CLIK_PLUGIN -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CLIK_PATH \
+         -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
+        --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
+        --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
           cobaya-run ./projects/roman_real/poly/EXAMPLE_EMUL_POLY1.yaml -r
 
-- **Nautilus**:
+- macOS (arm)
 
-  - Linux
-    
-        "${CONDA_PREFIX}"/bin/mpirun -n 90 --oversubscribe \
-          -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
-          -x ROOTDIR -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES \
-          -x CLIK_PLUGIN -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CLIK_PATH \
-           -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
-          --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
-          --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
-          python ./projects/roman_real/mcmc/EXAMPLE_EMUL_NAUTILUS1.py \
-            --root ./projects/roman_real/ \
-            --outroot "EXAMPLE_EMUL_NAUTILUS1" \
-            --nlive 2048 \
-            --neff 15000 \
-            --flive 0.01 \
-            --nnetworks 5
+      mpirun -n 12 --oversubscribe \
+        cobaya-run ./projects/roman_real/poly/EXAMPLE_EMUL_POLY1.yaml -r
 
-  - macOS (arm)
+## Nautilus <a name="emul_nautilus"></a>
 
-        mpirun -n 12 --oversubscribe \
-          python ./projects/roman_real/mcmc/EXAMPLE_EMUL_NAUTILUS1.py \
-            --root ./projects/roman_real/ \
-            --outroot "EXAMPLE_EMUL_NAUTILUS1" \
-            --nlive 2048 \
-            --neff 15000 \
-            --flive 0.01 \
-            --nnetworks 5
+We assume Cocoa is activated (`source start_cocoa.sh`), the shell is
+Bash, and the current folder is `cocoa/Cocoa/`.
 
-<a name="nautilus_proposals"></a>
+See [Before the large MPI examples](#emul_large_mpi) first.
+
+**Step :one:**: Ensure OpenMP is **OFF**.
+
+    export OMP_NUM_THREADS=1
+
+**Step :two:**: run the Nautilus example.
+
+- Linux
+
+      "${CONDA_PREFIX}"/bin/mpirun -n 90 --oversubscribe \
+        -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
+        -x ROOTDIR -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES \
+        -x CLIK_PLUGIN -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CLIK_PATH \
+         -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
+        --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
+        --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
+        python ./projects/roman_real/mcmc/EXAMPLE_EMUL_NAUTILUS1.py \
+          --root ./projects/roman_real/ \
+          --outroot "EXAMPLE_EMUL_NAUTILUS1" \
+          --nlive 2048 \
+          --neff 15000 \
+          --flive 0.01 \
+          --nnetworks 5
+
+- macOS (arm)
+
+      mpirun -n 12 --oversubscribe \
+        python ./projects/roman_real/mcmc/EXAMPLE_EMUL_NAUTILUS1.py \
+          --root ./projects/roman_real/ \
+          --outroot "EXAMPLE_EMUL_NAUTILUS1" \
+          --nlive 2048 \
+          --neff 15000 \
+          --flive 0.01 \
+          --nnetworks 5
+
+### Nautilus proposal options <a name="nautilus_proposals"></a>
 
 > [!Warning]
 > A Nautilus proposal is a candidate parameter point. Nautilus can reject
@@ -347,10 +407,136 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
 > Both options control proposal generation. Nautilus checks that the
 > likelihood and priors match the saved input on resume.
 
-- **Emcee**:
+## Emcee <a name="emul_emcee"></a>
 
-  - Linux
-    
+We assume Cocoa is activated (`source start_cocoa.sh`), the shell is
+Bash, and the current folder is `cocoa/Cocoa/`.
+
+See [Before the large MPI examples](#emul_large_mpi) first.
+
+**Step :one:**: Ensure OpenMP is **OFF**.
+
+    export OMP_NUM_THREADS=1
+
+**Step :two:**: run the Emcee example.
+
+- Linux
+
+      "${CONDA_PREFIX}"/bin/mpirun -n 51 --oversubscribe \
+        -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
+        -x ROOTDIR -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES \
+        -x CLIK_PLUGIN -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CLIK_PATH \
+         -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
+        --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
+        --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
+        python ./projects/roman_real/mcmc/EXAMPLE_EMUL_EMCEE1.py \
+          --root ./projects/roman_real/ \
+          --outroot "EXAMPLE_EMUL_EMCEE1" \
+          --maxfeval 1000000
+
+- macOS (arm)
+
+      mpirun -n 12 --oversubscribe \
+        python ./projects/roman_real/mcmc/EXAMPLE_EMUL_EMCEE1.py \
+          --root ./projects/roman_real/ \
+          --outroot "EXAMPLE_EMUL_EMCEE1" \
+          --maxfeval 1000000
+
+
+The number of steps per MPI worker is $n_{\rm sw} =  {\rm maxfeval}/n_{\rm w}$,
+with the number of walkers being $n_{\rm w}={\rm max}(3n_{\rm params},n_{\rm MPI})$.
+For proper convergence, each walker should traverse 50 times the autocorrelation length ($\tau$),
+which is provided in the header of the output chain file. A reasonable rule of thumb is to assume
+$\tau > 200$ and therefore set ${\rm maxfeval} > 10,000 \times n_{\rm w}$.
+Finally, our code sets burn-in (per walker) at $5 \times \tau$.
+
+With these numbers, users may ask when `Emcee` is preferable to `Metropolis-Hastings`?
+Here are a few numbers based on our `Planck CMB (l < 396) + SN + BAO + LSST-Y1` test case.
+1) `MH` achieves convergence with $n_{\rm sw} \sim 150,000$ (number of steps per walker), but only requires four walkers.
+2) `Emcee` has $\tau \sim 300$, so it requires $n_{\rm sw} \sim 15,000$ when running with $n_{\rm w}=114$.
+
+Conclusion: `Emcee` requires $\sim 3$ more evaluations in this case, but the number of evaluations per MPI worker (assuming one MPI worker per walker) is reduced by $\sim 10$.
+Therefore, `Emcee` seems well-suited for chains where the evaluation of a single cosmology is time-consuming (and there is no slow/fast decomposition).
+
+What if the user runs an `Emcee` chain with `maxeval` insufficient for convergence? `Emcee` saves the chain checkpoint at `chains/outroot.h5`.
+
+## Sampler Comparison <a name="emul_sampler_comparison"></a>
+
+The scripts that generated the plots below are provided at `scripts/EXAMPLE_PLOT_COMPARE_CHAINS_EMUL[1-4].py`.
+
+<p align="center">
+<img width="750" height="750" alt="project_roman_real_plot_sampler_comparison_1" src="https://github.com/user-attachments/assets/bad7e26a-fc2b-4370-a11a-1b6aefd0bab9" />
+</p>
+
+## Global Minimizer <a name="emul_minimizer"></a>
+
+We assume Cocoa is activated (`source start_cocoa.sh`), the shell is
+Bash, and the current folder is `cocoa/Cocoa/`.
+
+See [Before the large MPI examples](#emul_large_mpi) first.
+
+**Step :one:**: Ensure OpenMP is **OFF**.
+
+    export OMP_NUM_THREADS=1
+
+**Step :two:**: run the minimizer example.
+
+Our minimizer is a reimplementation of `Procoli`, developed by Karwal et al (arXiv:2401.14225) 
+
+- Linux
+
+      "${CONDA_PREFIX}"/bin/mpirun -n 51 --oversubscribe \
+        -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
+        -x ROOTDIR -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES \
+        -x CLIK_PLUGIN -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CLIK_PATH \
+         -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
+        --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
+        --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
+        python ./projects/roman_real/min/EXAMPLE_EMUL_MINIMIZE1.py \
+          --root ./projects/roman_real/ \
+          --outroot "EXAMPLE_EMUL_MIN1" \
+          --nstw 450
+
+- macOS (arm)
+
+      mpirun -n 12 --oversubscribe \
+        python ./projects/roman_real/min/EXAMPLE_EMUL_MINIMIZE1.py \
+          --root ./projects/roman_real/ \
+          --outroot "EXAMPLE_EMUL_MIN1" \
+          --nstw 450
+
+### Minimizer convergence <a name="emul_minimizer_convergence"></a>
+
+The number of steps per Emcee walker per temperature is $n_{\rm stw}$,
+and the number of walkers is $n_{\rm w}={\rm max}(3n_{\rm params},n_{\rm MPI})$.
+The minimum number of total evaluations is $3n_{\rm params} \times n_{\rm T} \times n_{\rm stw}$, which can be distributed among $n_{\rm MPI} = 3n_{\rm params}$ MPI processes for faster results.
+
+The scripts that generated the plots below are provided at `scripts/EXAMPLE_PLOT_MIN_COMPARE_CONV.py`
+
+<p align="center">
+<img width="750" height="500" alt="compare_min_roman_real" src="https://github.com/user-attachments/assets/1db89ed7-c186-4967-85a6-1f9b59e1f3ce" />
+</p>
+
+In our testing, $n_{\rm stw} \sim 250$ worked reasonably well up to $n_{\rm param} \sim \mathcal{O}(10)$.
+
+## Profile <a name="emul_profile"></a>
+
+We assume Cocoa is activated (`source start_cocoa.sh`), the shell is
+Bash, and the current folder is `cocoa/Cocoa/`.
+
+See [Before the large MPI examples](#emul_large_mpi) first.
+
+The profile reads a chain covariance from the [MCMC](#emul_mcmc)
+(`--cov`); run it first.
+
+**Step :one:**: Ensure OpenMP is **OFF**.
+
+    export OMP_NUM_THREADS=1
+
+**Step :two:**: run the profile example.
+
+- Linux
+
         "${CONDA_PREFIX}"/bin/mpirun -n 51 --oversubscribe \
           -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
           -x ROOTDIR -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES \
@@ -358,139 +544,59 @@ For multi-node runs, see [MPI across nodes](#mpi_across_nodes).
            -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
           --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
           --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
-          python ./projects/roman_real/mcmc/EXAMPLE_EMUL_EMCEE1.py \
+          python ./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE1.py \
             --root ./projects/roman_real/ \
-            --outroot "EXAMPLE_EMUL_EMCEE1" \
-            --maxfeval 1000000
+            --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
+            --outroot "EXAMPLE_EMUL_PROFILE1" \
+            --factor 3 --nstw 450 --numpts 10 \
+            --profile ns
 
-  - macOS (arm)
+- macOS (arm)
 
         mpirun -n 12 --oversubscribe \
-          python ./projects/roman_real/mcmc/EXAMPLE_EMUL_EMCEE1.py \
+          python ./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE1.py \
             --root ./projects/roman_real/ \
-            --outroot "EXAMPLE_EMUL_EMCEE1" \
-            --maxfeval 1000000
+            --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
+            --outroot "EXAMPLE_EMUL_PROFILE1" \
+            --factor 3 --nstw 450 --numpts 10 \
+            --profile ns
 
+The profile minimizes its own posterior, which includes weak Gaussian
+priors, to find the grid center. Supply `--minfile` only for a saved
+minimum computed with the same likelihood and priors.
 
-  The number of steps per MPI worker is $n_{\rm sw} =  {\rm maxfeval}/n_{\rm w}$,
-  with the number of walkers being $n_{\rm w}={\rm max}(3n_{\rm params},n_{\rm MPI})$.
-  For proper convergence, each walker should traverse 50 times the autocorrelation length ($\tau$),
-  which is provided in the header of the output chain file. A reasonable rule of thumb is to assume
-  $\tau > 200$ and therefore set ${\rm maxfeval} > 10,000 \times n_{\rm w}$.
-  Finally, our code sets burn-in (per walker) at $5 \times \tau$.
+### The profile range <a name="emul_profile_range"></a>
 
-  With these numbers, users may ask when `Emcee` is preferable to `Metropolis-Hastings`?
-  Here are a few numbers based on our `Planck CMB (l < 396) + SN + BAO + LSST-Y1` test case.
-  1) `MH` achieves convergence with $n_{\rm sw} \sim 150,000$ (number of steps per walker), but only requires four walkers.
-  2) `Emcee` has $\tau \sim 300$, so it requires $n_{\rm sw} \sim 15,000$ when running with $n_{\rm w}=114$.
-  
-  Conclusion: `Emcee` requires $\sim 3$ more evaluations in this case, but the number of evaluations per MPI worker (assuming one MPI worker per walker) is reduced by $\sim 10$.
-  Therefore, `Emcee` seems well-suited for chains where the evaluation of a single cosmology is time-consuming (and there is no slow/fast decomposition).
+The argument `factor` specifies the start and end of the parameter being profiled:
 
-  What if the user runs an `Emcee` chain with `maxeval` insufficient for convergence? `Emcee` saves the chain checkpoint at `chains/outroot.h5`.
+    start value ~ minimum value - factor*np.sqrt(np.diag(cov))
+    end   value ~ minimum value + factor*np.sqrt(np.diag(cov))
 
-- **Sampler Comparison**
+We advise ${\rm factor} \sim 3$ for parameters that are well constrained by the data when a covariance matrix is provided.
+If `cov` is not supplied, the code estimates one internally from the prior.
+If a parameter is poorly constrained or `cov` is not given, we recommend ${\rm factor} \ll 1$.
 
-  The scripts that generated the plots below are provided at `scripts/EXAMPLE_PLOT_COMPARE_CHAINS_EMUL[1-4].py`.
+### Slurm scripts for profiles <a name="emul_profile_slurm"></a>
 
-  <p align="center">
-  <img width="750" height="750" alt="project_roman_real_plot_sampler_comparison_1" src="https://github.com/user-attachments/assets/bad7e26a-fc2b-4370-a11a-1b6aefd0bab9" />
-  </p>
-  
-- **Global Minimizer**:
+The EMUL Slurm scripts for
+[UArizona](scripts/random_scripts_used_by_dev/EXAMPLE_EMUL_PROFILEX_UOFA.sbatch)
+and [Stony Brook](scripts/random_scripts_used_by_dev/EXAMPLE_EMUL_PROFILEX_SBU.sbatch)
+select the model with array task 1 (ΛCDM) or 2 ($w_0w_a$CDM).
+Pass `--profile` with a sampled parameter name after the script path.
+The defaults are `--profile ns` and `--factor 1`. Each task uses its
+matching EMUL covariance and computes the grid center as above.
 
-  Our minimizer is a reimplementation of `Procoli`, developed by Karwal et al (arXiv:2401.14225) 
+### Profile figures <a name="emul_profile_figures"></a>
 
-  - Linux
-    
-        "${CONDA_PREFIX}"/bin/mpirun -n 51 --oversubscribe \
-          -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
-          -x ROOTDIR -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES \
-          -x CLIK_PLUGIN -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CLIK_PATH \
-           -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
-          --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
-          --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
-          python ./projects/roman_real/min/EXAMPLE_EMUL_MINIMIZE1.py \
-            --root ./projects/roman_real/ \
-            --outroot "EXAMPLE_EMUL_MIN1" \
-            --nstw 450
+The script of the plot below is provided at `projects/roman_real/scripts/EXAMPLE_PLOT_PROFILE2.py`
 
-  - macOS (arm)
+Profile 1: `Cosmic Shear only (plus weak Gaussian priors)`
 
-        mpirun -n 12 --oversubscribe \
-          python ./projects/roman_real/min/EXAMPLE_EMUL_MINIMIZE1.py \
-            --root ./projects/roman_real/ \
-            --outroot "EXAMPLE_EMUL_MIN1" \
-            --nstw 450
+<p align="center">
+<img width="750" height="500" alt="example_roman_real_profile1" src="https://github.com/user-attachments/assets/2fea9d3c-524a-49d9-ae89-cb2bb26594e9" />
+</p>
 
-  The number of steps per Emcee walker per temperature is $n_{\rm stw}$,
-  and the number of walkers is $n_{\rm w}={\rm max}(3n_{\rm params},n_{\rm MPI})$.
-  The minimum number of total evaluations is $3n_{\rm params} \times n_{\rm T} \times n_{\rm stw}$, which can be distributed among $n_{\rm MPI} = 3n_{\rm params}$ MPI processes for faster results.
-    
-  The scripts that generated the plots below are provided at `scripts/EXAMPLE_PLOT_MIN_COMPARE_CONV.py`
-
-  <p align="center">
-  <img width="750" height="500" alt="compare_min_roman_real" src="https://github.com/user-attachments/assets/1db89ed7-c186-4967-85a6-1f9b59e1f3ce" />
-  </p>
-
-  In our testing, $n_{\rm stw} \sim 250$ worked reasonably well up to $n_{\rm param} \sim \mathcal{O}(10)$.
-
-- **Profile**: 
-
-  - Linux
-    
-          "${CONDA_PREFIX}"/bin/mpirun -n 51 --oversubscribe \
-            -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x OMP_DYNAMIC \
-            -x ROOTDIR -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES \
-            -x CLIK_PLUGIN -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CLIK_PATH \
-             -x CLIK_DATA --mca mpi_yield_when_idle 1 --rank-by slot --map-by slot \
-            --mca pml ob1 --mca btl vader,tcp,self --bind-to core:overload-allowed \
-            --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 --report-bindings \
-            python ./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE1.py \
-              --root ./projects/roman_real/ \
-              --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
-              --outroot "EXAMPLE_EMUL_PROFILE1" \
-              --factor 3 --nstw 450 --numpts 10 \
-              --profile ns
-
-  - macOS (arm)
-
-          mpirun -n 12 --oversubscribe \
-            python ./projects/roman_real/prof/EXAMPLE_EMUL_PROFILE1.py \
-              --root ./projects/roman_real/ \
-              --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
-              --outroot "EXAMPLE_EMUL_PROFILE1" \
-              --factor 3 --nstw 450 --numpts 10 \
-              --profile ns
-
-  The profile minimizes its own posterior, which includes weak Gaussian
-  priors, to find the grid center. Supply `--minfile` only for a saved
-  minimum computed with the same likelihood and priors.
-
-  The argument `factor` specifies the start and end of the parameter being profiled:
-
-      start value ~ minimum value - factor*np.sqrt(np.diag(cov))
-      end   value ~ minimum value + factor*np.sqrt(np.diag(cov))
-
-  We advise ${\rm factor} \sim 3$ for parameters that are well constrained by the data when a covariance matrix is provided.
-  If `cov` is not supplied, the code estimates one internally from the prior.
-  If a parameter is poorly constrained or `cov` is not given, we recommend ${\rm factor} \ll 1$.
-
-  The script of the plot below is provided at `projects/roman_real/scripts/EXAMPLE_PLOT_PROFILE2.py`
-
-  The EMUL Slurm scripts for
-  [UArizona](scripts/random_scripts_used_by_dev/EXAMPLE_EMUL_PROFILEX_UOFA.sbatch)
-  and [Stony Brook](scripts/random_scripts_used_by_dev/EXAMPLE_EMUL_PROFILEX_SBU.sbatch)
-  select the model with array task 1 (ΛCDM) or 2 ($w_0w_a$CDM).
-  Pass `--profile` with a sampled parameter name after the script path.
-  The defaults are `--profile ns` and `--factor 1`. Each task uses its
-  matching EMUL covariance and computes the grid center as above.
-
-  Profile 1: `Cosmic Shear only (plus weak Gaussian priors)`
-
-  <p align="center">
-  <img width="750" height="500" alt="example_roman_real_profile1" src="https://github.com/user-attachments/assets/2fea9d3c-524a-49d9-ae89-cb2bb26594e9" />
-  </p>
+### Priors for profiles <a name="emul_profile_priors"></a>
 
 > [!Warning]
 > When running Profiles, you should not set flat priors on parameters that are not well constrained by the data. 
@@ -585,6 +691,8 @@ per MPI rank (`OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`); on macOS also
 use `VECLIB_MAXIMUM_THREADS=1`. The Python sampler entry points set these
 BLAS limits before importing numerical libraries.
 
+### Hybrid example files <a name="emul2_example_files"></a>
+
 | Example | Configuration 1 | Configuration 2 |
 |---|---|---|
 | Fixed evaluation | [EXAMPLE_EMUL2_EVALUATE1.yaml](EXAMPLE_EMUL2_EVALUATE1.yaml) | [EXAMPLE_EMUL2_EVALUATE2.yaml](EXAMPLE_EMUL2_EVALUATE2.yaml) |
@@ -607,7 +715,7 @@ the specified fiducial and prints the sampled parameter order without sampling.
 Use an unused `--outroot` for a new run. Nautilus can continue a matching
 unfinished checkpoint at the same prefix with `--resume`.
 
-### Cobaya MCMC
+### Cobaya MCMC <a name="emul2_mcmc"></a>
 
 With Cocoa activated in Bash from `cocoa/Cocoa/`, run the first MCMC
 example. Use configuration
@@ -650,7 +758,7 @@ export CUDA_VISIBLE_DEVICES=""
         cobaya-run ./projects/roman_real/mcmc/EXAMPLE_EMUL2_MCMC1.yaml
 
 
-### Minimization, profiles and Nautilus
+### Minimization and profiles <a name="emul2_min_profiles"></a>
 
 We assume Cocoa and this project are installed, the Cocoa Conda environment
 is active, the shell is Bash, and the current folder is `cocoa/Cocoa/`.
@@ -723,7 +831,46 @@ python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
         python ./projects/roman_real/prof/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/roman_real/chains/hybrid_min1.json --outroot hybrid_profile1
 
 
-**Step :six:**: run Nautilus as an independent sampling example.
+The annealed Emcee search follows the DES × Planck template. Its objective
+is **−2 log posterior**, including nuisance and cosmological priors; the
+profile is therefore a penalized profile, not a pure likelihood profile.
+`--nstw` sets steps per walker per temperature. More steps and independent
+starts are needed to assess whether a minimum is reliable.
+
+Pass a sampled parameter name with `--profile`, such as `--profile ns`.
+`--factor` gives the half-width in proposal standard deviations, clipped to
+the prior bounds. `--cov` accepts a covariance whose header lists the sampled
+parameters in order; without it, the prior covariance sets the proposal.
+The minimum JSON must come from the same evaluate YAML and parameter order.
+Older plain-text minimum files are not accepted. Set any additional priors
+in the input YAML; these scripts do not insert hidden cosmological priors.
+
+### Nautilus <a name="emul2_nautilus"></a>
+
+We assume Cocoa and this project are installed, the Cocoa Conda environment
+is active, the shell is Bash, and the current folder is `cocoa/Cocoa/`.
+
+**Step :one:**: Select the number of OpenMP cores (below, we set it to 8).
+
+  - Linux
+
+        export OMP_NUM_THREADS=8; export OMP_PROC_BIND=close; \
+        export OMP_PLACES=cores; export OMP_DYNAMIC=FALSE; \
+        export OPENBLAS_NUM_THREADS=1; export MKL_NUM_THREADS=1
+
+  - macOS (arm)
+
+        export OMP_NUM_THREADS=8; export OMP_PROC_BIND=disabled; \
+        export OMP_PLACES=cores; export OMP_DYNAMIC=FALSE; \
+        export OPENBLAS_NUM_THREADS=1; export MKL_NUM_THREADS=1
+
+**Step :two:**: remove GPU access on Linux; these examples use the CPU.
+
+```bash
+export CUDA_VISIBLE_DEVICES=""
+```
+
+**Step :three:**: run Nautilus as an independent sampling example.
 
 - Linux
 
@@ -745,21 +892,6 @@ python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 
 The [Nautilus proposal options](#nautilus_proposals) also apply here.
 
-
-The annealed Emcee search follows the DES × Planck template. Its objective
-is **−2 log posterior**, including nuisance and cosmological priors; the
-profile is therefore a penalized profile, not a pure likelihood profile.
-`--nstw` sets steps per walker per temperature. More steps and independent
-starts are needed to assess whether a minimum is reliable.
-
-Pass a sampled parameter name with `--profile`, such as `--profile ns`.
-`--factor` gives the half-width in proposal standard deviations, clipped to
-the prior bounds. `--cov` accepts a covariance whose header lists the sampled
-parameters in order; without it, the prior covariance sets the proposal.
-The minimum JSON must come from the same evaluate YAML and parameter order.
-Older plain-text minimum files are not accepted. Set any additional priors
-in the input YAML; these scripts do not insert hidden cosmological priors.
-
 Nautilus writes weighted GetDist-compatible rows and a YAML convergence
 record. Reaching `--maxfeval` is not convergence. If the budget ends before
 any posterior samples are retained, only the checkpoint and a YAML record
@@ -769,7 +901,7 @@ once as additional log weight. Evidence with unnormalized external priors
 has that normalization limitation. These examples do not certify emulator
 accuracy or posterior convergence.
 
-### Emulator design and optional approximations
+### Emulator design and optional approximations <a name="emul2_design"></a>
 
 Details on the matter power spectrum emulator designs will be presented in the [emulator_code](https://github.com/CosmoLike/emulators_code) repository.
 

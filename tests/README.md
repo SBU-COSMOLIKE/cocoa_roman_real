@@ -33,6 +33,8 @@ the earlier settings. The sequences here include the galaxy-galaxy
 lensing exclusion list replaced in one process, with and without the
 explicit pair recount.
 
+## Running the tests <a name="running_tests"></a>
+
 We assume Cocoa and this project are installed, the Cocoa Conda environment
 is active, the shell is Bash, and the current folder is `cocoa/Cocoa/`.
 
@@ -79,6 +81,10 @@ Frozen configurations and inputs are protected by `manifest_sha256.json`.
 Do not regenerate references to silence an unexplained failure. The sector
 guides document the deliberate reference-update procedure and its limits.
 
+## Checking the hybrid examples <a name="hybrid_example_checks"></a>
+
+Use the activated `Cocoa/` directory, as in [Running the tests](#running_tests).
+
 Hybrid examples can be checked without sampling:
 
 **Step :one:**: check configuration 1.
@@ -92,6 +98,8 @@ python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 ```bash
 python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE2.py --check
 ```
+
+## Slower numerical checks <a name="slower_checks"></a>
 
 Two numerical studies of the hybrid examples have their own sections in
 the data-vector guide:
