@@ -111,19 +111,17 @@ The TATT variants set
     roman_BTA_1: 0.05
     roman_A2_2: -1.51541
 
-The tests follow the shared
-[test-file naming convention](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_naming): a file name
-means the same thing in every project. This project's
+The test modules group related calculations. This project's
 configurations and test numbers:
 
 | file | configuration | tests |
 |---|---|---|
-| `test_example1.py` | cosmic shear | 1-4 |
-| `test_example2.py` | 3x2pt | 5-8 |
-| `test_example2_2x2pt.py` | 2x2pt (`roman_real.combo_2x2pt`) | 11-14 |
+| `test_examples.py` | cosmic shear | 1-4 |
+| `test_examples.py` | 3x2pt | 5-8 |
+| `test_examples.py` | 2x2pt (`roman_real.combo_2x2pt`) | 11-14 |
 | `test_notebook_interface.py` | the notebook-style direct interface (EXAMPLE_EVALUATE1.ipynb's call sequence: its own CAMB run, `set_cosmology`, `compute_data_vector_masked`, no cobaya) on the frozen cosmic-shear dataset and point | 15 |
-| `test_fastpt.py` | the sweep: shear; 3x2pt (`roman_real.combo_3x2pt`); 2x2pt (`roman_real.combo_2x2pt`) | 16, 17, 18 |
-| `test_ee2.py` | race | 19 |
+| `test_matter_power.py` | the sweep: shear; 3x2pt (`roman_real.combo_3x2pt`); 2x2pt (`roman_real.combo_2x2pt`) | 16, 17, 18 |
+| `test_matter_power.py` | race | 19 |
 | `test_halo_ia_race.py` | 3x2pt with Limber ggl; halo-model IA (`include_halo_IA: 1`, Fortuna et al. 2021); only with `COCOA_HALO_SLOW=1` | 20: ten same-model evaluations bitwise; 21: fresh processes at 1, 4, 8 threads bitwise |
 
 Tests 9 and 10 are not used: the numbering follows the shared
@@ -144,7 +142,7 @@ process each, and checks the exit status and the error text: levels in
 
 Further unnumbered checks run with the same command:
 
-- `test_setting_sequences.py`
+- `test_cache_consistency.py`
   ([mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_sequences))
   changes one kind of setting at a time in one process, as a notebook
   does between evaluations, and compares each result bit for bit with a
@@ -159,13 +157,13 @@ Further unnumbered checks run with the same command:
   the mean redshifts of the bins together, and restoring the original
   choice must restore every value bit for bit. These checks are shared
   core code, identical in every project.
-- `test_nonlimber_lowrank_gg.py` evaluates the frozen 3x2pt fiducial (NLA)
+- `test_nonlimber.py` evaluates the frozen 3x2pt fiducial (NLA)
   with the FKEM non-Limber clustering engine
   (`nonlimber_lowrank_gg: 0`), the low-rank SVD engine (`1`) and FKEM
   again. Only the clustering entries may change, the return to FKEM must
   reproduce the first vector bit for bit, and the Δχ² between the
   engines must match the value measured for this project to 10%.
-- `test_w_gg_scale_cuts.py` checks the UV-fraction scale cut of w(θ)
+- `test_nonlimber.py` checks the UV-fraction scale cut of w(θ)
   (arXiv:2603.13031) on the frozen 3x2pt fiducial. The cut splits each
   clustering spectrum into the part sourced by modes below
   $k_{\rm max}/D(z)$ and the rest, and keeps an angular bin while the
@@ -194,7 +192,7 @@ both to `AccuracyBoost` 2, `k_per_logint` 50 and `kmax` 50 Mpc⁻¹.
 | `k_per_logint` | 15 | 15 | 10 |
 | `kmax` (Mpc⁻¹) | 7.5 | 10 | 10 |
 
-### The CFASTPT vs FASTPT comparison (`test_fastpt.py`, tests 16-18) <a name="cfastpt_fastpt"></a>
+### The CFASTPT vs FASTPT comparison (`test_matter_power.py`, tests 16-18) <a name="cfastpt_fastpt"></a>
 
 The sweep mechanism, the zero-baseline construction and the
 `--high`/`--mask` options are in
@@ -257,10 +255,18 @@ Measured values:
 Run the comparison at the default and at the pushed camb/cosmolike
 settings (the full comparison is both invocations):
 
-    python -m pytest ./projects/roman_real/tests/data_vector/test_fastpt.py
-    python -m pytest ./projects/roman_real/tests/data_vector/test_fastpt.py --high=1
+```bash
+python -m pytest projects/roman_real/tests/data_vector/test_matter_power.py \
+  -k TestCfastptVsFastptSweep
+```
 
-### The Halofit vs EE2 checks (`test_nonlinear.py`, NL1-NL2) <a name="halofit_ee2"></a>
+```bash
+python -m pytest projects/roman_real/tests/data_vector/test_matter_power.py \
+  -k TestCfastptVsFastptSweep --high=1
+```
+
+
+### The Halofit vs EE2 checks (`test_matter_power.py`, NL1-NL2) <a name="halofit_ee2"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_halofit_ee2):
 NL1 evaluates the cosmic-shear data vector and NL2 the 3x2pt one, each
@@ -286,15 +292,19 @@ Measured with the frozen mask (the figure below):
 
 Run them on their own:
 
-    python -m pytest ./projects/roman_real/tests/data_vector/test_nonlinear.py
+```bash
+python -m pytest projects/roman_real/tests/data_vector/test_matter_power.py \
+  -k TestHalofitVsEE2
+```
 
-### The EE2 race test (`test_ee2.py`, test 19) <a name="ee2_race"></a>
+
+### The EE2 race test (`test_matter_power.py`, test 19) <a name="ee2_race"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_ee2):
 test 19 is the race check with EE2 sourcing the nonlinear $P(k)$
 (`non_linear_emul: 1`). The modification gate that compiles the
 pre-modification build at test time runs as test 18 of the lsst_y1
-project (its `tests/test_ee2.py`); the emulator build is
+project (its `tests/test_matter_power.py`); the emulator build is
 project-independent, so that comparison is not repeated here.
 Measured values:
 
@@ -459,7 +469,7 @@ To refresh the pushed reference, use the same environment.
 python projects/roman_real/tests/generate_frozen_reference.py --nmodels
 ```
 
-### Baryonic feedback checks (`test_accuracy_baryons.py` BF0-BF7, `test_baryons.py` BD1-BD7) <a name="baryon_checks"></a>
+### Baryonic feedback checks (BF0–BF7 and BD1–BD7) <a name="baryon_checks"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_baryons):
 the accuracy checks (BF) report the default-versus-pushed
@@ -471,8 +481,16 @@ each method's frozen prediction. The BACCOemu point evaluates with
 whose floor sits exactly above the fiducial `omegab: 0.04`. Run them
 with
 
-    python -m pytest ./projects/roman_real/tests/data_vector/test_accuracy_baryons.py
-    python -m pytest ./projects/roman_real/tests/data_vector/test_baryons.py
+```bash
+python -m pytest projects/roman_real/tests/data_vector/test_matter_power.py \
+  -k TestBaryonAccuracyAdvisory
+```
+
+```bash
+python -m pytest projects/roman_real/tests/data_vector/test_matter_power.py \
+  -k TestBaryonDrift
+```
+
 
 ### The photo-z convention checks (`test_photoz_conventions.py`) <a name="photoz_conventions"></a>
 
@@ -494,7 +512,7 @@ The figures below are regenerated by
 
 ![Linear and Steffen n(z) interpolation vs cubic spline](photoz_interp_dxi.png)
 
-### The non-Limber checks (`test_nonlimber_ggl.py`, `test_nonlimber_gg.py`) <a name="nonlimber_checks"></a>
+### The non-Limber checks (`test_nonlimber.py`) <a name="nonlimber_checks"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nonlimber):
 `adopt_limber_gs` and `adopt_limber_gg` are both `0` (non-Limber
@@ -560,7 +578,7 @@ ones included:
     python -m pytest ./projects/roman_real/tests/data_vector/test_halo.py
     COCOA_HALO_SLOW=1 python -m pytest ./projects/roman_real/tests/data_vector/test_halo*.py ./projects/roman_real/tests/data_vector/test_hod_cell.py
 
-### The non-Limber early-exit tolerance checks (`test_nonlimber_tolerance.py`) <a name="nonlimber_tolerance"></a>
+### The non-Limber early-exit tolerance checks (`test_nonlimber.py`) <a name="nonlimber_tolerance"></a>
 
 The non-Limber $C_\ell$ of $w(\theta)$ (and of $\gamma_t$ where
 `adopt_limber_gs: 0`) are computed in blocks of 16 multipoles, and a
@@ -608,7 +626,7 @@ OpenMP threads).
 
 #### The tests and the measured stencil noise <a name="nonlimber_tolerance_tests"></a>
 
-`test_nonlimber_tolerance.py` builds the `example2` (3x2pt, NLA) model
+`test_nonlimber.py` builds the `example2` (3x2pt, NLA) model
 once and runs the shared checks of `nonlimber_tolerance_suite`
 (`cosmolike_core/cocoa_testing_suites.py`): the frozen $\chi^2$, the
 documented defaults and a bit-for-bit tolerance round trip (tests 1-2);
@@ -648,7 +666,11 @@ failures, is recorded in `tests/refreeze_record_20261119.json`).
 
 Run it alone with
 
-    python -m pytest ./projects/roman_real/tests/data_vector/test_nonlimber_tolerance.py -s
+```bash
+python -m pytest projects/roman_real/tests/data_vector/test_nonlimber.py \
+  -k TestNonLimberTolerance -s
+```
+
 
 ### The non-Limber radial grid (`test_nonlimber_endpoint.py`) <a name="nonlimber_grid"></a>
 
@@ -1197,7 +1219,7 @@ the script `start_cocoa.sh`
 The first command deletes and rebuilds `frozen/` from the current
 project, including the halo-model values of `test_halo.py`, prints the
 six new reference $\chi^2$ values, and rewrites the manifest. It does not
-write the per-method feedback vectors of `test_baryons.py`; the second
+write the per-method feedback vectors of `test_matter_power.py`; the second
 command adds them and rewrites the manifest again. It keeps the stored vectors of the
 [N-random-models check](#nmodels_check) (`frozen/nmodels_example2.npz`);
 regenerate those with `--nmodels` when that check asks for it. No step
