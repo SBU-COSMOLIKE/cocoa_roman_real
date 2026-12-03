@@ -47,7 +47,7 @@ EXAMPLE = "example1"
 
 # =============================================================================
 # WORKER LAYER (mirrors the worker layer of cosmolike_core's
-# cocoa_testing.py for this file's computation; the shared _worker only
+# cocoa_testing/ for this file's computation; the shared _worker only
 # knows the cobaya evaluations)
 # =============================================================================
 # __file__ is this file's own path; the worker driver imports the

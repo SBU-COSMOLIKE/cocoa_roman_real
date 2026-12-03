@@ -4,7 +4,7 @@ bound to the shared Cocoa test machinery.
 The machinery itself (frozen-state verification, the chi2 pipeline,
 worker-subprocess isolation, the race and baryon checks, the
 CFASTPT-vs-FASTPT comparison, and the terminal reports) lives in
-external_modules/code/cosmolike_core/cocoa_testing.py. This file
+external_modules/code/cosmolike_core/cocoa_testing/. This file
 carries what is roman_real's alone: the examples table (cosmic
 shear and the 3x2pt/2x2pt combinations), the TATT point, the
 accuracy knobs, the dataset names, and the CFASTPT-vs-FASTPT
@@ -52,13 +52,13 @@ _CORE_DIR = os.path.abspath(
 if _CORE_DIR not in sys.path:
     sys.path.insert(0, _CORE_DIR)
 import cocoa_testing as _cct
-# cocoa_testing_suites holds the factories that build whole shared
+# cocoa_testing.suites holds the factories that build whole shared
 # test classes bound to this module; the project's test files assign
 # their return values to the module-level names pytest collects
-import cocoa_testing_suites as _cct_suites
-# cocoa_testing_freeze is the shared machinery behind the
+from cocoa_testing import suites as _cct_suites
+# cocoa_testing.freeze is the shared machinery behind the
 # maintainer tool generate_frozen_reference.py
-import cocoa_testing_freeze as _cct_freeze
+from cocoa_testing import freeze as _cct_freeze
 
 # ---- the project data ------------------------------------------------------
 

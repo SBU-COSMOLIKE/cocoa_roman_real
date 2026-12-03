@@ -3,7 +3,7 @@
 pytest requires a conftest.py inside each project's tests folder (it
 discovers the file by walking up from the collected tests), so this
 file cannot move; its content is the shared implementation in
-cosmolike_core/cocoa_testing.py, bound here the same way
+cosmolike_core/cocoa_testing/, bound here the same way
 cocoa_test_utils.py binds the test harness. The --mask choices come
 from this project's harness (its fastpt_masks tuple).
 """

@@ -25,7 +25,7 @@ The default benchmark is cosmic shear; --probe 3x2pt selects the full
 3x2pt benchmark.
 
 This file only calls compare_emulator_camb.main(fisher=True), which runs
-the shared Fisher routine of cosmolike_core/cocoa_testing.py. Run from
+the shared Fisher routine of cosmolike_core/cocoa_testing/. Run from
 activated Cocoa with two MPI ranks:
     mpirun -n 2 --bind-to none python -m mpi4py \
       projects/roman_real/tests/check_fom_convergence.py --mpi
