@@ -42,17 +42,26 @@ From `Cocoa/Readme` instructions:
 > 
 >     [Adapted from Cocoa/set_installation_options.sh shell script]
 >     #export IGNORE_COSMOLIKE_LSST_Y1_CODE=1
+>     #export IGNORE_COSMOLIKE_DES_3PCF_CODE=1
 >     export IGNORE_COSMOLIKE_DES_Y3_CODE=1
 >     #export IGNORE_COSMOLIKE_DESXPLANCK_CODE=1
 >     export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
 >     #export IGNORE_COSMOLIKE_ROMAN_REAL_CODE=1
->     export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
+>     # WARNING: des_y6 is not production ready.
+>     #export IGNORE_COSMOLIKE_DES_Y6_CODE=1
 >     (...)
->     export ROMAN_REAL_URL="https://github.com/CosmoLike/cocoa_roman_real.git"
+>     # Private CosmoLike projects
+>     #export IGNORE_COSMOLIKE_LSSTY1XDESI_CODE=1
+>     export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
+>     # Generic project for testing CosmoLike cluster code.
+>     # DES cluster data are maintained in the DES Y6 project.
+>     export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
+>     (...)
+>     export ROMAN_REAL_URL="https://github.com/SBU-COSMOLIKE/cocoa_roman_real.git"
 >     export ROMAN_REAL_NAME="roman_real"
->     export ROMAN_REAL_GIT_TAG="v5.05"
+>     export ROMAN_REAL_GIT_BRANCH="lowrank_fftlog"
 >
-> Each released project is pinned to a tag. To select another revision, set
+> The shipped file pins each project to a branch. To select another revision, set
 > only one of its `GIT_COMMIT`, `GIT_BRANCH` or `GIT_TAG` keys: a commit takes
 > precedence over a branch, and a branch over a tag.
 
@@ -250,7 +259,7 @@ Now, users must follow all the steps below.
         "${CONDA_PREFIX}"/bin/mpirun -n 1 --oversubscribe \
           --mca pml ob1 --mca btl vader,tcp,self \
           --bind-to core:overload-allowed --report-bindings \
-          --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
+          --rank-by slot --map-by slot \
           cobaya-run ./projects/roman_real/EXAMPLE_EMUL_EVALUATE1.yaml -f
 
   - macOS (arm)
@@ -274,8 +283,8 @@ Bash, and the current folder is `cocoa/Cocoa/`.
       "${CONDA_PREFIX}"/bin/mpirun -n 4 --oversubscribe \
         --mca pml ob1 --mca btl vader,tcp,self \
         --bind-to core:overload-allowed --report-bindings \
-        --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-          cobaya-run ./projects/roman_real/mcmc/EXAMPLE_EMUL_MCMC1.yaml -r
+        --rank-by slot --map-by slot \
+        cobaya-run ./projects/roman_real/mcmc/EXAMPLE_EMUL_MCMC1.yaml -r
 
 - macOS (arm)
 

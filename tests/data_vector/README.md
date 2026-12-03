@@ -211,9 +211,9 @@ default) keeps the frozen contract's `example1.mask` scale cuts
 (1,950 of the 2,115 data points); `ones` keeps every point.
 
 > [!NOTE]
-> Before the two-grid upgrade of the fastpt theory block (2026-09)
-> there was no upsampling and the difference reached
-> $\Delta\chi^2 = 2248$ across the prior.
+> Without upsampling (one shared 1,100-point grid, the first row of
+> the table below), the difference reaches $\Delta\chi^2 = 2248$
+> across the prior.
 
 | output table (points) | internal grid (points) | max Δχ² | Runtime / first row |
 |---|---|---|---|
@@ -228,7 +228,7 @@ project; absolute runtimes depend on the machine.
 
 ![The 30 comparison points, colored by the per-point difference](cfastpt_vs_fastpt_points.png)
 
-Measured on 2026-09-23:
+Measured values:
 
 - Test 17 (3x2pt): max $\Delta\chi^2 = 0.027$ at the defaults,
   $0.010$ at the pushed camb/cosmolike settings.
@@ -266,7 +266,7 @@ settings (the full comparison is both invocations):
 NL1 evaluates the cosmic-shear data vector and NL2 the 3x2pt one, each
 with both nonlinear-power sources at the ten shared cosmologies
 (halofit, `non_linear_emul: 2`, is the frozen contract's setting).
-Measured on 2026-09-23 (the figure below, frozen mask):
+Measured with the frozen mask (the figure below):
 
 - NL1 (cosmic shear): per-cosmology $\Delta\chi^2$ between 5.4 and
   253.7 (median 27.7), largest at the high-omegam draws; repeats
@@ -296,7 +296,7 @@ test 19 is the race check with EE2 sourcing the nonlinear $P(k)$
 pre-modification build at test time runs as test 18 of the lsst_y1
 project (its `tests/test_ee2.py`); the emulator build is
 project-independent, so that comparison is not repeated here.
-Measured on 2026-09-23:
+Measured values:
 
 - Test 19: the fresh and 10th-in-a-row fiducial agree to all eight
   printed decimals.
@@ -478,7 +478,7 @@ with
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_photoz):
 the frozen cosmic-shear fiducial under the default, each alternative
-convention, and the default again. Measured on 2026-09-24:
+convention, and the default again. Measured values:
 
 - default: $\chi^2 = 0.033706$ (the frozen reference exactly).
 - linear: $\Delta\chi^2 = 1.6\times10^{-4}$; Steffen:
@@ -504,7 +504,7 @@ measured differences below are too large to absorb.
 Galaxy-galaxy lensing (the test pins $\Delta\chi^2 = 0.4582$ to 5%):
 
 - $\Delta\chi^2 = 0.46$ for the 3x2pt data vector.
-- The pairs with lens bin = source bin carry it (measured 2026-09-27):
+- The pairs with lens bin = source bin carry it:
   (3,3), (4,4), (2,2), (5,5), (1,1), (6,6) with 0.16, 0.16, 0.15,
   0.14, 0.10, 0.09.
 
@@ -517,7 +517,7 @@ Galaxy clustering (the test pins $\Delta\chi^2 = 8.664$ to 5%):
 
 - $\Delta\chi^2 = 8.66$ for the 3x2pt data vector, against 0.46 for
   the same comparison in galaxy-galaxy lensing.
-- The largest contributions (measured 2026-09-28) are lens bins 5, 6,
+- The largest contributions are lens bins 5, 6,
   4, 3 with 2.17, 2.09, 1.74, 1.19 (each bin's block alone).
 
 ### The sector-ladder cache check (`test_cache_consistency.py`) <a name="cache_ladder"></a>
@@ -628,7 +628,7 @@ $\sigma$ of `get_stencil_noise`
 of five evaluations spaced $h = 0.025$ apart, in $\sqrt{\chi^2}$ units,
 the jitter one evaluation adds to a derivative column.
 
-Measured on 2026-11-18 (OMP 4), $\sigma$ in $\sqrt{\chi^2}$ units:
+Measured with 4 OpenMP threads, $\sigma$ in $\sqrt{\chi^2}$ units:
 
 | stencil noise σ | w₀ | wₐ | `roman_B1_8` |
 |---|---|---|---|
@@ -643,7 +643,7 @@ and the largest $|C_\ell^{\rm FKEM}/C_\ell^{\rm Limber} - 1|$ over
 the lens bins is 2.2e-3 / 1.2e-3 at $\ell$ = 149 / 199. Test 4 bounds
 every tolerance-0 column by 2e-3; test 5 allows cap 150 at most 1.1
 times cap 200; test 6 allows the SVD noise at most 1.1 times FKEM with
-the galaxy-shear cap matched (the 2026-11-19 run, 151 tests with 0
+the galaxy-shear cap matched (the run, 151 tests with 0
 failures, is recorded in `tests/refreeze_record_20261119.json`).
 
 Run it alone with
