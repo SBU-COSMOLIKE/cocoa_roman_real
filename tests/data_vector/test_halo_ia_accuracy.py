@@ -30,27 +30,21 @@ The halo.c tables carry four numerical knobs:
 
 HOW THE ARMS SET THE KNOBS
 
-The frozen configurations carry accuracyboost and
-integration_accuracy as likelihood options. cocoa_testing's
-high-accuracy path (test_accuracy.py) writes them into the likelihood
-block and builds a new model, because the likelihood consumes
-accuracyboost at initialization for its Python-side grids as well
-(z_interp_2D, log10k_interp_2D, and CAMB's k_max = kmax_boltzmann x
-accuracyboost) before forwarding both values to
-ci.init_accuracy_boost. A yaml arm would therefore move CAMB and the
-P(k) tables handed to cosmolike together with cosmolike's own tables.
+The saved likelihood options include accuracyboost and
+integration_accuracy. Changing them before model initialization, as
+in test_accuracy.py, also changes the Python grids z_interp_2D and
+log10k_interp_2D and CAMB's k_max = kmax_boltzmann x accuracyboost.
+That would change the supplied P(k) tables as well as CosmoLike's
+numerical settings.
 
-This test measures cosmolike's numerics only, so every arm builds
-the same frozen model and then calls ci.init_accuracy_boost directly:
-the function rescales every Ntable size from the baseline cached at
-its first call (the likelihood's own call at initialization), so
-calls never compound, and it redraws Ntable.random, so every table
-keyed on it rebuilds at its next use. No model rebuild is needed for
-that. Each arm still runs in its own worker subprocess (the pattern
-of test_halo_cache_consistency.py's fresh worker): cosmolike's tables
-and init_accuracy_boost's baseline cache are per-process statics, so
-a separate process guarantees every arm starts from the same pristine
-state.
+To isolate CosmoLike's numerics, each calculation builds the same
+saved model, then calls ci.init_accuracy_boost directly. This rescales
+Ntable sizes from their values at the first call during likelihood
+initialization; repeated calls do not compound. It redraws
+Ntable.random, forcing dependent tables to rebuild when next read.
+Each calculation uses a separate worker process, following
+test_halo_cache_consistency.py, because the tables and the stored
+initial sizes persist for the lifetime of a process.
 
 THE STATE
 
@@ -66,15 +60,13 @@ frozen point, with the IA fiducial
         = {13.17, 0.39, 14.53, 11.09, 1.27, 1.00}
     (the default IA HOD: Coupon et al. 2012, red M_r < -21.8)
 
-NO SCALE CUTS. A masked data vector skips the cut points, and the
-production mask cuts the small-scale gammat and w points, where the
-gs 1-halo term lives; so the data vector is computed without scale
-cuts: the model loads a scratch dataset (written into a
-temporary directory; nothing touches frozen/) whose mask is
-ones.mask and whose covariance is the diagonal of the frozen one
-(the full covariance is not positive definite without a mask, and
-the interface refuses it). Only the model vector is used; the chi2
-values below are computed in Python from the frozen covariance.
+NO SCALE CUTS. The production mask removes small-scale gammat and
+w entries, including the gs 1-halo signal. To calculate them, the
+model reads a temporary dataset with ones.mask and the diagonal of
+the saved covariance: the full covariance is not positive definite
+without cuts and the interface refuses it. This leaves frozen/
+untouched. Only the model vector is used; Python scores it with the
+saved covariance and the masks below.
 
 SCORING. Every judgment is a chi2 with a reference vector injected
 as truth, delta^T C^-1 delta, scored on the most aggressive
