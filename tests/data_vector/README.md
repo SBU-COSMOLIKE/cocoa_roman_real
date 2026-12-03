@@ -182,15 +182,15 @@ hybrid-emulator benchmarks and the default tier of the FoM convergence
 check use the CAMB settings of the examples (`EXAMPLE_EVALUATE1.yaml`
 for cosmic shear, `EXAMPLE_EVALUATE2.yaml` for 3x2pt). The
 [N-random-models check](#nmodels_check) reads `EXAMPLE_EVALUATE2.yaml`
-but replaces its CAMB settings with the shared baseline of that check.
+with its CAMB settings unchanged (the 3x2pt column).
 The high-accuracy side of the accuracy and N-random-models checks raises
 both to `AccuracyBoost` 2, `k_per_logint` 50 and `kmax` 50 Mpc⁻¹.
 
-| Setting | Cosmic shear | 3x2pt and 2x2pt | N-random-models check |
-| --- | ---: | ---: | ---: |
-| `AccuracyBoost` | 1.05 | 1.1 | 1.05 |
-| `k_per_logint` | 15 | 15 | 10 |
-| `kmax` (Mpc⁻¹) | 7.5 | 10 | 10 |
+| Setting | Cosmic shear | 3x2pt and 2x2pt |
+| --- | ---: | ---: |
+| `AccuracyBoost` | 1.05 | 1.1 |
+| `k_per_logint` | 15 | 15 |
+| `kmax` (Mpc⁻¹) | 7.5 | 10 |
 
 ### The CFASTPT vs FASTPT comparison (`test_matter_power.py`, tests 16-18) <a name="cfastpt_fastpt"></a>
 

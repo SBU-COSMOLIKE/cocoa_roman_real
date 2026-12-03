@@ -11,13 +11,6 @@ likelihood:
     # (example1.dataset assumes the lens sample equals the source sample)
     data_file: example1.dataset
 
-    # table limits
-    # the options below are used only when use_emulator: 0 or 2
-    # kmax_boltzmann: largest wavenumber [1/Mpc] of the P(k, z) asked of CAMB (or the
-    # emulator), times accuracyboost; CosmoLike extrapolates P(k) above it. It raises
-    # the camb block's kmax when larger
-    kmax_boltzmann: 10.0
-
     # baryonic feedback
     # the options below are used only when use_emulator: 0 or 2
     # filename_baryon_pca: where create_baryon_pca writes the PCs;
@@ -540,9 +533,9 @@ theory:
       lens_potential_accuracy: 1.0
       # kmax: floor of the transfer-function k range [1/Mpc]; the likelihood raises the
       # effective value to kmax_boltzmann x accuracyboost when that is larger
-      kmax: 15
+      kmax: 10.0
       # k_per_logint: transfer-function k samples per log interval (0 = CAMB's optimized spacing)
-      k_per_logint: 20
+      k_per_logint: 15
       # nnu: N_eff, the effective number of neutrino species
       nnu: 3.046
       # standard_neutrino_neff: the N_eff assumed in the mnu -> omeganuh2 conversion
