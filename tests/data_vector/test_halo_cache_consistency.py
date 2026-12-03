@@ -77,7 +77,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
 
-RUN_SLOW = os.environ.get("COCOA_HALO_SLOW", "0") == "1"
+RUN_SLOW = "1" == os.environ.get("COCOA_HALO_SLOW", "0")
 
 EXAMPLE = "example2"
 
@@ -424,7 +424,7 @@ class TestHaloCacheConsistency(unittest.TestCase):
         # a sampled sector nothing samples drops out of the ladder
         active = tuple(s for s in PHASES
                        if s in HALO_SECTORS or sector_deltas.get(s))
-        if order == "mirrored":
+        if "mirrored" == order:
             active = tuple(reversed(active))
 
         steps = {s: 0 for s in list(sector_deltas) + list(HALO_SECTORS)}
@@ -587,7 +587,7 @@ class TestHaloCacheConsistency(unittest.TestCase):
             b,  # reference probe values in the denominator
         ):
             """Return max |a/b - 1| over the entries where b != 0."""
-            nz = b != 0
+            nz = 0 != b
             return float(np.max(np.abs(a[nz]/b[nz] - 1.0))) if nz.any() else 0.0
 
         self.assertTrue(
@@ -604,8 +604,8 @@ class TestHaloCacheConsistency(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "--fresh":
+if "__main__" == __name__:
+    if 4 == len(sys.argv) and "--fresh" == sys.argv[1]:
         fresh_worker(sys.argv[2], sys.argv[3])
     else:
         unittest.main(verbosity=2)

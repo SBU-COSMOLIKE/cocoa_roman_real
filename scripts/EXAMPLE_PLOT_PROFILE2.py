@@ -145,7 +145,7 @@ for i in range(6):
         labelsize=15,
     )
     ax[i].set_xlabel(latex[i],fontsize = 19)
-    if i == 0 or i==4:
+    if 0 == i or 4 == i:
         ax[i].set_ylabel('$\\Delta \\chi^2$',fontsize = 19)
     ax[i].set_ylim(np.min(y),np.max(y))
     ax[i].set_xlim(data[0,0]-0.075*(data[-1,0]-data[0,0]),
@@ -172,7 +172,7 @@ for i in range(6):
             c - y0,
         ])
         real_roots = [np.real(r) for r in roots if np.isreal(r)]
-        if len(real_roots) == 2:
+        if 2 == len(real_roots):
             sigma_lines[y0] = sorted(real_roots)
             for r in real_roots:
                 ax[i].axvline(

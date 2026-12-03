@@ -166,7 +166,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
 
-RUN_SLOW = os.environ.get("COCOA_HALO_SLOW", "0") == "1"
+RUN_SLOW = "1" == os.environ.get("COCOA_HALO_SLOW", "0")
 
 THIS_FILE = os.path.abspath(__file__)
 
@@ -380,9 +380,9 @@ def load_covariance(path):
 
     table = np.loadtxt(path, comments="#")
     ncol = table.shape[1]
-    if ncol == 3:
+    if 3 == ncol:
         values = table[:, 2]
-    elif ncol == 4:
+    elif 4 == ncol:
         values = table[:, 2] + table[:, 3]
     else:
         values = table[:, 8] + table[:, 9]
@@ -466,8 +466,8 @@ def build_scoring(workdir):
         f.write("\n".join(lines) + "\n")
 
     # ---- the two scoring masks
-    ones = np.loadtxt(ones_mask_path)[:, 1] != 0
-    production = np.loadtxt(production_mask_path)[:, 1] != 0
+    ones = 0 != np.loadtxt(ones_mask_path)[:, 1]
+    production = 0 != np.loadtxt(production_mask_path)[:, 1]
     aggressive = np.ones(n, dtype=bool)
     aggressive[list(AGGRESSIVE_MASK_EXCLUDED)] = False
 
@@ -680,7 +680,7 @@ def worker_main(
     workdir = spec["workdir"]
     out = {}
 
-    if kind == "accuracy":
+    if "accuracy" == kind:
         (
             model,
             point,
@@ -721,7 +721,7 @@ def worker_main(
             set_ia(ci, no_one_halo)
             out["dv_2h"] = data_vector(ci)
 
-    elif kind == "lmax":
+    elif "lmax" == kind:
         import cosmolike_roman_real_interface as ci
 
         if not hasattr(ci, HALO_IA_LMAX_BINDING):
@@ -741,7 +741,7 @@ def worker_main(
             set_halo_ia_lmax(ci, HALO_IA_LMAX_VALUES[0])
             out[f"dv_{HALO_IA_LMAX_VALUES[0]}_again"] = data_vector(ci)
 
-    elif kind == "pristine":
+    elif "pristine" == kind:
         (
             model,
             point,
@@ -750,7 +750,7 @@ def worker_main(
         u.evaluate_chi2(model, point)
         out["dv"] = data_vector(ci)
 
-    elif kind == "touched":
+    elif "touched" == kind:
         (
             model,
             point,
@@ -812,7 +812,7 @@ def run_worker(
         env=environment,
     )
     elapsed = time.perf_counter() - start
-    if completed.returncode != 0 or not os.path.isfile(out_path):
+    if 0 != completed.returncode or not os.path.isfile(out_path):
         raise RuntimeError(
             f"worker {label} exited with code {completed.returncode} "
             "before writing its vectors (the reason is printed above)",
@@ -1034,7 +1034,7 @@ class TestHaloIAAccuracy(unittest.TestCase):
             b,  # reference probe values in the denominator
         ):
             """Return max |a/b - 1| over the entries where b != 0."""
-            nonzero = b != 0
+            nonzero = 0 != b
             if not nonzero.any():
                 return 0.0
             return float(np.max(np.abs(a[nonzero]/b[nonzero] - 1.0)))
@@ -1136,8 +1136,8 @@ class TestHaloIAAccuracy(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "--worker":
+if "__main__" == __name__:
+    if 4 == len(sys.argv) and "--worker" == sys.argv[1]:
         worker_main(sys.argv[2], sys.argv[3])
     else:
         unittest.main(verbosity=2)

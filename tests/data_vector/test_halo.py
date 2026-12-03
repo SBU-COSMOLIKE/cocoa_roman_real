@@ -91,7 +91,7 @@ HALO_REFERENCE_FILE = os.path.join(u.FROZEN_DIR, "halo_reference.json")
 
 # The spectrum tables are slow to build (see the module docstring).
 # skipif evaluates its condition once, at import.
-RUN_SLOW = os.environ.get("COCOA_HALO_SLOW", "0") == "1"
+RUN_SLOW = "1" == os.environ.get("COCOA_HALO_SLOW", "0")
 slow = pytest.mark.skipif(
     not RUN_SLOW,
     reason="slow halo-model spectrum table; set COCOA_HALO_SLOW=1 to run",
@@ -631,7 +631,7 @@ def hod_reference(
         1.0e-15,
     )
     ns = np.where(
-        ns > 0,
+        0 < ns,
         ns,
         1.0e-15,
     )
@@ -995,7 +995,7 @@ def _max_relative_change(
     old,  # reference probe values in the denominator
 ):
     """Return max |new - old|/|old| over the entries where old != 0."""
-    nonzero = old != 0
+    nonzero = 0 != old
     return float(np.max(np.abs(new[nonzero] - old[nonzero])
                         / np.abs(old[nonzero])))
 
@@ -1268,7 +1268,7 @@ class TestPhysicsInvariants:
         for d in CONC_A:
             values = np.array([ci.conc(m=float(m), a=d)
                                for m in CONC_M])
-            assert np.all(np.diff(values) < 0), f"a={d}: {values}"
+            assert np.all(0 > np.diff(values)), f"a={d}: {values}"
 
     def test_dlognudlogm_matches_finite_difference(self, halo):
         """d ln nu/d ln M = -(1/2) d ln sigma2/d ln M: compared with a

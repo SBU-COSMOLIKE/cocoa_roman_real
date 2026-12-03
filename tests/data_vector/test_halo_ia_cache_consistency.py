@@ -113,7 +113,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
 
-RUN_SLOW = os.environ.get("COCOA_HALO_SLOW", "0") == "1"
+RUN_SLOW = "1" == os.environ.get("COCOA_HALO_SLOW", "0")
 
 EXAMPLE = "example2"
 
@@ -411,7 +411,7 @@ def _max_rel(
     """Return max |a/b - 1| over the entries where b != 0 (0 if none)."""
     import numpy as np
 
-    nz = b != 0
+    nz = 0 != b
     return float(np.max(np.abs(a[nz]/b[nz] - 1.0))) if nz.any() else 0.0
 
 
@@ -468,7 +468,7 @@ class TestHaloIACacheConsistency(unittest.TestCase):
                             f"no sampled parameters in sector {s}")
 
         active = PHASES
-        if order == "mirrored":
+        if "mirrored" == order:
             active = tuple(reversed(active))
 
         steps = {s: 0 for s in list(sector_deltas) + list(HALO_SECTORS)}
@@ -499,13 +499,13 @@ class TestHaloIACacheConsistency(unittest.TestCase):
                     f"{order}: {sector} step {r} left the data vector "
                     "unchanged (dead sector flag or stale cache)",
                 )
-                if IA_RESPONSE[sector] == "changed":
+                if "changed" == IA_RESPONSE[sector]:
                     self.assertFalse(
                         np.array_equal(ia, prev_ia),
                         f"{order}: {sector} step {r} left the IA probes "
                         "unchanged (dead sector flag or stale IA table)",
                     )
-                elif IA_RESPONSE[sector] == "unchanged":
+                elif "unchanged" == IA_RESPONSE[sector]:
                     self.assertTrue(
                         np.array_equal(ia, prev_ia),
                         f"{order}: {sector} step {r} changed the IA "
@@ -741,8 +741,8 @@ class TestHaloIACacheConsistency(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "--fresh":
+if "__main__" == __name__:
+    if 4 == len(sys.argv) and "--fresh" == sys.argv[1]:
         fresh_worker(sys.argv[2], sys.argv[3])
     else:
         unittest.main(verbosity=2)

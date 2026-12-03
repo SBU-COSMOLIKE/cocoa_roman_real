@@ -89,7 +89,7 @@ def _notebook_chi2_impl():
     point = u.load_frozen_point(EXAMPLE)
     # The wrapper's CAMB prescription is mead2020 with a fixed neutrino
     # mass. Fail explicitly if a future frozen fixture changes that model.
-    if camb_args["halofit_version"] != "mead2020":
+    if "mead2020" != camb_args["halofit_version"]:
         raise AssertionError("The notebook comparison requires matched mead2020 power.")
     # mnu is a fixed parameter of the example: its value is in params
     if info["params"]["mnu"]["value"] != nw.mnu:
@@ -225,7 +225,7 @@ def notebook_interface_chi2():
 
     # .get returns None when the flag is absent, so a normal
     # (parent) process falls through and spawns the worker below
-    if os.environ.get(_WORKER_FLAG) == "1":
+    if "1" == os.environ.get(_WORKER_FLAG):
         return _notebook_chi2_impl()
     # delete=False keeps the file when the with block closes it: only
     # a fresh unique name is needed; the worker writes the file and
@@ -256,7 +256,7 @@ def notebook_interface_chi2():
     # the finally below runs on every exit from the try, an exception
     # included, so the temporary file never outlives this call
     try:
-        if completed.returncode != 0:
+        if 0 != completed.returncode:
             raise RuntimeError(
                 "notebook-interface worker exited with code "
                 f"{completed.returncode} before writing a result; a "
@@ -315,5 +315,5 @@ class TestNotebookInterface(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
+if "__main__" == __name__:
     unittest.main(verbosity=2)

@@ -42,17 +42,17 @@ class TestBaryonSuppressionInitialization:
         theory.initialize()
 
         # Check calibration ranges
-        assert theory.z_min_calib == 0.125
-        assert theory.z_max_calib == 3.0
-        assert theory.k_min_calib == 8.73e-3
+        assert 0.125 == theory.z_min_calib
+        assert 3.0 == theory.z_max_calib
+        assert 8.73e-3 == theory.k_min_calib
 
         # Check parameter bounds
-        assert theory.alpha_min == 3.8
-        assert theory.alpha_max == 4.6
-        assert theory.beta_min == 1.0
-        assert theory.beta_max == 1.6
-        assert theory.gamma_min_pyspk == 0.1
-        assert theory.gamma_max_pyspk == 0.75
+        assert 3.8 == theory.alpha_min
+        assert 4.6 == theory.alpha_max
+        assert 1.0 == theory.beta_min
+        assert 1.6 == theory.beta_max
+        assert 0.1 == theory.gamma_min_pyspk
+        assert 0.75 == theory.gamma_max_pyspk
 
     def test_get_requirements(self):
         """Test that theory block declares H0 and Omega_m requirements."""
@@ -100,8 +100,8 @@ class TestMustProvide:
 
         assert isinstance(theory.requested_z, np.ndarray)
         assert isinstance(theory.requested_k, np.ndarray)
-        assert len(theory.requested_z) == 1
-        assert len(theory.requested_k) == 1
+        assert 1 == len(theory.requested_z)
+        assert 1 == len(theory.requested_k)
 
     def test_must_provide_missing_z(self):
         """Test error when z array is missing."""
@@ -171,7 +171,7 @@ class TestParameterValidation:
 
         # Should have created baryon_suppression in state
         assert "baryon_suppression" in self.state
-        assert len(self.state["baryon_suppression"]) == 2  # Two redshifts
+        assert 2 == len(self.state["baryon_suppression"])  # Two redshifts
 
     def test_alpha_below_min(self):
         """Test that alpha below minimum logs warning and returns unity."""
@@ -196,7 +196,7 @@ class TestParameterValidation:
             for call in self.theory.log.method_calls
             if "error" in str(call).lower()
         ]
-        assert len(warning_calls) > 0
+        assert 0 < len(warning_calls)
 
     def test_alpha_above_max(self):
         """Test that alpha above maximum logs warning and returns unity."""
@@ -331,7 +331,7 @@ class TestCalibrationBoundaries:
         sup = self.state["baryon_suppression"][0.5]
 
         # k < 8.73e-3 should be masked to 1.0
-        assert sup[0] == 1.0  # k=0.001 < 8.73e-3
+        assert 1.0 == sup[0]  # k=0.001 < 8.73e-3
 
         # k >= 8.73e-3 should have actual suppression (< 1.0 typically)
         # The value depends on pyspk; the check only requires a valid factor
@@ -477,7 +477,7 @@ class TestUnitySuppressionFallback:
 
         result = theory._unity_suppression()
 
-        assert len(result) == 3  # One entry per z
+        assert 3 == len(result)  # One entry per z
         for z_val, sup_array in result.items():
             assert z_val in [
                 0.5,
@@ -487,7 +487,7 @@ class TestUnitySuppressionFallback:
             np.testing.assert_array_almost_equal(sup_array, np.ones(3))
 
 
-if __name__ == "__main__":
+if "__main__" == __name__:
     pytest.main([
         __file__,
         "-v",

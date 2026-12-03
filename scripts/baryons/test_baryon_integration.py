@@ -412,7 +412,7 @@ def test_edge_cases():
         state = {}
         theory.calculate(state, **params)
         sup = state["baryon_suppression"][0.5]
-        if sup[0] == 1.0:
+        if 1.0 == sup[0]:
             print("  ✓ Low-k values masked to unity suppression")
         else:
             print(f"  ✗ Expected sup[k<calib]=1.0, got {sup[0]}")
@@ -466,5 +466,5 @@ def main():
         return 1
 
 
-if __name__ == "__main__":
+if "__main__" == __name__:
     sys.exit(main())

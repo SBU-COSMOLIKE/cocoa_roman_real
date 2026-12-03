@@ -85,7 +85,7 @@ import sys
 # this must run before any cobaya/cosmolike import in the process. A
 # worker subprocess of this file (argv[1] == "--worker") keeps the
 # value its parent chose: test 21 spawns workers at 1, 4 and 8.
-_IS_WORKER = len(sys.argv) > 1 and sys.argv[1] == "--worker"
+_IS_WORKER = 1 < len(sys.argv) and "--worker" == sys.argv[1]
 if not _IS_WORKER:
     os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 
@@ -100,7 +100,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
 
-RUN_SLOW = os.environ.get("COCOA_HALO_SLOW", "0") == "1"
+RUN_SLOW = "1" == os.environ.get("COCOA_HALO_SLOW", "0")
 
 EXAMPLE = "example2"
 
@@ -317,7 +317,7 @@ def race_worker(out_path):
     probes = []
     away_changed = []
     for i in range(NEVAL):
-        if i > 0:
+        if 0 < i:
             (
                 label,
                 name,
@@ -437,7 +437,7 @@ def run_worker(
             ],
             env=environment,
         )
-        if completed.returncode != 0 or not os.path.isfile(out_path):
+        if 0 != completed.returncode or not os.path.isfile(out_path):
             raise RuntimeError(
                 f"{mode} worker (OMP_NUM_THREADS={threads}) exited with "
                 f"code {completed.returncode} before writing a result",
@@ -455,7 +455,7 @@ def max_relative_difference(
 ):
     """Return the larger of max |a/b - 1| over b != 0 and max |a - b|
     where b == 0 (initial=0.0 makes np.max return 0 for an empty set)."""
-    nonzero = b != 0
+    nonzero = 0 != b
     rel = np.abs(a[nonzero]/b[nonzero] - 1.0)
     absolute = np.abs(a[~nonzero] - b[~nonzero])
     return max(float(np.max(rel, initial=0.0)),
@@ -505,9 +505,9 @@ def report_thread_test(
     for name, text in names.items():
         lines.append(f"  {text}".ljust(34) + f"= {verdicts[name]}")
 
-    ok = verdicts["probes"] == "bitwise equal"
-    ok = ok and verdicts["dv"] == "bitwise equal"
-    ok = ok and len(set(chi2.values())) == 1
+    ok = "bitwise equal" == verdicts["probes"]
+    ok = ok and "bitwise equal" == verdicts["dv"]
+    ok = ok and 1 == len(set(chi2.values()))
     body = "\n".join(lines)
     print(
         f"""
@@ -556,7 +556,7 @@ class TestHaloIARace(unittest.TestCase):
             "the tables were not refilled (stale cache key)",
         )
         self.assertTrue(
-            np.all(result["probes"][0] != 0),
+            np.all(0 != result["probes"][0]),
             "an IA probe is zero at the fiducial: a probe point "
             "is outside the source range, or the flag is off",
         )
@@ -594,7 +594,7 @@ class TestHaloIARace(unittest.TestCase):
         attribution = (f"(CAMB inputs: {verdicts['camb']}; flag-off data "
                        f"vector: {verdicts['dv_off']})")
         self.assertTrue(
-            np.all(result["1"]["probes"] != 0),
+            np.all(0 != result["1"]["probes"]),
             "an IA probe is zero at the fiducial",
         )
         self.assertEqual(
@@ -619,7 +619,7 @@ class TestHaloIARace(unittest.TestCase):
 
 # __name__ is "__main__" when this file runs directly: as a worker
 # (--worker <mode> <result path>) or as a plain unittest run
-if __name__ == "__main__":
+if "__main__" == __name__:
     if _IS_WORKER:
         u.require_cocoa_environment()
         worker = {"race": race_worker, "threads": threads_worker}[sys.argv[2]]

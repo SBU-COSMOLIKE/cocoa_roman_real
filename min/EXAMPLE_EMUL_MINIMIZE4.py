@@ -540,7 +540,7 @@ def min_chi2(
             T,
         ) = args
         params = np.array(params, dtype='float64')
-        if fixed > -1:
+        if -1 < fixed:
             params = np.insert(
                 params,
                 fixed,
@@ -551,7 +551,7 @@ def min_chi2(
     # Profile mode: parameter `fixed` is held at z = x0[fixed], so the
     # walkers move in the other ndim - 1 dimensions: its entry leaves x0,
     # and its row and column leave cov.
-    if fixed > -1:
+    if -1 < fixed:
         z      = x0[fixed]
         x0     = np.delete(x0, (fixed))
         args = (
@@ -586,7 +586,7 @@ def min_chi2(
         """Return the log probability -chi2/(2T) that emcee samples;
         -inf marks an excluded point (chi2 = 1e20, inf or NaN)."""
         res = mychi2(params, *args)
-        if (res > 1.e19 or np.isinf(res) or  np.isnan(res)):
+        if (1.e19 < res or np.isinf(res) or  np.isnan(res)):
           return -np.inf
         else:
           return -0.5*res
@@ -707,7 +707,7 @@ def prf(
 # MPIPool (schwimmbad) makes MPI rank 0 the master, which runs the
 # code below; every other rank waits in pool.wait() and evaluates the
 # walkers the master sends until the master closes the pool.
-if __name__ == '__main__':
+if '__main__' == __name__:
     with MPIPool() as pool:
         if not pool.is_master():
             pool.wait()

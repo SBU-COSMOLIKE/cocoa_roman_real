@@ -58,7 +58,7 @@ import test_halo as th
 
 # pytestmark is read by pytest: the skipif mark applies to every test of
 # this file, which then runs only when COCOA_HALO_SLOW=1.
-RUN_SLOW = os.environ.get("COCOA_HALO_SLOW", "0") == "1"
+RUN_SLOW = "1" == os.environ.get("COCOA_HALO_SLOW", "0")
 pytestmark = pytest.mark.skipif(
     not RUN_SLOW,
     reason="slow HOD C_l checks; set COCOA_HALO_SLOW=1 to run",
@@ -202,7 +202,7 @@ def test_hod_cell_gs_linear_in_bmag(cells):
     """Check 1 (gs): the second difference in alpha vanishes on every
     pair the standard engine fills (excluded pairs are zero)."""
     hod = cells["hod_gs"]
-    mask = cells["std_gs"][1.0] != 0
+    mask = 0 != cells["std_gs"][1.0]
     second = hod[3.0] - 2*hod[2.0] + hod[1.0]
     rel = np.max(np.abs(second[mask])/np.abs(hod[1.0][mask]))
     assert rel < STRUCTURE_RTOL
@@ -223,7 +223,7 @@ def test_hod_cell_gs_magnification_oracle(cells):
     """Check 2 (gs): the first differences of the two engines (the
     magnification slope) agree to ORACLE_RTOL."""
     std, hod = cells["std_gs"], cells["hod_gs"]
-    mask = std[1.0] != 0
+    mask = 0 != std[1.0]
     mag_hod = hod[2.0] - hod[1.0]
     mag_std = std[2.0] - std[1.0]
     rel = np.abs(mag_hod - mag_std)[mask]/np.abs(mag_std)[mask]
@@ -257,7 +257,7 @@ def test_hod_cell_gs_low_ell_bias_limit(cells):
     the lens bin."""
     ci = cells["ci"]
     state = cells["state"]
-    mask0 = cells["std_gs_tiny"][0] != 0
+    mask0 = 0 != cells["std_gs_tiny"][0]
     ratio = cells["hod_gs_tiny"][0][mask0]/cells["std_gs_tiny"][0][mask0]
     lens_of_entry = np.argwhere(mask0)[:, 0]
     bgal = np.array(

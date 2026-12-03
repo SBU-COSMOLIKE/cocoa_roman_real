@@ -604,7 +604,7 @@ def min_chi2(
             T,
         ) = args
         params = np.array(params, dtype='float64')
-        if fixed > -1:
+        if -1 < fixed:
             params = np.insert(
                 params,
                 fixed,
@@ -614,7 +614,7 @@ def min_chi2(
     # Profile mode: parameter `fixed` is held at z = x0[fixed], so the
     # walkers move in the other ndim - 1 dimensions: its entry leaves x0,
     # and its row and column leave cov.
-    if fixed > -1:
+    if -1 < fixed:
         z      = x0[fixed]
         x0     = np.delete(x0, (fixed))
         args = (
@@ -648,7 +648,7 @@ def min_chi2(
         """Return the log probability -chi2/(2T) that emcee samples;
         -inf marks an excluded point (chi2 = 1e20, inf or NaN)."""
         res = mychi2(params, *args)
-        if (res > 1.e19 or np.isinf(res) or  np.isnan(res)):
+        if (1.e19 < res or np.isinf(res) or  np.isnan(res)):
           return -np.inf
         else:
           return -0.5*res
@@ -675,7 +675,7 @@ def min_chi2(
     nstw        = int(nstw)
     # the annealing ladder (colder start with a held parameter); the
     # starting clouds have covariance (T/3) cov
-    if fixed == -1:
+    if -1 == fixed:
       temperature = np.array([
           1.0,
           0.25,
@@ -773,7 +773,7 @@ def prf(
 # MPIPool (schwimmbad) makes MPI rank 0 the master, which runs the
 # code below; every other rank waits in pool.wait() and evaluates the
 # walkers the master sends until the master closes the pool.
-if __name__ == '__main__':
+if '__main__' == __name__:
     with MPIPool() as pool:
         if not pool.is_master():
             pool.wait()
@@ -846,7 +846,7 @@ if __name__ == '__main__':
 
         # The minimum must reproduce its chi2 under this script's
         # configuration (within 0.02): a minimum from another setup fails
-        if (abs(chi2(x0)-chi20)>0.02):
+        if (0.02 < abs(chi2(x0)-chi20)):
           raise ValueError("Inconsistency Min and Profile setups")
 
         # 3rd: the profile grid ---------------------------------------------
@@ -869,7 +869,7 @@ if __name__ == '__main__':
         # inserted in the middle (index numpts//2)
         half_range = (stop[profile_index] - start[profile_index]) / 2.0
        
-        numpts = args.numpts-1 if args.numpts%2 == 1 else args.numpts 
+        numpts = args.numpts-1 if 1 == args.numpts%2 else args.numpts
       
         param  = np.linspace(
             start = x0[profile_index] - half_range,

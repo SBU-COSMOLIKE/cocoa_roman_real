@@ -47,7 +47,7 @@ from cosmolike_notebook_utils.covariance.command_line import run_covariance
 # The block runs only when the file is executed as a script, not when it is
 # imported. joint=False selects the galaxy/shear covariance (True is the
 # cluster 6x2pt+N adapter).
-if __name__ == "__main__":
+if "__main__" == __name__:
     run_covariance(
         interface=ci,
         survey=survey,

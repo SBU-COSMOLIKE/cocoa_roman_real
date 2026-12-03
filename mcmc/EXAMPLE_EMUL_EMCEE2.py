@@ -557,7 +557,7 @@ def chain(
         """Return ln(posterior) = -chi2/2, or -inf for an excluded
         point; *args collects any extra arguments (none are used)."""
         res = chi2(params)
-        if (res > 1.e19 or np.isinf(res) or  np.isnan(res)):
+        if (1.e19 < res or np.isinf(res) or  np.isnan(res)):
           return -np.inf
         else:
           return -0.5*res
@@ -621,7 +621,7 @@ def chain(
 # MPIPool (schwimmbad) makes MPI rank 0 the master, which runs the
 # code below; every other rank waits in pool.wait() and evaluates the
 # walkers the master sends until the master closes the pool.
-if __name__ == '__main__':
+if '__main__' == __name__:
     with MPIPool() as pool:
         if not pool.is_master():
             pool.wait()

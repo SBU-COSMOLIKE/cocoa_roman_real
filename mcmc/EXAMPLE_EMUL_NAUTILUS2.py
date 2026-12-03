@@ -43,7 +43,7 @@ from cocoa_hybrid_sampling import run
 
 
 # __name__ is "__main__" only when this file runs as a script
-if __name__ == "__main__":
+if "__main__" == __name__:
 
     # The driver's default names are EXAMPLE_NAUTILUS2.yaml and chains/EXAMPLE_NAUTILUS2;
     # this example reads EXAMPLE_EMUL_NAUTILUS2.yaml and writes under that name,

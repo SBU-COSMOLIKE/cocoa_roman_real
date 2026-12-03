@@ -126,7 +126,7 @@ def fisher_calibration_columns(
       step h and at h/2; the exact column is the same at both. An empty
       dictionary when the shortcut does not apply.
     """
-    if (likelihood.probe != "xi" or likelihood.use_baryon_pca
+    if ("xi" != likelihood.probe or likelihood.use_baryon_pca
             or likelihood.create_baryon_pca):
         return {}
     from cosmolike_notebook_utils.fisher import shear_calibration_derivatives
@@ -290,7 +290,7 @@ def main(
     if args.ladder and args.validate_fisher_steps:
         parser.error("--ladder belongs to the cheap screen, not --validate-fisher-steps.")
     benchmark = project / "tests/fisher_reference"
-    if args.probe == "3x2pt":
+    if "3x2pt" == args.probe:
         benchmark /= "3x2pt"
     benchmark_yaml = benchmark / "benchmark.yaml"
     if args.configuration is None:
@@ -305,13 +305,13 @@ def main(
     if args.mpi:
         from mpi4py import MPI
         mpi_comm = MPI.COMM_WORLD
-    elif int(os.environ.get("OMPI_COMM_WORLD_SIZE", "1")) > 1:
+    elif 1 < int(os.environ.get("OMPI_COMM_WORLD_SIZE", "1")):
         parser.error("Use --mpi with mpirun to distribute work without duplicate writes.")
-    if args.models < 1 or args.limit <= 0:
+    if 1 > args.models or 0 >= args.limit:
         parser.error("models and limit must be positive")
     points_file = args.points.resolve() if args.points is not None else None
     if args.plot_only is not None:
-        if mpi_comm is not None and mpi_comm.Get_rank() != 0:
+        if mpi_comm is not None and 0 != mpi_comm.Get_rank():
             sys.exit(0)
         output = args.plot_only.resolve()
         local = output / "local"
@@ -327,8 +327,8 @@ def main(
     output_dir = args.output.resolve() if args.output is not None else None
     local_points = args.local_points.resolve() if args.local_points is not None else None
     # Use the saved cosmologies for the standard benchmark run.
-    fixed_benchmark = (standard_configuration and args.models == 50
-                and args.seed == 137 and points_file is None)
+    fixed_benchmark = (standard_configuration and 50 == args.models
+                and 137 == args.seed and points_file is None)
     fisher_reference = args.fisher_reference
     if fisher_reference is not None:
         fisher_reference = fisher_reference.resolve()
@@ -349,7 +349,7 @@ def main(
     # an external prior only when it is declared here with the same numbers,
     # as (amplitude name, bias name, A_s fiducial, b_i fiducial, limit).
     amplitude_bias_cuts = {}
-    if standard_configuration and args.probe == "3x2pt":
+    if standard_configuration and "3x2pt" == args.probe:
         scales = (
             1.18,
             1.4,
@@ -395,5 +395,5 @@ def main(
     )
     sys.exit(1 if failed else 0)
 
-if __name__ == "__main__":
+if "__main__" == __name__:
     main()
