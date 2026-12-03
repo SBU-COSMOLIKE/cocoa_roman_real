@@ -25,7 +25,11 @@ from cosmolike_notebook_utils.covariance.forecast import (
 from cosmolike_notebook_utils import covariance as cov
 
 
-def configuration(accuracy_boost=None, gaussian=None, **accuracy_overrides):
+def configuration(
+    accuracy_boost=None,  # common covariance accuracy multiplier; None reads default.yaml
+    gaussian=None,  # Gaussian covariance options for projection and alignments
+    **accuracy_overrides,  # per-setting overrides for default.yaml
+):
     """Return resolved survey, cosmology and YAML accuracy choices.
 
     The covariance README records the catalog assumptions and their sources.
@@ -42,13 +46,18 @@ def configuration(accuracy_boost=None, gaussian=None, **accuracy_overrides):
     """
     numerical = cov.load_covariance_accuracy(
         filename=Path(__file__).with_name("default.yaml"),
-        accuracy_boost=accuracy_boost, **accuracy_overrides,
+        accuracy_boost=accuracy_boost,
+        **accuracy_overrides,
     )
 
     # 16 rounded log-spaced edges give 15 Fourier bands from l = 30 to 4000.
     # Band i covers the integers band_first[i] .. band_last[i], both
     # included, so every integer multipole is counted once.
-    band_edges = np.rint(np.geomspace(30, 4001, 16)).astype(np.int32)
+    band_edges = np.rint(np.geomspace(
+        30,
+        4001,
+        16,
+    )).astype(np.int32)
 
     # The fiducial is shared by G, SSC and cNG; CAMB runs only once.
     # mnu = 0: the forecast uses massless neutrinos.
@@ -83,7 +92,11 @@ def configuration(accuracy_boost=None, gaussian=None, **accuracy_overrides):
         # Layout choices kept fixed when the accuracy is refined: the
         # [lens, source] pairs absent from gamma_t (zero-based), the Fourier
         # bands and the panels of the halo-mass integrals (ln M edges).
-        "excluded_gammat": [[6, 0], [7, 0], [7, 1]],
+        "excluded_gammat": [
+            [6, 0],
+            [7, 0],
+            [7, 1],
+        ],
         "band_first": band_edges[:-1],
         "band_last": band_edges[1:]-1,
         "lnm_edges": cov.halo_mass_edges(),
@@ -97,22 +110,48 @@ def configuration(accuracy_boost=None, gaussian=None, **accuracy_overrides):
         "lens_density_arcmin2": [41.3/8]*8,
         "source_density_arcmin2": [41.3/8]*8,
         "sigma_e_component": [0.30]*8,
-        "bias": [1.18, 1.40, 1.55, 1.71, 1.90, 2.15, 2.52, 2.44],
+        "bias": [
+            1.18,
+            1.40,
+            1.55,
+            1.71,
+            1.90,
+            2.15,
+            2.52,
+            2.44,
+        ],
 
         # 16 log-spaced edges: the 15 angular bins of the dataset, 2.5 to
         # 250 arcmin. a_edges: scale-factor panels of the radial quadrature,
         # increasing in a from z = 4 to the observer end, z = 1e-5.
-        "theta_edges_arcmin": np.geomspace(start=2.5, stop=250.0, num=16),
-        "a_edges": 1.0/(1.0+np.array([4.0, 2., 1.5, 1., .7, .4, .2, 1.e-5])),
+        "theta_edges_arcmin": np.geomspace(
+            start=2.5,
+            stop=250.0,
+            num=16,
+        ),
+        "a_edges": 1.0/(1.0+np.array([
+            4.0,
+            2.,
+            1.5,
+            1.,
+            .7,
+            .4,
+            .2,
+            1.e-5,
+        ])),
     }
     settings.update(numerical)
     settings["gaussian"] = gaussian_model(
-        gaussian=gaussian, nsource=len(settings["source_density_arcmin2"]),
+        gaussian=gaussian,
+        nsource=len(settings["source_density_arcmin2"]),
     )
     return settings
 
 
-def initialize(interface, settings):
+def initialize(
+    interface,  # compiled Roman covariance interface
+    settings,  # survey, cosmology and accuracy settings from configuration()
+):
     """Run CAMB once and install the complete forecast state without a covariance.
 
     Arguments:
@@ -126,13 +165,20 @@ def initialize(interface, settings):
         likelihood covariance, data vector and mask are never loaded.
     """
     return initialize_forecast(
-        interface=interface, settings=settings,
+        interface=interface,
+        settings=settings,
         project=Path(__file__).resolve().parents[1],
     )
 
 
-def compute(interface, settings, space="real", rows=None, progress=None,
-            backend=None):
+def compute(
+    interface,  # compiled Roman covariance interface
+    settings,  # survey, cosmology and accuracy settings from configuration()
+    space="real",  # real-space angular bins or Fourier-space E-mode bands
+    rows=None,  # optional [n_rows, 3] subset of (probe, field A, field B)
+    progress=None,  # optional callback receiving the stage and elapsed seconds
+    backend=None,  # direct covariance bindings; None uses the notebook wrappers
+):
     """Return the galaxy/shear forecast with G, SSC, connected and total matrices.
 
     Arguments:
@@ -151,6 +197,10 @@ def compute(interface, settings, space="real", rows=None, progress=None,
         Fourier layout has 1575.
     """
     return compute_forecast(
-        interface=interface, settings=settings, space=space, rows=rows,
-        progress=progress, backend=backend,
+        interface=interface,
+        settings=settings,
+        space=space,
+        rows=rows,
+        progress=progress,
+        backend=backend,
     )

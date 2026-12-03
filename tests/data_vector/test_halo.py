@@ -94,7 +94,8 @@ HALO_REFERENCE_FILE = os.path.join(u.FROZEN_DIR, "halo_reference.json")
 RUN_SLOW = os.environ.get("COCOA_HALO_SLOW", "0") == "1"
 slow = pytest.mark.skipif(
     not RUN_SLOW,
-    reason="slow halo-model spectrum table; set COCOA_HALO_SLOW=1 to run")
+    reason="slow halo-model spectrum table; set COCOA_HALO_SLOW=1 to run",
+)
 
 # Constants of halo.c and structs.c the independent recomputations
 # below need (mirrored: the C code has no binding for them).
@@ -117,11 +118,46 @@ SIGMA2_N_M = 1024       # structs.c Ntable.N_M: the sigma2 ln M table nodes
 # set: halo.c aborts on a bin whose lg M_min is outside
 # [10, 16], and its ngal/bgal tables cover all bins at once.
 HOD_COUPON_2012 = (
-    (13.17, 0.39, 14.53, 11.09, 1.27, 1.00),
-    (13.18, 0.30, 14.47, 10.93, 1.36, 1.00),
-    (12.96, 0.38, 14.10, 12.47, 1.28, 1.00),
-    (12.80, 0.33, 13.94, 12.15, 1.52, 1.00),
-    (12.62, 0.30, 13.79, 8.67, 1.50, 1.00),
+    (
+        13.17,
+        0.39,
+        14.53,
+        11.09,
+        1.27,
+        1.00,
+    ),
+    (
+        13.18,
+        0.30,
+        14.47,
+        10.93,
+        1.36,
+        1.00,
+    ),
+    (
+        12.96,
+        0.38,
+        14.10,
+        12.47,
+        1.28,
+        1.00,
+    ),
+    (
+        12.80,
+        0.33,
+        13.94,
+        12.15,
+        1.52,
+        1.00,
+    ),
+    (
+        12.62,
+        0.30,
+        13.79,
+        8.67,
+        1.50,
+        1.00,
+    ),
 )
 
 # Galaxy concentration factor f_g of every bin (galaxy profile
@@ -132,15 +168,45 @@ GALAXY_CONCENTRATION_FACTOR = 1.0
 # ---- probe grids ------------------------------------------------------------
 # np.logspace(p, q, n) = n points from 10^p to 10^q, uniform in log
 
-NU_GRID = np.logspace(-1.0, np.log10(5.0), 16)  # peak heights nu
-TINKER_A = (0.2, 0.5, 0.9)      # 0.2 < 0.25 exercises fnu's z <= 3 freeze
+NU_GRID = np.logspace(
+    -1.0,
+    np.log10(5.0),
+    16,
+)  # peak heights nu
+TINKER_A = (
+    0.2,
+    0.5,
+    0.9,
+)      # 0.2 < 0.25 exercises fnu's z <= 3 freeze
 # Scale factors of the Eq. 7 normalization check (0.2 < 0.25 again).
-TINKER_NORM_A = (0.2, 0.25, 0.4, 0.7, 0.99)
+TINKER_NORM_A = (
+    0.2,
+    0.25,
+    0.4,
+    0.7,
+    0.99,
+)
 HB1NU_A = 0.5                   # the Delta = 200 bias fit does not evolve
-CONC_M = np.logspace(8.0, 16.0, 9)             # M_sun/h
-CONC_A = (1.0, 0.7, 0.4)                 # scale factor a
-DLOGNU_M = np.logspace(7.0, 16.0, 40)          # M_sun/h
-BIAS_NORM_A = np.linspace(0.05, 0.9995, 40)
+CONC_M = np.logspace(
+    8.0,
+    16.0,
+    9,
+)             # M_sun/h
+CONC_A = (
+    1.0,
+    0.7,
+    0.4,
+)                 # scale factor a
+DLOGNU_M = np.logspace(
+    7.0,
+    16.0,
+    40,
+)          # M_sun/h
+BIAS_NORM_A = np.linspace(
+    0.05,
+    0.9995,
+    40,
+)
 # The bias_norm table grid (halo.c bias_norm): Ntable.N_a nodes
 # uniform in a over [limits.a_min, 0.9999999]; N_a is 256 times the
 # accuracy boost (init_accuracy_boost, rounded up). Nodes tested
@@ -148,22 +214,67 @@ BIAS_NORM_A = np.linspace(0.05, 0.9995, 40)
 BIAS_NORM_A_MIN = 1.0/41.0     # structs.c limits.a_min (z = 40)
 BIAS_NORM_A_END = 0.9999999    # halo.c bias_norm last node
 BIAS_NORM_N_A_BASE = 256       # structs.c Ntable.N_a
-BIAS_NORM_NODE_FRAC = (0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0)
+BIAS_NORM_NODE_FRAC = (
+    0.0,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    1.0,
+)
 U_NFW_C = (3.0, 8.0)
 U_NFW_M = (1.0e11, 1.0e14)                     # M_sun/h
-U_NFW_K = np.logspace(0.0, 5.0, 6)             # 3.3e-4 to 33 h/Mpc
+U_NFW_K = np.logspace(
+    0.0,
+    5.0,
+    6,
+)             # 3.3e-4 to 33 h/Mpc
 U_NFW_A = 0.7                   # unused by the NFW form (halo.c signature)
 # u_nfw_c against the closed form evaluated with scipy's Si and Ci
 # (nfw_u_reference): concentrations across the halo range and x = k r_s
 # from the k -> 0 plateau through the ringing, on both sides of the
 # switch at (1 + c) x = 50 from the f, G table to their asymptotic series.
-U_NFW_REF_C = (0.1, 0.5, 2.0, 5.0, 12.0, 40.0)
-U_NFW_REF_X = (1.0e-6, 1.0e-2, 0.3, 1.0, 3.0, 20.0, 60.0, 1.0e3)
+U_NFW_REF_C = (
+    0.1,
+    0.5,
+    2.0,
+    5.0,
+    12.0,
+    40.0,
+)
+U_NFW_REF_X = (
+    1.0e-6,
+    1.0e-2,
+    0.3,
+    1.0,
+    3.0,
+    20.0,
+    60.0,
+    1.0e3,
+)
 U_NFW_REF_M = 1.0e13           # M_sun/h (u depends on m only through r_s)
 HOD_TEST_BINS = (0, 1)          # lens bins probed (mean z 0.32 and 0.55)
-HOD_A_FACTORS = np.linspace(0.98, 1.02, 8)     # times 1/(1 + <z>_bin)
-PK_K = np.logspace(-1.0, 6.0, 20)              # 3.3e-5 to 330 h/Mpc
-PK_A = (0.1, 0.2, 0.3, 0.45, 0.6, 0.75, 0.9, 0.99)
+HOD_A_FACTORS = np.linspace(
+    0.98,
+    1.02,
+    8,
+)     # times 1/(1 + <z>_bin)
+PK_K = np.logspace(
+    -1.0,
+    6.0,
+    20,
+)              # 3.3e-5 to 330 h/Mpc
+PK_A = (
+    0.1,
+    0.2,
+    0.3,
+    0.45,
+    0.6,
+    0.75,
+    0.9,
+    0.99,
+)
 
 # ---- known defects of halo.c ------------------------------------------------
 
@@ -210,7 +321,11 @@ DLOGNU_RTOL = 1.0e-2
 DLOGNU_FD_STEP = 0.05
 # Masses whose +-DLOGNU_FD_STEP stencil stays inside the sigma2 table
 # [HALO_M_MIN, HALO_M_MAX] for both halo.c and the reference here.
-DLOGNU_TEST_M = np.logspace(8.0, 15.0, 15)
+DLOGNU_TEST_M = np.logspace(
+    8.0,
+    15.0,
+    15,
+)
 
 # sigma2 vs an independent numpy integral of the same p_lin (dense
 # trapezoid in ln x; 2e6 and 4e6 nodes agree). The masses sit on the
@@ -220,7 +335,17 @@ DLOGNU_TEST_M = np.logspace(8.0, 15.0, 15)
 # segment integrated uniformly in x instead of ln x would be off by
 # ~6e-3.
 SIGMA2_REF_RTOL = 2.0e-5
-SIGMA2_REF_NODES = (0, 128, 256, 384, 512, 640, 768, 896, 1023)
+SIGMA2_REF_NODES = (
+    0,
+    128,
+    256,
+    384,
+    512,
+    640,
+    768,
+    896,
+    1023,
+)
 SIGMA2_REF_NX = 2_000_001
 
 # bias_norm at its own table nodes vs the numpy integral. numpy's
@@ -237,7 +362,11 @@ BIAS_NORM_QUAD_RTOL = FNU_RTOL
 # ~ da^2/8 |f''/f| ~ 1e-5.
 BIAS_NORM_INTERP_RTOL = 1.0e-4
 # Off-node test points, below the pinned last table cell.
-BIAS_NORM_INTERP_A = np.linspace(0.3, 0.98, 12)
+BIAS_NORM_INTERP_A = np.linspace(
+    0.3,
+    0.98,
+    12,
+)
 # Queries past the table's last node (0.9999999): constant extrapolation
 # returns the endpoint value itself.
 BIAS_NORM_PINNED_A = (0.99999995, 0.999999999)
@@ -266,7 +395,11 @@ HOD_REF_NODES = 16
 # 1-halo term (~<M>/rho_m, a few 1e2 (Mpc/h)^3) is a few percent of the
 # 2-halo term (~1e4 (Mpc/h)^3).
 P_2H_K_HMPC = (0.01, 0.02)
-P_2H_A = (0.5, 0.8, 0.99)
+P_2H_A = (
+    0.5,
+    0.8,
+    0.99,
+)
 P_2H_RTOL = 0.1
 # Measured against mpmath at 3000 random (c, k, m), c in
 # [0.05, 100]: error <= 6.1e-7 relative, largest at c < 0.1 where
@@ -310,7 +443,10 @@ def tinker_bias(nu):
             + 0.183*nu**1.5 + big_c*nu**2.4)
 
 
-def nfw_u_reference(c, x):
+def nfw_u_reference(
+    c,  # NFW halo concentration
+    x,  # wavenumber times the halo scale radius
+):
     """The truncated-NFW transform (astro-ph/0206508 Eq. 81) with
     scipy's sine and cosine integrals, independent of the f, G table
     halo.c reads:
@@ -334,7 +470,10 @@ def nfw_u_reference(c, x):
     return num/(np.log1p(c) - c/(1.0 + c))
 
 
-def tinker_shape(nu, a):
+def tinker_shape(
+    nu,  # halo peak height, scalar or array
+    a,  # scale factor
+):
     """Tinker et al. 2010 multiplicity function f(nu) with alpha = 1.
 
     [1 + (beta nu)^(-2 phi)] nu^(2 eta) exp(-gamma nu^2/2), with the
@@ -381,13 +520,20 @@ def tinker_alpha(a):
       alpha at a.
     """
     ds = 0.02
-    s = np.arange(-120.0, 4.0 + 0.5*ds, ds)
+    s = np.arange(
+        -120.0,
+        4.0 + 0.5*ds,
+        ds,
+    )
     nu = np.exp(s)
     g = tinker_bias(nu)*tinker_shape(nu, a)*nu
     return 1.0/(ds*(g.sum() - 0.5*(g[0] + g[-1])))
 
 
-def bias_norm_integral(ci, a):
+def bias_norm_integral(
+    ci,  # compiled Roman CosmoLike interface
+    a,  # scale factor
+):
     """bias_norm(a) = int b(nu) f(nu) dnu between nu(M_min) and nu(M_max),
     recomputed in numpy from the published fits and sigma_cb(M,a)
     (BIAS_NORM_GL_NODES Gauss-Legendre nodes in nu). sigma falls with M,
@@ -401,15 +547,28 @@ def bias_norm_integral(ci, a):
       the integral at a.
     """
     x, w = np.polynomial.legendre.leggauss(BIAS_NORM_GL_NODES)
-    nu_lo = DELTA_C/np.sqrt(ci.sigma2(M=HALO_M_MIN, a=a, field=1))
-    nu_hi = DELTA_C/np.sqrt(ci.sigma2(M=HALO_M_MAX, a=a, field=1))
+    nu_lo = DELTA_C/np.sqrt(ci.sigma2(
+        M=HALO_M_MIN,
+        a=a,
+        field=1,
+    ))
+    nu_hi = DELTA_C/np.sqrt(ci.sigma2(
+        M=HALO_M_MAX,
+        a=a,
+        field=1,
+    ))
     # map the Legendre nodes from [-1, 1] onto [nu_lo, nu_hi]
     half = 0.5*(nu_hi - nu_lo)
     nu = half*x + 0.5*(nu_hi + nu_lo)
     return half*np.sum(w*tinker_bias(nu)*tinker_multiplicity(nu, a))
 
 
-def hod_reference(ci, ni, a, omega_cb):
+def hod_reference(
+    ci,  # compiled Roman CosmoLike interface
+    ni,  # lens-bin index
+    a,  # scale factor
+    omega_cb,  # present-day cold dark matter and baryon density fraction
+):
     """ngal and bgal of lens bin ni at a, integrated in numpy: composite
     Gauss-Legendre in ln M (panels HOD_REF_PANEL wide, HOD_REF_NODES
     nodes each) over [ln 10^(lg M_min - 2), ln M_max], with the
@@ -432,24 +591,50 @@ def hod_reference(ci, ni, a, omega_cb):
       (ngal in (c/H0)^-3, bgal).
     """
     from scipy.special import erf
-    lgmmin, sig, lgm1, lgm0, alpha, fc = hod_of_bin(ni)
+    (
+        lgmmin,
+        sig,
+        lgm1,
+        lgm0,
+        alpha,
+        fc,
+    ) = hod_of_bin(ni)
     lo, hi = np.log(10.0)*(lgmmin - 2.0), np.log(HALO_M_MAX)
-    edges = np.linspace(lo, hi, int(np.ceil((hi - lo)/HOD_REF_PANEL)) + 1)
+    edges = np.linspace(
+        lo,
+        hi,
+        int(np.ceil((hi - lo)/HOD_REF_PANEL)) + 1,
+    )
     t, w = np.polynomial.legendre.leggauss(HOD_REF_NODES)
     half = 0.5*np.diff(edges)
     lnm = (half[:, None]*t[None, :] + (edges[:-1] + half)[:, None]).ravel()
     wq = (half[:, None]*w[None, :]).ravel()
     m = np.exp(lnm)
     rhom = RHO_CRIT*omega_cb
-    nu = np.array([DELTA_C/np.sqrt(ci.sigma2(M=float(x), a=a, field=1)) for x in m])
+    nu = np.array([DELTA_C/np.sqrt(ci.sigma2(
+        M=float(x),
+        a=a,
+        field=1,
+    )) for x in m])
     fn = np.array([ci.fnu(nu=float(v), a=a) for v in nu])
     bn = np.array([ci.hb1nu(nu=float(v), a=a) for v in nu])
     dl = np.array([ci.dlognudlogm(M=float(x), a=a) for x in m])
     nc = 0.5*(1.0 + erf((np.log10(m) - lgmmin)/sig))
     m0 = 10.0**lgm0
-    ns = np.where(m > m0, nc*np.clip((m - m0)/10.0**lgm1, 0.0, None)**alpha,
-                  1.0e-15)
-    ns = np.where(ns > 0, ns, 1.0e-15)
+    ns = np.where(
+        m > m0,
+        nc*np.clip(
+            (m - m0)/10.0**lgm1,
+            0.0,
+            None,
+        )**alpha,
+        1.0e-15,
+    )
+    ns = np.where(
+        ns > 0,
+        ns,
+        1.0e-15,
+    )
     tq = wq*(rhom/m)*nu*fn*dl*(fc*nc + ns)
     return np.sum(tq), np.sum(tq*bn)/np.sum(tq)
 
@@ -463,7 +648,10 @@ def bias_norm_nodes(halo):
             for f in BIAS_NORM_NODE_FRAC]
 
 
-def tinker_multiplicity(nu, a):
+def tinker_multiplicity(
+    nu,  # halo peak height, scalar or array
+    a,  # scale factor
+):
     """Tinker et al. 2010 multiplicity function f(nu), Eqs. 7-12:
     alpha(z) (Eq. 7) times the alpha = 1 shape.
 
@@ -497,12 +685,17 @@ def apply_halo_parameters(state):
     """
     ci = state["ci"]
     for ni in range(state["nbin"]):
-        ci.set_nuisance_hod(ni=ni,
-                            hod=np.array(hod_of_bin(ni), dtype=float),
-                            gc=GALAXY_CONCENTRATION_FACTOR)
+        ci.set_nuisance_hod(
+            ni=ni,
+            hod=np.array(hod_of_bin(ni), dtype=float),
+            gc=GALAXY_CONCENTRATION_FACTOR,
+        )
 
 
-def lens_bin_mean_scale_factor(state, ni):
+def lens_bin_mean_scale_factor(
+    state,  # halo setup containing the frozen lens redshift distribution
+    ni,  # lens-bin index
+):
     """1/(1 + <z>) of lens bin ni, from the frozen lens n(z) file.
 
     Arguments:
@@ -545,16 +738,23 @@ def probe_inputs(state):
               for ni in HOD_TEST_BINS]
     hod = {"ni": list(HOD_TEST_BINS), "a": a_bins}
     spectra = {"k": floats(PK_K), "a": floats(PK_A)}
-    spectra_bins = {"ni": list(HOD_TEST_BINS), "k": floats(PK_K),
-                    "a": a_bins}
+    spectra_bins = {
+        "ni": list(HOD_TEST_BINS),
+        "k": floats(PK_K),
+        "a": a_bins,
+    }
     return {
         "hb1nu": {"nu": floats(NU_GRID), "a": [HB1NU_A]},
         "fnu": {"nu": floats(NU_GRID), "a": floats(TINKER_A)},
         "conc": {"m": floats(CONC_M), "a": floats(CONC_A)},
         "dlognudlogm": {"M": floats(DLOGNU_M)},
         "bias_norm": {"a": floats(BIAS_NORM_A)},
-        "u_nfw_c": {"c": floats(U_NFW_C), "m": floats(U_NFW_M),
-                    "k": floats(U_NFW_K), "a": [U_NFW_A]},
+        "u_nfw_c": {
+            "c": floats(U_NFW_C),
+            "m": floats(U_NFW_M),
+            "k": floats(U_NFW_K),
+            "a": [U_NFW_A],
+        },
         "ngal": hod,
         "bgal": hod,
         "p_gm": spectra_bins,
@@ -562,7 +762,10 @@ def probe_inputs(state):
     }
 
 
-def _per_bin(function, x):
+def _per_bin(
+    function,  # compiled observable evaluated on the probe inputs
+    x,  # lens bins and the scale factors for each bin
+):
     """Return [function(ni, a)] bin by bin, each bin over its own a values.
 
     The comprehension's first for clause (the bins) is the outer loop.
@@ -571,7 +774,10 @@ def _per_bin(function, x):
             for ni, a_list in zip(x["ni"], x["a"]) for a in a_list]
 
 
-def _spectrum(function, x):
+def _spectrum(
+    function,  # compiled observable evaluated on the probe inputs
+    x,  # wavenumbers and scale factors of the spectrum probe
+):
     """Return the array overload function(k array, a), each a in turn,
     as one flat list (a outer, k inner)."""
     k = np.asarray(x["k"], dtype=float)
@@ -579,7 +785,11 @@ def _spectrum(function, x):
     return [v for a in x["a"] for v in np.ravel(function(k=k, a=a))]
 
 
-def _spectrum_per_bin(function, x, auto):
+def _spectrum_per_bin(
+    function,  # compiled observable evaluated on the probe inputs
+    x,  # lens bins, wavenumbers and scale factors
+    auto,  # use the same lens bin for both indices
+):
     """The per-bin array overload, bin outer, then a, then k; auto =
     True passes nj = ni (p_gg)."""
     k = np.asarray(x["k"], dtype=float)
@@ -589,7 +799,12 @@ def _spectrum_per_bin(function, x, auto):
         # the auto spectrum, nothing for p_gm
         extra = {"nj": ni} if auto else {}
         for a in a_list:
-            out.extend(np.ravel(function(k=k, a=a, ni=ni, **extra)))
+            out.extend(np.ravel(function(
+                k=k,
+                a=a,
+                ni=ni,
+                **extra,
+            )))
     return out
 
 
@@ -605,28 +820,53 @@ EVALUATORS = {
                            for d in x["a"] for m in x["m"]],
     "dlognudlogm": lambda ci, x: [ci.dlognudlogm(M=m) for m in x["M"]],
     "bias_norm": lambda ci, x: [ci.bias_norm(a=a) for a in x["a"]],
-    "u_nfw_c": lambda ci, x: [ci.u_nfw_c(c=c, k=k, m=m, a=a)
+    "u_nfw_c": lambda ci, x: [ci.u_nfw_c(
+        c=c,
+        k=k,
+        m=m,
+        a=a,
+    )
                               for a in x["a"] for c in x["c"]
                               for m in x["m"] for k in x["k"]],
     "ngal": lambda ci, x: _per_bin(ci.ngal, x),
     "bgal": lambda ci, x: _per_bin(ci.bgal, x),
-    "p_gm": lambda ci, x: _spectrum_per_bin(ci.p_gm, x, auto=False),
-    "p_gg": lambda ci, x: _spectrum_per_bin(ci.p_gg, x, auto=True),
+    "p_gm": lambda ci, x: _spectrum_per_bin(
+        ci.p_gm,
+        x,
+        auto=False,
+    ),
+    "p_gg": lambda ci, x: _spectrum_per_bin(
+        ci.p_gg,
+        x,
+        auto=True,
+    ),
 }
 PROBE_NAMES = tuple(EVALUATORS)
 
 # The probes the cache and determinism checks re-evaluate: cheap, and
 # not blocked by HEAD_DEFECTS.
-FAST_PROBES = tuple(name for name in PROBE_NAMES
-                    if name not in SLOW_PROBES and name not in HEAD_DEFECTS)
+FAST_PROBES = tuple(
+    name for name in PROBE_NAMES
+                    if name not in SLOW_PROBES and name not in HEAD_DEFECTS
+)
 
 # The fast probes a change of omegam must move (hb1nu and fnu are
 # closed forms in nu: no cosmology enters).
-COSMOLOGY_PROBES = ("conc", "dlognudlogm", "bias_norm", "u_nfw_c",
-                    "ngal", "bgal")
+COSMOLOGY_PROBES = (
+    "conc",
+    "dlognudlogm",
+    "bias_norm",
+    "u_nfw_c",
+    "ngal",
+    "bgal",
+)
 
 
-def evaluate_probe(ci, name, x):
+def evaluate_probe(
+    ci,  # compiled Roman CosmoLike interface
+    name,  # probe key in EVALUATORS
+    x,  # coordinate inputs for this probe
+):
     """Evaluate one probe on its inputs.
 
     Arguments:
@@ -642,8 +882,11 @@ def evaluate_probe(ci, name, x):
 
 def evaluate_fast(state):
     """Return {probe name: numpy array of values} for FAST_PROBES."""
-    return {name: np.array(evaluate_probe(state["ci"], name,
-                                          state["inputs"][name]))
+    return {name: np.array(evaluate_probe(
+        state["ci"],
+        name,
+        state["inputs"][name],
+    ))
             for name in FAST_PROBES}
 
 
@@ -691,7 +934,11 @@ def build_halo_state():
     """
     info = u.load_frozen_info(EXAMPLE, tatt=TATT)
     model = u.make_model(info)
-    point = u.build_point(model, EXAMPLE, tatt=TATT)
+    point = u.build_point(
+        model,
+        EXAMPLE,
+        tatt=TATT,
+    )
     u.evaluate_chi2(model, point)
     import cosmolike_roman_real_interface as ci
 
@@ -724,7 +971,11 @@ def freeze_probes(state):
             continue
         x = state["inputs"][name]
         frozen[name] = {"inputs": x,
-                        "values": evaluate_probe(state["ci"], name, x)}
+                        "values": evaluate_probe(
+                            state["ci"],
+                            name,
+                            x,
+                        )}
     return frozen
 
 
@@ -739,7 +990,10 @@ def frozen_meta():
     }
 
 
-def _max_relative_change(new, old):
+def _max_relative_change(
+    new,  # perturbed probe values
+    old,  # reference probe values in the denominator
+):
     """Return max |new - old|/|old| over the entries where old != 0."""
     nonzero = old != 0
     return float(np.max(np.abs(new[nonzero] - old[nonzero])
@@ -761,18 +1015,22 @@ def halo():
 def frozen_reference():
     """The frozen values; skips the frozen tests while the file is absent."""
     if not os.path.isfile(HALO_REFERENCE_FILE):
-        pytest.skip("frozen/halo_reference.json does not exist yet: run "
-                    "generate_frozen_reference.py --halo")
+        pytest.skip(
+            "frozen/halo_reference.json does not exist yet: run "
+            "generate_frozen_reference.py --halo",
+        )
     with open(HALO_REFERENCE_FILE) as f:
         reference = json.load(f)
     # a json round trip turns the tuples into lists, as in the file
     expected = json.loads(json.dumps(frozen_meta()))
     stored = {key: reference["_meta"].get(key) for key in expected}
     if stored != expected:
-        pytest.fail("frozen/halo_reference.json was generated with other "
-                    "settings (configuration, HOD or defect list); "
-                    "regenerate it with generate_frozen_reference.py "
-                    "--halo")
+        pytest.fail(
+            "frozen/halo_reference.json was generated with other "
+            "settings (configuration, HOD or defect list); "
+            "regenerate it with generate_frozen_reference.py "
+            "--halo",
+        )
     return reference
 
 
@@ -786,7 +1044,11 @@ def _frozen_params():
                                            reason=HEAD_DEFECTS[name]))
         if name in SLOW_PROBES:
             marks.append(slow)
-        params.append(pytest.param(name, marks=marks, id=name))
+        params.append(pytest.param(
+            name,
+            marks=marks,
+            id=name,
+        ))
     return params
 
 
@@ -807,7 +1069,12 @@ class TestFrozenReferences:
     """
 
     @pytest.mark.parametrize("name", _frozen_params())
-    def test_matches_frozen(self, frozen_reference, halo, name):
+    def test_matches_frozen(
+        self,
+        frozen_reference,  # saved probe inputs, outputs and tolerances
+        halo,  # initialized halo model and interface state
+        name,  # probe key in the saved reference
+    ):
         """One probe reproduces its frozen values within its tolerance.
 
         pytest.mark.parametrize runs this method once per entry of
@@ -816,15 +1083,26 @@ class TestFrozenReferences:
         """
         entry = frozen_reference["probes"].get(name)
         if entry is None:
-            pytest.skip(f"{name} is not in frozen/halo_reference.json "
-                        "(regenerate with --halo)")
-        values = evaluate_probe(halo["ci"], name, entry["inputs"])
+            pytest.skip(
+                f"{name} is not in frozen/halo_reference.json "
+                "(regenerate with --halo)",
+            )
+        values = evaluate_probe(
+            halo["ci"],
+            name,
+            entry["inputs"],
+        )
         rtol = FROZEN_RTOL_BY_PROBE.get(name, FROZEN_RTOL)
         # equal_nan: a frozen NaN must stay NaN (and nothing else may
         # become one); atol = 0 makes the check purely relative
         np.testing.assert_allclose(
-            values, entry["values"], rtol=rtol, atol=0.0, equal_nan=True,
-            err_msg=f"{name} moved away from its frozen values")
+            values,
+            entry["values"],
+            rtol=rtol,
+            atol=0.0,
+            equal_nan=True,
+            err_msg=f"{name} moved away from its frozen values",
+        )
 
 
 # =============================================================================
@@ -847,8 +1125,18 @@ class TestPhysicsInvariants:
         profile is a point holding the halo mass."""
         ci = halo["ci"]
         for c in U_NFW_C:
-            for m in (1.0e8, 1.0e11, 1.0e13, 1.0e15):
-                u0 = ci.u_nfw_c(c=c, k=U_NFW_K0, m=m, a=U_NFW_A)
+            for m in (
+                1.0e8,
+                1.0e11,
+                1.0e13,
+                1.0e15,
+            ):
+                u0 = ci.u_nfw_c(
+                    c=c,
+                    k=U_NFW_K0,
+                    m=m,
+                    a=U_NFW_A,
+                )
                 assert abs(u0 - 1.0) < U_NFW_K0_ATOL, (
                     f"u_nfw_c(c={c}, k={U_NFW_K0}, m={m:.1e}) = {u0!r}")
 
@@ -858,8 +1146,17 @@ class TestPhysicsInvariants:
         ci = halo["ci"]
         for c in U_NFW_C:
             for m in U_NFW_M:
-                for k in np.logspace(0.0, 6.5, 27):
-                    value = ci.u_nfw_c(c=c, k=float(k), m=m, a=U_NFW_A)
+                for k in np.logspace(
+                    0.0,
+                    6.5,
+                    27,
+                ):
+                    value = ci.u_nfw_c(
+                        c=c,
+                        k=float(k),
+                        m=m,
+                        a=U_NFW_A,
+                    )
                     assert abs(value) <= 1.0 + U_NFW_BOUND_ATOL, (
                         f"|u_nfw_c(c={c}, k={k:.2e}, m={m:.1e})| = "
                         f"{abs(value)!r} > 1")
@@ -875,9 +1172,17 @@ class TestPhysicsInvariants:
         for c in U_NFW_REF_C:
             for x in U_NFW_REF_X:
                 np.testing.assert_allclose(
-                    ci.u_nfw_c(c=c, k=x*c/r_delta, m=U_NFW_REF_M, a=U_NFW_A),
-                    nfw_u_reference(c, x), rtol=U_NFW_REF_RTOL,
-                    atol=U_NFW_REF_ATOL, err_msg=f"u_nfw_c(c={c}, x={x})")
+                    ci.u_nfw_c(
+                        c=c,
+                        k=x*c/r_delta,
+                        m=U_NFW_REF_M,
+                        a=U_NFW_A,
+                    ),
+                    nfw_u_reference(c, x),
+                    rtol=U_NFW_REF_RTOL,
+                    atol=U_NFW_REF_ATOL,
+                    err_msg=f"u_nfw_c(c={c}, x={x})",
+                )
 
     def test_fnu_matches_tinker2010(self, halo):
         """f(nu) is the published Tinker et al. 2010 multiplicity
@@ -886,9 +1191,12 @@ class TestPhysicsInvariants:
         for a in TINKER_A:
             for nu in NU_GRID:
                 np.testing.assert_allclose(
-                    ci.fnu(nu=float(nu), a=a), tinker_multiplicity(nu, a),
-                    rtol=FNU_RTOL, atol=0.0,
-                    err_msg=f"fnu(nu={nu:.3f}, a={a})")
+                    ci.fnu(nu=float(nu), a=a),
+                    tinker_multiplicity(nu, a),
+                    rtol=FNU_RTOL,
+                    atol=0.0,
+                    err_msg=f"fnu(nu={nu:.3f}, a={a})",
+                )
 
     def test_fnu_leaves_matter_unbiased(self, halo):
         """Eq. 7 of Tinker et al. 2010: int_0^inf b(nu) f(nu) dnu = 1 at
@@ -896,14 +1204,24 @@ class TestPhysicsInvariants:
         the same rule as tinker_alpha above)."""
         ci = halo["ci"]
         ds = 0.02
-        nus = np.exp(np.arange(-120.0, 4.0 + 0.5*ds, ds))
+        nus = np.exp(np.arange(
+            -120.0,
+            4.0 + 0.5*ds,
+            ds,
+        ))
         for a in TINKER_NORM_A:
-            g = np.array([ci.hb1nu(nu=float(nu), a=a)*ci.fnu(nu=float(nu), a=a)
-                          for nu in nus])*nus
+            g = np.array(
+                [ci.hb1nu(nu=float(nu), a=a)*ci.fnu(nu=float(nu), a=a)
+                          for nu in nus],
+            )*nus
             total = ds*(g.sum() - 0.5*(g[0] + g[-1]))
             np.testing.assert_allclose(
-                total, 1.0, rtol=FNU_RTOL, atol=0.0,
-                err_msg=f"int b f dnu at a = {a}")
+                total,
+                1.0,
+                rtol=FNU_RTOL,
+                atol=0.0,
+                err_msg=f"int b f dnu at a = {a}",
+            )
 
     def test_hb1nu_matches_tinker2010(self, halo):
         """b(nu) is the published Tinker et al. 2010 halo bias
@@ -911,8 +1229,12 @@ class TestPhysicsInvariants:
         ci = halo["ci"]
         for nu in NU_GRID:
             np.testing.assert_allclose(
-                ci.hb1nu(nu=float(nu), a=HB1NU_A), tinker_bias(nu),
-                rtol=TINKER_RTOL, atol=0.0, err_msg=f"hb1nu(nu={nu:.3f})")
+                ci.hb1nu(nu=float(nu), a=HB1NU_A),
+                tinker_bias(nu),
+                rtol=TINKER_RTOL,
+                atol=0.0,
+                err_msg=f"hb1nu(nu={nu:.3f})",
+            )
 
     def test_conc_matches_bhattacharya2013(self, halo):
         """c(m) = 9.0 nu^-0.29 D^1.15 (Bhattacharya et al. 2013, Table
@@ -920,13 +1242,24 @@ class TestPhysicsInvariants:
         ci = halo["ci"]
         for d in CONC_A:
             for m in CONC_M:
-                variance = ci.sigma2(M=float(m), a=d, field=1)
-                growth_cb = np.sqrt(variance/ci.sigma2(M=float(m), a=1.0, field=1))
+                variance = ci.sigma2(
+                    M=float(m),
+                    a=d,
+                    field=1,
+                )
+                growth_cb = np.sqrt(variance/ci.sigma2(
+                    M=float(m),
+                    a=1.0,
+                    field=1,
+                ))
                 nu = DELTA_C/np.sqrt(variance)
                 np.testing.assert_allclose(
                     ci.conc(m=float(m), a=d),
-                    9.0*nu**-0.29*growth_cb**1.15, rtol=CONC_RTOL, atol=0.0,
-                    err_msg=f"conc(m={m:.1e}, a={d})")
+                    9.0*nu**-0.29*growth_cb**1.15,
+                    rtol=CONC_RTOL,
+                    atol=0.0,
+                    err_msg=f"conc(m={m:.1e}, a={d})",
+                )
 
     def test_conc_decreases_with_mass(self, halo):
         """Massive halos form late and are less concentrated: c(m)
@@ -943,15 +1276,31 @@ class TestPhysicsInvariants:
         so delta_c drops out)."""
         ci = halo["ci"]
         h = DLOGNU_FD_STEP
-        for a in (1.0, 0.7, 0.4):
+        for a in (
+            1.0,
+            0.7,
+            0.4,
+        ):
             for m in DLOGNU_TEST_M:
                 m = float(m)
-                upper = ci.sigma2(M=m*np.exp(h), a=a, field=1)
-                lower = ci.sigma2(M=m*np.exp(-h), a=a, field=1)
+                upper = ci.sigma2(
+                    M=m*np.exp(h),
+                    a=a,
+                    field=1,
+                )
+                lower = ci.sigma2(
+                    M=m*np.exp(-h),
+                    a=a,
+                    field=1,
+                )
                 slope = -0.5*(np.log(upper)-np.log(lower))/(2.0*h)
                 np.testing.assert_allclose(
-                    ci.dlognudlogm(M=m, a=a), slope, rtol=DLOGNU_RTOL, atol=0.0,
-                    err_msg=f"dlognudlogm(M={m:.2e}, a={a})")
+                    ci.dlognudlogm(M=m, a=a),
+                    slope,
+                    rtol=DLOGNU_RTOL,
+                    atol=0.0,
+                    err_msg=f"dlognudlogm(M={m:.2e}, a={a})",
+                )
 
     @slow
     def test_sigma2_matches_python_integral(self, halo):
@@ -967,7 +1316,11 @@ class TestPhysicsInvariants:
         # includes the large-scale power. Starting at 1e-4 omits 1e-4 of
         # its variance; extending 1e-6 to 1e-8 changes that integral by
         # only 3e-11.
-        s = np.linspace(np.log(1.0e-6), np.log(x_end), SIGMA2_REF_NX)
+        s = np.linspace(
+            np.log(1.0e-6),
+            np.log(x_end),
+            SIGMA2_REF_NX,
+        )
         x = np.exp(s)
         w = 9.0*spherical_jn(1, x)**2*x*(s[1] - s[0])  # dx = x ds
         w[0] *= 0.5
@@ -979,8 +1332,12 @@ class TestPhysicsInvariants:
             p = np.array([ci.p_lin(k=float(k), a=1.0) for k in x/r])
             expected = np.dot(w, p)/(2.0*np.pi**2*r**3)
             np.testing.assert_allclose(
-                ci.sigma2(M=float(m)), expected, rtol=SIGMA2_REF_RTOL,
-                atol=0.0, err_msg=f"sigma2(M={m:.2e})")
+                ci.sigma2(M=float(m)),
+                expected,
+                rtol=SIGMA2_REF_RTOL,
+                atol=0.0,
+                err_msg=f"sigma2(M={m:.2e})",
+            )
 
     # ---- bias normalization ------------------------------------------------
     def test_bias_norm_endpoint_continuity(self, halo):
@@ -990,9 +1347,12 @@ class TestPhysicsInvariants:
         ci = halo["ci"]
         end = ci.bias_norm(a=BIAS_NORM_A_END)
         np.testing.assert_allclose(
-            end, bias_norm_integral(ci, BIAS_NORM_A_END),
-            rtol=BIAS_NORM_QUAD_RTOL, atol=0.0,
-            err_msg="bias_norm table end vs the numpy integral")
+            end,
+            bias_norm_integral(ci, BIAS_NORM_A_END),
+            rtol=BIAS_NORM_QUAD_RTOL,
+            atol=0.0,
+            err_msg="bias_norm table end vs the numpy integral",
+        )
         for a in BIAS_NORM_PINNED_A:
             assert ci.bias_norm(a=a) == end, f"bias_norm({a!r})"
 
@@ -1003,9 +1363,12 @@ class TestPhysicsInvariants:
         ci = halo["ci"]
         for a in bias_norm_nodes(halo):
             np.testing.assert_allclose(
-                ci.bias_norm(a=a), bias_norm_integral(ci, a),
-                rtol=BIAS_NORM_QUAD_RTOL, atol=0.0,
-                err_msg=f"bias_norm at the node a={a}")
+                ci.bias_norm(a=a),
+                bias_norm_integral(ci, a),
+                rtol=BIAS_NORM_QUAD_RTOL,
+                atol=0.0,
+                err_msg=f"bias_norm at the node a={a}",
+            )
 
     def test_bias_norm_near_one_today(self, halo):
         """Near a = 1 the tabulated mass range carries most of the
@@ -1024,9 +1387,12 @@ class TestPhysicsInvariants:
         for a in BIAS_NORM_INTERP_A:
             a = float(a)
             np.testing.assert_allclose(
-                ci.bias_norm(a=a), bias_norm_integral(ci, a),
-                rtol=BIAS_NORM_INTERP_RTOL, atol=0.0,
-                err_msg=f"bias_norm table vs the numpy integral at a={a}")
+                ci.bias_norm(a=a),
+                bias_norm_integral(ci, a),
+                rtol=BIAS_NORM_INTERP_RTOL,
+                atol=0.0,
+                err_msg=f"bias_norm table vs the numpy integral at a={a}",
+            )
 
     # ---- HOD integrals -----------------------------------------------------
     def test_ngal_physical(self, halo):
@@ -1064,11 +1430,19 @@ class TestPhysicsInvariants:
         omega_cb = omegam - float(halo["model"].provider.get_param("omnuh2"))/hubble**2
         for ni, a_list in zip(x["ni"], x["a"]):
             for a in a_list:
-                ref_n, ref_b = hod_reference(ci, ni, a, omega_cb)
+                ref_n, ref_b = hod_reference(
+                    ci,
+                    ni,
+                    a,
+                    omega_cb,
+                )
                 np.testing.assert_allclose(
                     [ci.ngal(ni=ni, a=a), ci.bgal(ni=ni, a=a)],
-                    [ref_n, ref_b], rtol=HOD_TABLE_RTOL, atol=0.0,
-                    err_msg=f"ngal, bgal vs numpy (ni={ni}, a={a:.4f})")
+                    [ref_n, ref_b],
+                    rtol=HOD_TABLE_RTOL,
+                    atol=0.0,
+                    err_msg=f"ngal, bgal vs numpy (ni={ni}, a={a:.4f})",
+                )
 
     def test_set_HOD_loads_coupon_values(self, halo):
         """set_HOD(ni) loads the Coupon et al. 2012 HOD that
@@ -1097,7 +1471,11 @@ class TestPhysicsInvariants:
             for k_h in P_2H_K_HMPC:
                 k = k_h*COVERH0
                 expected = ci.bgal(ni=ni, a=a)*ci.Pdelta(k=k, a=a)
-                ratio = ci.p_gm(k=k, a=a, ni=ni)/expected
+                ratio = ci.p_gm(
+                    k=k,
+                    a=a,
+                    ni=ni,
+                )/expected
                 assert abs(ratio - 1.0) < P_2H_RTOL, (
                     f"p_gm/(bgal P)(ni={ni}, k={k_h} h/Mpc) = {ratio}")
 
@@ -1110,7 +1488,12 @@ class TestPhysicsInvariants:
             for k_h in P_2H_K_HMPC:
                 k = k_h*COVERH0
                 expected = ci.bgal(ni=ni, a=a)**2*ci.Pdelta(k=k, a=a)
-                ratio = ci.p_gg(k=k, a=a, ni=ni, nj=ni)/expected
+                ratio = ci.p_gg(
+                    k=k,
+                    a=a,
+                    ni=ni,
+                    nj=ni,
+                )/expected
                 assert abs(ratio - 1.0) < P_2H_RTOL, (
                     f"p_gg/(bgal^2 P)(ni={ni}, k={k_h} h/Mpc) = {ratio}")
 
@@ -1150,8 +1533,11 @@ class TestCacheConsistency:
             assert change > CACHE_CHANGE_FLOOR, (
                 f"{name} did not move with omegam (stale table?)")
         for name in FAST_PROBES:
-            assert np.array_equal(after[name], before[name],
-                                  equal_nan=True), (
+            assert np.array_equal(
+                after[name],
+                before[name],
+                equal_nan=True,
+            ), (
                 f"{name} differs after returning to the fiducial cosmology")
 
     def test_ntable_rebuild_round_trip(self, halo):
@@ -1161,8 +1547,11 @@ class TestCacheConsistency:
         rebuild_tables(halo)
         after = evaluate_fast(halo)
         for name in FAST_PROBES:
-            assert np.array_equal(after[name], before[name],
-                                  equal_nan=True), (
+            assert np.array_equal(
+                after[name],
+                before[name],
+                equal_nan=True,
+            ), (
                 f"{name} changed after a same-size table rebuild")
 
     def test_hod_round_trip(self, halo):
@@ -1176,8 +1565,11 @@ class TestCacheConsistency:
         moved_hod = np.array(hod_of_bin(ni), dtype=float)
         moved_hod[0] += HOD_LGMMIN_STEP
         try:
-            ci.set_nuisance_hod(ni=ni, hod=moved_hod,
-                                gc=GALAXY_CONCENTRATION_FACTOR)
+            ci.set_nuisance_hod(
+                ni=ni,
+                hod=moved_hod,
+                gc=GALAXY_CONCENTRATION_FACTOR,
+            )
             moved = evaluate_fast(halo)
         finally:
             apply_halo_parameters(halo)
@@ -1186,8 +1578,11 @@ class TestCacheConsistency:
             change = _max_relative_change(moved[name], before[name])
             assert change > CACHE_CHANGE_FLOOR, f"{name} ignored the HOD"
         for name in FAST_PROBES:
-            assert np.array_equal(after[name], before[name],
-                                  equal_nan=True), (
+            assert np.array_equal(
+                after[name],
+                before[name],
+                equal_nan=True,
+            ), (
                 f"{name} differs after restoring the HOD")
 
 
@@ -1215,8 +1610,11 @@ class TestDeterminism:
         first = evaluate_fast(halo)
         second = evaluate_fast(halo)
         for name in FAST_PROBES:
-            assert np.array_equal(first[name], second[name],
-                                  equal_nan=True), f"{name} not repeatable"
+            assert np.array_equal(
+                first[name],
+                second[name],
+                equal_nan=True,
+            ), f"{name} not repeatable"
 
     def test_thread_count(self, halo):
         """Serial and selected parallel refills equal the original table."""
@@ -1229,8 +1627,11 @@ class TestDeterminism:
                 rebuild_tables(halo)
                 values = evaluate_fast(halo)
                 for name in FAST_PROBES:
-                    assert np.array_equal(values[name], reference[name],
-                                          equal_nan=True), (
+                    assert np.array_equal(
+                        values[name],
+                        reference[name],
+                        equal_nan=True,
+                    ), (
                         f"{name} differs with {threads} threads")
         finally:
             ci.set_omp_threads(default_threads)

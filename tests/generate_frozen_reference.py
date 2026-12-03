@@ -91,27 +91,47 @@ def generate_halo_reference(stamp):
     # dict(a, **b) builds one dictionary from a's entries plus b's:
     # the generation record plus the settings the values depend on
     reference = {
-        "_meta": dict({"generated_utc": stamp,
-                       "omp_num_threads": os.environ["OMP_NUM_THREADS"]},
-                      **th.frozen_meta()),
+        "_meta": dict(
+            {
+                "generated_utc": stamp,
+                "omp_num_threads": os.environ["OMP_NUM_THREADS"],
+            },
+            **th.frozen_meta(),
+        ),
         "probes": probes,
     }
     with open(th.HALO_REFERENCE_FILE, "w") as f:
         # written like the chi2 reference file; json stores the floats
         # in their shortest exact form, so every value round-trips
         # bit for bit
-        json.dump(reference, f, indent=2, sort_keys=True)
+        json.dump(
+            reference,
+            f,
+            indent=2,
+            sort_keys=True,
+        )
         f.write("\n")
-    print(f"halo reference: {len(probes)} probes frozen "
-          f"({time.time() - t0:.1f}s); left out (current halo.c "
-          f"defects): {sorted(th.HEAD_DEFECTS)}", flush=True)
+    print(
+        f"halo reference: {len(probes)} probes frozen "
+        f"({time.time() - t0:.1f}s); left out (current halo.c "
+        f"defects): {sorted(th.HEAD_DEFECTS)}",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(u.freeze_main(
-        u, script_file=__file__, usage=__doc__,
-        vectors=VECTORS,
-        mask_variants=TATT_MASK_VARIANTS,
-        extra_steps=(("--halo", "--halo-one", True,
-                  generate_halo_reference),),
-    ))
+    sys.exit(
+        u.freeze_main(
+            u,
+            script_file=__file__,
+            usage=__doc__,
+            vectors=VECTORS,
+            mask_variants=TATT_MASK_VARIANTS,
+            extra_steps=((
+                "--halo",
+                "--halo-one",
+                True,
+                generate_halo_reference,
+            ),),
+        ),
+    )

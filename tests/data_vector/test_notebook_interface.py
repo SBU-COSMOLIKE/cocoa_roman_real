@@ -96,7 +96,13 @@ def _notebook_chi2_impl():
         raise AssertionError("The notebook and frozen neutrino masses differ.")
     # w, w0pwa and the TATT-only amplitudes are fixed parameters of the
     # example (LCDM, NLA): their values are in params, not in the point
-    for name in ("w", "w0pwa", "roman_A2_1", "roman_A2_2", "roman_BTA_1"):
+    for name in (
+        "w",
+        "w0pwa",
+        "roman_A2_1",
+        "roman_A2_2",
+        "roman_BTA_1",
+    ):
         if name not in point:
             point[name] = info["params"][name]["value"]
 
@@ -127,9 +133,36 @@ def _notebook_chi2_impl():
         As_1e9=point["As_1e9"],
         w=point["w"],
         w0pwa=point["w0pwa"],
-        A1=[point["roman_A1_1"], point["roman_A1_2"], 0, 0, 0, 0, 0, 0],
-        A2=[point["roman_A2_1"], point["roman_A2_2"], 0, 0, 0, 0, 0, 0],
-        BTA=[point["roman_BTA_1"], 0, 0, 0, 0, 0, 0, 0],
+        A1=[
+            point["roman_A1_1"],
+            point["roman_A1_2"],
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+        ],
+        A2=[
+            point["roman_A2_1"],
+            point["roman_A2_2"],
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+        ],
+        BTA=[
+            point["roman_BTA_1"],
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+        ],
         shear_photoz_bias=[point[f"roman_DZ_S{i}"] for i in range(1, 9)],
         M=[point[f"roman_M{i}"] for i in range(1, 9)],
         AccuracyBoost=1.0,
@@ -146,7 +179,12 @@ def _notebook_chi2_impl():
     # Re-reading the already prepared vector must preserve its entries;
     # re-scoring it checks that the public wrapper returns this same state.
     np.testing.assert_array_equal(vector, ci.compute_data_vector_masked())
-    np.testing.assert_allclose(chi2, ci.compute_chi2(vector), rtol=0, atol=1.e-12)
+    np.testing.assert_allclose(
+        chi2,
+        ci.compute_chi2(vector),
+        rtol=0,
+        atol=1.e-12,
+    )
     print(f"    notebook-wrapper chi2 = {chi2:.6f}", flush=True)
     return float(chi2)
 
@@ -192,8 +230,11 @@ def notebook_interface_chi2():
     # delete=False keeps the file when the with block closes it: only
     # a fresh unique name is needed; the worker writes the file and
     # the finally below removes it
-    with tempfile.NamedTemporaryFile("w", suffix=".json",
-                                     delete=False) as tmp:
+    with tempfile.NamedTemporaryFile(
+        "w",
+        suffix=".json",
+        delete=False,
+    ) as tmp:
         result_path = tmp.name
     # dict(os.environ) is a copy of the environment: the edits below
     # reach only the worker subprocess, never this process
@@ -203,8 +244,15 @@ def notebook_interface_chi2():
     # subprocess.run starts the worker and waits until it exits;
     # env=environment hands the child the edited environment copy
     completed = subprocess.run(
-        [sys.executable, "-c", _WORKER_DRIVER, _THIS_FILE, result_path],
-        env=environment)
+        [
+            sys.executable,
+            "-c",
+            _WORKER_DRIVER,
+            _THIS_FILE,
+            result_path,
+        ],
+        env=environment,
+    )
     # the finally below runs on every exit from the try, an exception
     # included, so the temporary file never outlives this call
     try:
@@ -213,7 +261,8 @@ def notebook_interface_chi2():
                 "notebook-interface worker exited with code "
                 f"{completed.returncode} before writing a result; a "
                 "cosmolike-level abort prints its reason (e.g. a grid "
-                "rejection from basics.c) just above")
+                "rejection from basics.c) just above",
+            )
         # json.load parses the worker's file back into the number it
         # dumped; float() pins the type
         with open(result_path) as f:
@@ -249,15 +298,21 @@ class TestNotebookInterface(unittest.TestCase):
         chi2 = notebook_interface_chi2()
         ref = self.reference[f"{EXAMPLE}_nla"]
         u.report_chi2_test(
-            5, "example1 public notebook wrappers (cosmic shear, "
-               "NLA) chi2 vs frozen cobaya reference",
-            chi2, ref, u.CHI2_TOLERANCE)
+            5,
+            "example1 public notebook wrappers (cosmic shear, "
+            "NLA) chi2 vs frozen cobaya reference",
+            chi2,
+            ref,
+            u.CHI2_TOLERANCE,
+        )
         self.assertLess(
-            abs(chi2 - ref), u.CHI2_TOLERANCE,
+            abs(chi2 - ref),
+            u.CHI2_TOLERANCE,
             msg=f"notebook-wrapper chi2 = {chi2:.6f} vs frozen cobaya "
                 f"reference {ref:.6f} (|delta| >= {u.CHI2_TOLERANCE}); "
                 "an interface-binding or grid-validation change likely "
-                "broke the notebook call path")
+                "broke the notebook call path",
+        )
 
 
 if __name__ == "__main__":

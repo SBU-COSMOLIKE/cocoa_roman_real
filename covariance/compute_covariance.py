@@ -49,5 +49,8 @@ from cosmolike_notebook_utils.covariance.command_line import run_covariance
 # cluster 6x2pt+N adapter).
 if __name__ == "__main__":
     run_covariance(
-        interface=ci, survey=survey, default_space="real", joint=False,
+        interface=ci,
+        survey=survey,
+        default_space="real",
+        joint=False,
     )

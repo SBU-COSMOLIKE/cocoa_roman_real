@@ -73,22 +73,54 @@ import cocoa_test_utils as u
 # label, example, TATT flag, report label); knob_scan binds the
 # example the one-knob-at-a-time scan evaluates.
 TestAccuracyAdvisory = u.accuracy_suite(
-    u, name="TestAccuracyAdvisory",
+    u,
+    name="TestAccuracyAdvisory",
     checks=(
-        ("test_a1_cosmic_shear_nla", "A1", "example1",
-         False, "example1 (cosmic shear, NLA)"),
-        ("test_a2_cosmic_shear_tatt", "A2", "example1",
-         True, "example1 (cosmic shear, TATT)"),
-        ("test_a3_2x2pt_nla", "A3", "example2_2x2pt",
-         False, "example2_2x2pt (2x2pt, NLA)"),
-        ("test_a4_2x2pt_tatt", "A4", "example2_2x2pt",
-         True, "example2_2x2pt (2x2pt, TATT)"),
-        ("test_a5_3x2pt_nla", "A5", "example2",
-         False, "example2 (3x2pt, NLA)"),
-        ("test_a6_3x2pt_tatt", "A6", "example2",
-         True, "example2 (3x2pt, TATT)"),
+        (
+            "test_a1_cosmic_shear_nla",
+            "A1",
+            "example1",
+            False,
+            "example1 (cosmic shear, NLA)",
+        ),
+        (
+            "test_a2_cosmic_shear_tatt",
+            "A2",
+            "example1",
+            True,
+            "example1 (cosmic shear, TATT)",
+        ),
+        (
+            "test_a3_2x2pt_nla",
+            "A3",
+            "example2_2x2pt",
+            False,
+            "example2_2x2pt (2x2pt, NLA)",
+        ),
+        (
+            "test_a4_2x2pt_tatt",
+            "A4",
+            "example2_2x2pt",
+            True,
+            "example2_2x2pt (2x2pt, TATT)",
+        ),
+        (
+            "test_a5_3x2pt_nla",
+            "A5",
+            "example2",
+            False,
+            "example2 (3x2pt, NLA)",
+        ),
+        (
+            "test_a6_3x2pt_tatt",
+            "A6",
+            "example2",
+            True,
+            "example2 (3x2pt, TATT)",
+        ),
     ),
-    knob_scan="example2")
+    knob_scan="example2",
+)
 
 
 class TestAccuracyBoundaries(unittest.TestCase):
@@ -135,16 +167,35 @@ class TestAccuracyBoundaries(unittest.TestCase):
         # is the interface folder and sys.argv[2] the level under test.
         # subTest reports each level separately, so one bad level does not
         # hide the others.
-        for level in (-1, 0, 10, 62, 126, -126, 127, -127):
+        for level in (
+            -1,
+            0,
+            10,
+            62,
+            126,
+            -126,
+            127,
+            -127,
+        ):
             with self.subTest(level=level):
                 result = subprocess.run(
-                    args=[sys.executable, "-c", code, str(interface), str(level)],
+                    args=[
+                        sys.executable,
+                        "-c",
+                        code,
+                        str(interface),
+                        str(level),
+                    ],
                     capture_output=True,
                     text=True,
                     check=False,
                 )
                 if abs(level) <= 126:
-                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(
+                        result.returncode,
+                        0,
+                        result.stderr,
+                    )
                 else:
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn(

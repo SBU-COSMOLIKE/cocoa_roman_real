@@ -210,11 +210,11 @@ sampler:
         if "baryon_suppression" in info.get("theory", {}):
             print("✓ Baryon suppression theory block found in config")
             print(
-                f"  - python_path: {info['theory']['baryon_suppression']['python_path']}"
+                f"  - python_path: {info['theory']['baryon_suppression']['python_path']}",
             )
             print(f"  - class: {info['theory']['baryon_suppression']['class']}")
             print(
-                f"  - baryon_model: {info['theory']['baryon_suppression']['baryon_model']}"
+                f"  - baryon_model: {info['theory']['baryon_suppression']['baryon_model']}",
             )
         else:
             print("✗ Baryon suppression theory block NOT found in config")
@@ -303,7 +303,11 @@ def test_parameter_flow():
 
         # Set up z/k grids
         theory.requested_z = np.array([0.5, 1.0])
-        theory.requested_k = np.array([0.01, 0.1, 1.0])
+        theory.requested_k = np.array([
+            0.01,
+            0.1,
+            1.0,
+        ])
 
         # Simulate parameter values from sampler
         params = {
@@ -320,7 +324,7 @@ def test_parameter_flow():
             print("✓ Parameters flowed correctly to theory block")
             print(
                 f"  - Received parameters: alpha={params['alpha_spk']}, "
-                f"beta={params['beta_spk']}, gamma={params['gamma_spk']}"
+                f"beta={params['beta_spk']}, gamma={params['gamma_spk']}",
             )
             print(f"  - Computed suppression for {len(supp_dict)} redshifts")
             for z, sup in supp_dict.items():
@@ -367,7 +371,11 @@ def test_edge_cases():
         print("\n  Test 4a: Parameter at lower boundary (alpha=3.8)")
         theory.requested_z = np.array([0.5])
         theory.requested_k = np.array([0.1])
-        params = {"alpha_spk": 3.79, "beta_spk": 1.26, "gamma_spk": 0.42}
+        params = {
+            "alpha_spk": 3.79,
+            "beta_spk": 1.26,
+            "gamma_spk": 0.42,
+        }
         state = {}
         theory.calculate(state, **params)
         sup = state["baryon_suppression"][0.5]
@@ -379,7 +387,11 @@ def test_edge_cases():
         # 4b: z = 0.1, below the calibration range: S must be 1
         print("\n  Test 4b: Redshift below calibration (z=0.1)")
         theory.requested_z = np.array([0.1])
-        params = {"alpha_spk": 4.189, "beta_spk": 1.26, "gamma_spk": 0.42}
+        params = {
+            "alpha_spk": 4.189,
+            "beta_spk": 1.26,
+            "gamma_spk": 0.42,
+        }
         state = {}
         theory.calculate(state, **params)
         sup = state["baryon_suppression"][0.1]
@@ -392,7 +404,11 @@ def test_edge_cases():
         print("\n  Test 4c: Wavenumber below calibration (k=0.001 h/Mpc)")
         theory.requested_z = np.array([0.5])
         theory.requested_k = np.array([0.001, 0.1])
-        params = {"alpha_spk": 4.189, "beta_spk": 1.26, "gamma_spk": 0.42}
+        params = {
+            "alpha_spk": 4.189,
+            "beta_spk": 1.26,
+            "gamma_spk": 0.42,
+        }
         state = {}
         theory.calculate(state, **params)
         sup = state["baryon_suppression"][0.5]

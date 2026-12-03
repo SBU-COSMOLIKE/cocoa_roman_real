@@ -71,8 +71,12 @@ import cocoa_test_utils as u
 # the class; assigning its return value to the usual module-level name
 # is what makes pytest collect it here, with unchanged test ids.
 TestNonLimberGGL = u.nonlimber_suite(
-    u, name="TestNonLimberGGL", kind="ggl",
-    measured=0.4581598049, default=0)
+    u,
+    name="TestNonLimberGGL",
+    kind="ggl",
+    measured=0.4581598049,
+    default=0,
+)
 
 # __name__ is "__main__" only when this file runs directly as a
 # script; pytest imports the module instead, so this block stays

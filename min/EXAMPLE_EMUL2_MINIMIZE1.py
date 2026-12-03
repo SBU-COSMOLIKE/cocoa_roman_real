@@ -37,4 +37,8 @@ from cocoa_hybrid_sampling import run
 # The run starts only when the file is executed as a script, not when
 # it is imported.
 if __name__ == "__main__":
-    run(mode="minimize", project=project, example=1)
+    run(
+        mode="minimize",
+        project=project,
+        example=1,
+    )

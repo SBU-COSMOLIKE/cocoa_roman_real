@@ -105,9 +105,25 @@ RUN_SLOW = os.environ.get("COCOA_HALO_SLOW", "0") == "1"
 EXAMPLE = "example2"
 
 # ---- the halo-IA fiducial (see the module docstring) ------------------------
-IA_HALO = (0.001, 0.0, 0.62)                    # a_1h, eta_1h, z_pivot
-IA_RED = (13.0, 0.5, 12.5, 0.7)                 # lgM_cen, w_cen, lgM_sat, w_sat
-IA_HOD = (12.0, 0.3, 13.3, 11.5, 1.0, 1.0)      # lgMmin, sigma, lgM1, lgM0,
+IA_HALO = (
+    0.001,
+    0.0,
+    0.62,
+)                    # a_1h, eta_1h, z_pivot
+IA_RED = (
+    13.0,
+    0.5,
+    12.5,
+    0.7,
+)                 # lgM_cen, w_cen, lgM_sat, w_sat
+IA_HOD = (
+    12.0,
+    0.3,
+    13.3,
+    11.5,
+    1.0,
+    1.0,
+)      # lgMmin, sigma, lgM1, lgM0,
                                                 # alpha, f_c
 
 # The moves that force a refill before evaluations 2-10 of test 20,
@@ -117,19 +133,47 @@ IA_HOD = (12.0, 0.3, 13.3, 11.5, 1.0, 1.0)      # lgMmin, sigma, lgM1, lgM0,
 # the sigmoid centre the red-satellite occupation, lg M_0 the list of
 # halos with red satellites (the "active" kernel nodes).
 AWAY_MOVES = (
-    ("a_1h 0.001 -> 0.002", "ia_halo", 0, 0.002),
-    ("red-satellite sigmoid centre 12.5 -> 12.8", "ia_red", 2, 12.8),
-    ("IA-HOD lg M_0 11.5 -> 12.0", "ia_hod", 3, 12.0),
+    (
+        "a_1h 0.001 -> 0.002",
+        "ia_halo",
+        0,
+        0.002,
+    ),
+    (
+        "red-satellite sigmoid centre 12.5 -> 12.8",
+        "ia_red",
+        2,
+        12.8,
+    ),
+    (
+        "IA-HOD lg M_0 11.5 -> 12.0",
+        "ia_hod",
+        3,
+        12.0,
+    ),
 )
 NEVAL = 10
 
 # ---- the IA probe points ----------------------------------------------------
 COVERH0 = 2997.92458                            # c/H0 in Mpc/h (structs.c)
-PROBE_A = (0.4, 0.6, 0.8)
-PROBE_K = np.array([0.1, 1.0, 10.0, 50.0]) * COVERH0   # (c/H0)^-1
+PROBE_A = (
+    0.4,
+    0.6,
+    0.8,
+)
+PROBE_K = np.array([
+    0.1,
+    1.0,
+    10.0,
+    50.0,
+]) * COVERH0   # (c/H0)^-1
 
 # ---- test 21 ----------------------------------------------------------------
-THREAD_COUNTS = ("1", "4", "8")
+THREAD_COUNTS = (
+    "1",
+    "4",
+    "8",
+)
 if "COCOA_TEST_OMP_THREADS" in os.environ:
     # Compare serial with the explicitly allocated parallel team.
     THREAD_COUNTS = ("1", os.environ["COCOA_TEST_OMP_THREADS"])
@@ -161,16 +205,36 @@ def build_halo_ia_model():
     block["include_HOD_GX"] = 0
     block["include_halo_IA"] = 1
     model = u.make_model(info)
-    point = u.build_point(model, EXAMPLE, tatt=False)
-    set_ia_state(ci, IA_HALO, IA_RED, IA_HOD)
-    return model, point, ci
+    point = u.build_point(
+        model,
+        EXAMPLE,
+        tatt=False,
+    )
+    set_ia_state(
+        ci,
+        IA_HALO,
+        IA_RED,
+        IA_HOD,
+    )
+    return (
+        model,
+        point,
+        ci,
+    )
 
 
-def set_ia_state(ci, ia_halo, ia_red, ia_hod):
+def set_ia_state(
+    ci,  # compiled Roman CosmoLike interface
+    ia_halo,  # one-halo alignment amplitude, redshift exponent and pivot
+    ia_red,  # mass thresholds and widths for red centrals and satellites
+    ia_hod,  # halo occupation parameters of the alignment sample
+):
     """Set the halo-IA inputs (the setter redraws the cache tag on change)."""
-    ci.set_nuisance_ia_halo(ia_halo=np.array(ia_halo, dtype=float),
-                            ia_red=np.array(ia_red, dtype=float),
-                            ia_hod=np.array(ia_hod, dtype=float))
+    ci.set_nuisance_ia_halo(
+        ia_halo=np.array(ia_halo, dtype=float),
+        ia_red=np.array(ia_red, dtype=float),
+        ia_hod=np.array(ia_hod, dtype=float),
+    )
 
 
 def ia_probes(ci):
@@ -197,30 +261,56 @@ def camb_inputs(model):
     like = model.likelihood[u.EXAMPLES[EXAMPLE]["likelihood"]]
     out = []
     # the interpolators set_cosmo_related reads, on a fixed (z, k) grid
-    z = np.linspace(0.0, 3.0, 16)
-    k = np.logspace(-3.0, 1.0, 32)
+    z = np.linspace(
+        0.0,
+        3.0,
+        16,
+    )
+    k = np.logspace(
+        -3.0,
+        1.0,
+        32,
+    )
     for nonlinear in (False, True):
         pk = like.provider.get_Pk_interpolator(
-            ("delta_tot", "delta_tot"), nonlinear=nonlinear)
+            ("delta_tot", "delta_tot"),
+            nonlinear=nonlinear,
+        )
         out.append(np.ravel(pk.P(z, k)))
     out.append(np.ravel(
         like.provider.get_comoving_radial_distance(like.z_interp_1D)))
     return np.concatenate(out)
 
 
-def evaluate(model, point, ci):
+def evaluate(
+    model,  # initialized Cobaya model
+    point,  # sampled parameter values at the test point
+    ci,  # compiled Roman CosmoLike interface
+):
     """Evaluate once; return (chi2, masked data vector, IA probes)."""
     chi2 = u.evaluate_chi2(model, point)
     dv = np.array(ci.compute_data_vector_masked())
-    return chi2, dv, ia_probes(ci)
+    return (
+        chi2,
+        dv,
+        ia_probes(ci),
+    )
 
 
 def race_worker(out_path):
     """Test 20 (worker side): ten evaluations of the fiducial, a refill
     forced before each of evaluations 2-10; saves chi2, dv, probes and
     away_changed (did each moved state change the probes) to out_path."""
-    model, point, ci = build_halo_ia_model()
-    fiducial = {"ia_halo": IA_HALO, "ia_red": IA_RED, "ia_hod": IA_HOD}
+    (
+        model,
+        point,
+        ci,
+    ) = build_halo_ia_model()
+    fiducial = {
+        "ia_halo": IA_HALO,
+        "ia_red": IA_RED,
+        "ia_hod": IA_HOD,
+    }
 
     chi2s = []
     dvs = []
@@ -228,25 +318,55 @@ def race_worker(out_path):
     away_changed = []
     for i in range(NEVAL):
         if i > 0:
-            label, name, index, value = AWAY_MOVES[(i - 1) % len(AWAY_MOVES)]
+            (
+                label,
+                name,
+                index,
+                value,
+            ) = AWAY_MOVES[(i - 1) % len(AWAY_MOVES)]
             moved = {key: list(val) for key, val in fiducial.items()}
             moved[name][index] = value
-            set_ia_state(ci, moved["ia_halo"], moved["ia_red"],
-                         moved["ia_hod"])
+            set_ia_state(
+                ci,
+                moved["ia_halo"],
+                moved["ia_red"],
+                moved["ia_hod"],
+            )
             away_changed.append(not np.array_equal(ia_probes(ci), probes[0]))
-            set_ia_state(ci, IA_HALO, IA_RED, IA_HOD)
+            set_ia_state(
+                ci,
+                IA_HALO,
+                IA_RED,
+                IA_HOD,
+            )
         else:
             label = "fresh model"
 
-        chi2, dv, probe = evaluate(model, point, ci)
+        (
+            chi2,
+            dv,
+            probe,
+        ) = evaluate(
+            model,
+            point,
+            ci,
+        )
         chi2s.append(chi2)
         dvs.append(dv)
         probes.append(probe)
-        print(f"  evaluation {i + 1:2d}/{NEVAL} (after {label}):  "
-              f"chi2 = {chi2:.10f}", flush=True)
+        print(
+            f"  evaluation {i + 1:2d}/{NEVAL} (after {label}):  "
+            f"chi2 = {chi2:.10f}",
+            flush=True,
+        )
 
-    np.savez(out_path, chi2=np.array(chi2s), dv=np.array(dvs),
-             probes=np.array(probes), away_changed=np.array(away_changed))
+    np.savez(
+        out_path,
+        chi2=np.array(chi2s),
+        dv=np.array(dvs),
+        probes=np.array(probes),
+        away_changed=np.array(away_changed),
+    )
 
 
 def threads_worker(out_path):
@@ -255,8 +375,20 @@ def threads_worker(out_path):
     flag-off data vector to out_path."""
     print(f"  worker OMP_NUM_THREADS = {os.environ.get('OMP_NUM_THREADS')}",
           flush=True)
-    model, point, ci = build_halo_ia_model()
-    chi2, dv, probe = evaluate(model, point, ci)
+    (
+        model,
+        point,
+        ci,
+    ) = build_halo_ia_model()
+    (
+        chi2,
+        dv,
+        probe,
+    ) = evaluate(
+        model,
+        point,
+        ci,
+    )
     camb = camb_inputs(model)
 
     # attribution: the same point with the halo IA off
@@ -264,11 +396,20 @@ def threads_worker(out_path):
     u.evaluate_chi2(model, point)
     dv_off = np.array(ci.compute_data_vector_masked())
 
-    np.savez(out_path, chi2=np.array([chi2]), dv=dv, probes=probe,
-             camb=camb, dv_off=dv_off)
+    np.savez(
+        out_path,
+        chi2=np.array([chi2]),
+        dv=dv,
+        probes=probe,
+        camb=camb,
+        dv_off=dv_off,
+    )
 
 
-def run_worker(mode, threads):
+def run_worker(
+    mode,  # worker operation, race or threads
+    threads,  # OpenMP thread count passed to the worker
+):
     """Spawn one worker of this file and load its npz result.
 
     Arguments:
@@ -287,12 +428,20 @@ def run_worker(mode, threads):
         environment = dict(os.environ)
         environment["OMP_NUM_THREADS"] = threads
         completed = subprocess.run(
-            [sys.executable, os.path.abspath(__file__), "--worker", mode,
-             out_path], env=environment)
+            [
+                sys.executable,
+                os.path.abspath(__file__),
+                "--worker",
+                mode,
+                out_path,
+            ],
+            env=environment,
+        )
         if completed.returncode != 0 or not os.path.isfile(out_path):
             raise RuntimeError(
                 f"{mode} worker (OMP_NUM_THREADS={threads}) exited with "
-                f"code {completed.returncode} before writing a result")
+                f"code {completed.returncode} before writing a result",
+            )
         with np.load(out_path) as result:
             return {name: result[name] for name in result.files}
 
@@ -300,7 +449,10 @@ def run_worker(mode, threads):
 # =============================================================================
 # PARENT SIDE (pytest)
 # =============================================================================
-def max_relative_difference(a, b):
+def max_relative_difference(
+    a,  # probe values being compared
+    b,  # reference probe values in the denominator
+):
     """Return the larger of max |a/b - 1| over b != 0 and max |a - b|
     where b == 0 (initial=0.0 makes np.max return 0 for an empty set)."""
     nonzero = b != 0
@@ -319,7 +471,11 @@ def bitwise_verdict(vectors):
     return f"DIFFERS (max rel {worst:.3e})"
 
 
-def report_thread_test(number, label, result):
+def report_thread_test(
+    number,  # test number in the output header
+    label,  # example, probe and intrinsic-alignment model
+    result,  # worker output arrays indexed by thread count
+):
     """Print test 21 in the block format of the other race tests.
 
     Arguments:
@@ -353,12 +509,15 @@ def report_thread_test(number, label, result):
     ok = ok and verdicts["dv"] == "bitwise equal"
     ok = ok and len(set(chi2.values())) == 1
     body = "\n".join(lines)
-    print(f"""
+    print(
+        f"""
 {'-' * 66}
 TEST {number}: {label}
 {body}
   -> {'OK' if ok else 'THREAD-COUNT DEPENDENT'}
-{'-' * 66}""", flush=True)
+{'-' * 66}""",
+        flush=True,
+    )
     return verdicts
 
 
@@ -382,54 +541,80 @@ class TestHaloIARace(unittest.TestCase):
         result = run_worker("race", u.REQUIRED_OMP_THREADS)
         chi2 = result["chi2"]
         u.report_race_test(
-            20, "example2 (3x2pt, NLA + halo IA) race check: 10 "
-            "evaluations, IA tables refilled between", float(chi2[0]),
-            float(chi2[-1]), BITWISE)
+            20,
+            "example2 (3x2pt, NLA + halo IA) race check: 10 "
+            "evaluations, IA tables refilled between",
+            float(chi2[0]),
+            float(chi2[-1]),
+            BITWISE,
+        )
 
         # the refills were forced and the probes are not vacuous
-        self.assertTrue(np.all(result["away_changed"]),
-                        "a moved IA input left the IA probes unchanged: "
-                        "the tables were not refilled (stale cache key)")
-        self.assertTrue(np.all(result["probes"][0] != 0),
-                        "an IA probe is zero at the fiducial: a probe point "
-                        "is outside the source range, or the flag is off")
+        self.assertTrue(
+            np.all(result["away_changed"]),
+            "a moved IA input left the IA probes unchanged: "
+            "the tables were not refilled (stale cache key)",
+        )
+        self.assertTrue(
+            np.all(result["probes"][0] != 0),
+            "an IA probe is zero at the fiducial: a probe point "
+            "is outside the source range, or the flag is off",
+        )
 
         for i in range(1, NEVAL):
             self.assertEqual(
-                chi2[i], chi2[0],
+                chi2[i],
+                chi2[0],
                 f"evaluation {i + 1}: chi2 = {chi2[i]:.12f} vs first "
-                f"{chi2[0]:.12f}")
+                f"{chi2[0]:.12f}",
+            )
             self.assertTrue(
                 np.array_equal(result["dv"][i], result["dv"][0]),
                 f"evaluation {i + 1}: the data vector differs from the "
                 "first (max rel "
-                f"{max_relative_difference(result['dv'][i], result['dv'][0]):.3e})")
+                f"{max_relative_difference(result['dv'][i], result['dv'][0]):.3e})",
+            )
             self.assertTrue(
                 np.array_equal(result["probes"][i], result["probes"][0]),
                 f"evaluation {i + 1}: the IA probes differ from the "
                 "first (max rel "
-                f"{max_relative_difference(result['probes'][i], result['probes'][0]):.3e})")
+                f"{max_relative_difference(result['probes'][i], result['probes'][0]):.3e})",
+            )
 
     def test_x21_halo_ia_thread_count(self):
         """The selected serial and parallel teams give the same bits."""
         result = {n: run_worker("threads", n) for n in THREAD_COUNTS}
         verdicts = report_thread_test(
-            21, "example2 (3x2pt, NLA + halo IA) determinism: "
-            "OMP_NUM_THREADS = " + " / ".join(THREAD_COUNTS), result)
+            21,
+            "example2 (3x2pt, NLA + halo IA) determinism: "
+            "OMP_NUM_THREADS = " + " / ".join(THREAD_COUNTS),
+            result,
+        )
 
         attribution = (f"(CAMB inputs: {verdicts['camb']}; flag-off data "
                        f"vector: {verdicts['dv_off']})")
-        self.assertTrue(np.all(result["1"]["probes"] != 0),
-                        "an IA probe is zero at the fiducial")
-        self.assertEqual(verdicts["probes"], "bitwise equal",
-                         f"the IA probes depend on the thread count "
-                         f"{attribution}")
-        self.assertEqual(verdicts["dv"], "bitwise equal",
-                         f"the data vector depends on the thread count "
-                         f"{attribution}")
+        self.assertTrue(
+            np.all(result["1"]["probes"] != 0),
+            "an IA probe is zero at the fiducial",
+        )
+        self.assertEqual(
+            verdicts["probes"],
+            "bitwise equal",
+            f"the IA probes depend on the thread count "
+            f"{attribution}",
+        )
+        self.assertEqual(
+            verdicts["dv"],
+            "bitwise equal",
+            f"the data vector depends on the thread count "
+            f"{attribution}",
+        )
         for n in THREAD_COUNTS[1:]:
-            self.assertEqual(result[n]["chi2"][0], result["1"]["chi2"][0],
-                             f"chi2 at {n} threads differs from 1 thread")
+            self.assertEqual(
+                result[n]["chi2"][0],
+                result["1"]["chi2"][0],
+                f"chi2 at {n} threads differs from 1 thread",
+            )
 
 
 # __name__ is "__main__" when this file runs directly: as a worker

@@ -9,7 +9,9 @@ work; this module only names the probe set. Cocoa links this likelihood/
 folder into Cobaya as the package cobaya.likelihoods.roman_real, hence the
 import path below.
 """
-from cobaya.likelihoods.roman_real._cosmolike_prototype_base import _cosmolike_prototype_base
+from cobaya.likelihoods.roman_real._cosmolike_prototype_base import (
+    _cosmolike_prototype_base,
+)
 import cosmolike_roman_real_interface as ci
 import numpy as np
 

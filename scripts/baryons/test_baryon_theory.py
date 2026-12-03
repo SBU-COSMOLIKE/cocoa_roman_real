@@ -70,8 +70,17 @@ class TestMustProvide:
         theory = BaryonSuppression()
         theory.log = Mock()
 
-        z_array = np.array([0.5, 1.0, 1.5])
-        k_array = np.array([0.01, 0.1, 1.0, 10.0])
+        z_array = np.array([
+            0.5,
+            1.0,
+            1.5,
+        ])
+        k_array = np.array([
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+        ])
 
         requirements = {"baryon_suppression": {"z": z_array, "k": k_array}}
 
@@ -141,7 +150,11 @@ class TestParameterValidation:
 
         # Set up z/k grids
         self.theory.requested_z = np.array([0.5, 1.0])
-        self.theory.requested_k = np.array([0.01, 0.1, 1.0])
+        self.theory.requested_k = np.array([
+            0.01,
+            0.1,
+            1.0,
+        ])
 
         self.state = {}
 
@@ -173,7 +186,8 @@ class TestParameterValidation:
         # Should return unity suppression (all 1.0)
         for z_val, sup_array in self.state["baryon_suppression"].items():
             np.testing.assert_array_almost_equal(
-                sup_array, np.ones_like(self.theory.requested_k)
+                sup_array,
+                np.ones_like(self.theory.requested_k),
             )
 
         # The rejection is logged: some recorded logger call mentions "error"
@@ -197,7 +211,8 @@ class TestParameterValidation:
         # Should return unity suppression
         for z_val, sup_array in self.state["baryon_suppression"].items():
             np.testing.assert_array_almost_equal(
-                sup_array, np.ones_like(self.theory.requested_k)
+                sup_array,
+                np.ones_like(self.theory.requested_k),
             )
 
     def test_beta_below_min(self):
@@ -213,7 +228,8 @@ class TestParameterValidation:
         # Should return unity suppression
         for z_val, sup_array in self.state["baryon_suppression"].items():
             np.testing.assert_array_almost_equal(
-                sup_array, np.ones_like(self.theory.requested_k)
+                sup_array,
+                np.ones_like(self.theory.requested_k),
             )
 
     def test_gamma_above_max(self):
@@ -229,7 +245,8 @@ class TestParameterValidation:
         # Should return unity suppression
         for z_val, sup_array in self.state["baryon_suppression"].items():
             np.testing.assert_array_almost_equal(
-                sup_array, np.ones_like(self.theory.requested_k)
+                sup_array,
+                np.ones_like(self.theory.requested_k),
             )
 
 
@@ -253,9 +270,17 @@ class TestCalibrationBoundaries:
     def test_z_below_calibration_range(self):
         """Test that z < 0.125 returns unity suppression."""
         self.theory.requested_z = np.array([0.1])  # Below z_min_calib=0.125
-        self.theory.requested_k = np.array([0.01, 0.1, 1.0])
+        self.theory.requested_k = np.array([
+            0.01,
+            0.1,
+            1.0,
+        ])
 
-        params = {"alpha_spk": 4.18, "beta_spk": 1.26, "gamma_spk": 0.42}
+        params = {
+            "alpha_spk": 4.18,
+            "beta_spk": 1.26,
+            "gamma_spk": 0.42,
+        }
 
         self.theory.calculate(self.state, **params)
 
@@ -266,9 +291,17 @@ class TestCalibrationBoundaries:
     def test_z_above_calibration_range(self):
         """Test that z > 3.0 returns unity suppression."""
         self.theory.requested_z = np.array([3.5])  # Above z_max_calib=3.0
-        self.theory.requested_k = np.array([0.01, 0.1, 1.0])
+        self.theory.requested_k = np.array([
+            0.01,
+            0.1,
+            1.0,
+        ])
 
-        params = {"alpha_spk": 4.18, "beta_spk": 1.26, "gamma_spk": 0.42}
+        params = {
+            "alpha_spk": 4.18,
+            "beta_spk": 1.26,
+            "gamma_spk": 0.42,
+        }
 
         self.theory.calculate(self.state, **params)
 
@@ -280,9 +313,18 @@ class TestCalibrationBoundaries:
         """Test that k < 8.73e-3 h/Mpc is masked to 1.0."""
         self.theory.requested_z = np.array([0.5])
         # Mix of k below and above calibration threshold
-        self.theory.requested_k = np.array([0.001, 0.01, 0.1, 1.0])
+        self.theory.requested_k = np.array([
+            0.001,
+            0.01,
+            0.1,
+            1.0,
+        ])
 
-        params = {"alpha_spk": 4.18, "beta_spk": 1.26, "gamma_spk": 0.42}
+        params = {
+            "alpha_spk": 4.18,
+            "beta_spk": 1.26,
+            "gamma_spk": 0.42,
+        }
 
         self.theory.calculate(self.state, **params)
 
@@ -319,7 +361,11 @@ class TestModelSelector:
         """Test that invalid baryon_model returns unity."""
         self.theory.baryon_model = 99  # Invalid
 
-        params = {"alpha_spk": 4.18, "beta_spk": 1.26, "gamma_spk": 0.42}
+        params = {
+            "alpha_spk": 4.18,
+            "beta_spk": 1.26,
+            "gamma_spk": 0.42,
+        }
         self.theory.calculate(self.state, **params)
 
         # Should return unity suppression
@@ -330,7 +376,11 @@ class TestModelSelector:
         """Test that BCEmu (baryon_model=2) returns unity with warning."""
         self.theory.baryon_model = 2
 
-        params = {"alpha_spk": 4.18, "beta_spk": 1.26, "gamma_spk": 0.42}
+        params = {
+            "alpha_spk": 4.18,
+            "beta_spk": 1.26,
+            "gamma_spk": 0.42,
+        }
         self.theory.calculate(self.state, **params)
 
         # Should return unity suppression
@@ -350,7 +400,11 @@ class TestModelSelector:
         """Test that PCA (baryon_model=3) returns unity with warning."""
         self.theory.baryon_model = 3
 
-        params = {"alpha_spk": 4.18, "beta_spk": 1.26, "gamma_spk": 0.42}
+        params = {
+            "alpha_spk": 4.18,
+            "beta_spk": 1.26,
+            "gamma_spk": 0.42,
+        }
         self.theory.calculate(self.state, **params)
 
         # Should return unity suppression
@@ -387,7 +441,11 @@ class TestAccessor:
     def test_get_baryon_suppression_after_calculate(self):
         """Test that accessor returns computed suppression dict."""
         state = {}
-        params = {"alpha_spk": 4.18, "beta_spk": 1.26, "gamma_spk": 0.42}
+        params = {
+            "alpha_spk": 4.18,
+            "beta_spk": 1.26,
+            "gamma_spk": 0.42,
+        }
 
         self.theory.calculate(state, **params)
 
@@ -406,16 +464,32 @@ class TestUnitySuppressionFallback:
     def test_unity_suppression_dict(self):
         """Test _unity_suppression returns correct dict structure."""
         theory = BaryonSuppression()
-        theory.requested_z = np.array([0.5, 1.0, 1.5])
-        theory.requested_k = np.array([0.01, 0.1, 1.0])
+        theory.requested_z = np.array([
+            0.5,
+            1.0,
+            1.5,
+        ])
+        theory.requested_k = np.array([
+            0.01,
+            0.1,
+            1.0,
+        ])
 
         result = theory._unity_suppression()
 
         assert len(result) == 3  # One entry per z
         for z_val, sup_array in result.items():
-            assert z_val in [0.5, 1.0, 1.5]
+            assert z_val in [
+                0.5,
+                1.0,
+                1.5,
+            ]
             np.testing.assert_array_almost_equal(sup_array, np.ones(3))
 
 
 if __name__ == "__main__":
-    pytest.main([__file__, "-v", "-s"])
+    pytest.main([
+        __file__,
+        "-v",
+        "-s",
+    ])

@@ -55,14 +55,17 @@ import cocoa_test_utils as u
 # These empirical bounds were retained during the endpoint refreeze;
 # the module docstring explains what their diagnostics do and do not test.
 TestNonLimberTolerance = u.nonlimber_tolerance_suite(
-    u, name="TestNonLimberTolerance", example="example2",
+    u,
+    name="TestNonLimberTolerance",
+    example="example2",
     bias_parameter="roman_B1_8",
     expected_defaults=(0.0, 0.0),
     change_bound=0.06,
     noise_bound=0.002,
     handoff_margin=0.1,
     svd_rule='not_larger',
-    svd_margin=0.1)
+    svd_margin=0.1,
+)
 
 # __name__ is "__main__" only when this file runs directly as a
 # script; pytest imports the module instead, so this block stays

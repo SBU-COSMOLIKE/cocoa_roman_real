@@ -46,8 +46,16 @@ matplotlib.rcParams['legend.labelspacing'] = 0.77
 matplotlib.rcParams['savefig.bbox'] = 'tight'
 matplotlib.rcParams['savefig.format'] = 'pdf'
 
-parameter = [u'As_1e9', u'ns', u'H0', u'omegam', u'omegab', 
-             u'roman_A1_1', u'roman_A1_2', u'chi2']
+parameter = [
+    u'As_1e9',
+    u'ns',
+    u'H0',
+    u'omegam',
+    u'omegab',
+    u'roman_A1_1',
+    u'roman_A1_2',
+    u'chi2',
+]
 # Alternative parameter lists: swap one in to inspect the source photo-z
 # shifts or the shear calibrations.
 #parameter = [u'As_1e9', u'ns', u'roman_DZ_S1', u'roman_DZ_S2', u'roman_DZ_S3', 
@@ -66,24 +74,28 @@ chaindir  = os.environ['ROOTDIR'] + "/projects/roman_real/chains/"
 # as burn-in (ignore_rows = 0.3) when the chain is loaded; analysissettings2
 # keeps every row, for the saved copies (already cut) and for samplers whose
 # output needs no burn-in cut.
-analysissettings={'smooth_scale_1D':0.25,
-                  'smooth_scale_2D':0.25,
-                  'ignore_rows': u'0.3',
-                  'range_confidence' : u'0.005',
-                  'fine_bins_2D': 1024,
-                  'fine_bins_1D': 256}
+analysissettings={
+    'smooth_scale_1D':0.25,
+    'smooth_scale_2D':0.25,
+    'ignore_rows': u'0.3',
+    'range_confidence' : u'0.005',
+    'fine_bins_2D': 1024,
+    'fine_bins_1D': 256,
+}
 
-analysissettings2={'smooth_scale_1D':0.25,
-                   'smooth_scale_2D':0.25,
-                   'ignore_rows': u'0.0',
-                   'range_confidence' : u'0.005',
-                   'fine_bins_2D': 1024,
-                   'fine_bins_1D': 256}
+analysissettings2={
+    'smooth_scale_1D':0.25,
+    'smooth_scale_2D':0.25,
+    'ignore_rows': u'0.0',
+    'range_confidence' : u'0.005',
+    'fine_bins_2D': 1024,
+    'fine_bins_1D': 256,
+}
 
 root_chains = (
-  'EXAMPLE_EMUL_MCMC1',
-  'EXAMPLE_EMUL2_MCMC1',
-  'EXAMPLE_MCMC1'
+    'EXAMPLE_EMUL_MCMC1',
+    'EXAMPLE_EMUL2_MCMC1',
+    'EXAMPLE_MCMC1',
 )
 # --------------------------------------------------------------------------------
 # Each block loads one chain, adds the derived parameter chi2v2 and saves a
@@ -92,26 +104,40 @@ root_chains = (
 # up to a constant (chi2 = -2 ln L, minuslogprior = -ln prior).
 samples=loadMCSamples(chaindir + root_chains[0],settings=analysissettings)
 p = samples.getParams()
-samples.addDerived(p.chi2+2*p.minuslogprior,name='chi2v2', label='{\\chi^2_{\\rm post}}')
+samples.addDerived(
+    p.chi2+2*p.minuslogprior,
+    name='chi2v2',
+    label='{\\chi^2_{\\rm post}}',
+)
 samples.saveAsText(chaindir + '/.VM_P1_TMP1')
 # --------------------------------------------------------------------------------
 samples=loadMCSamples(chaindir + root_chains[1],settings=analysissettings)
 p = samples.getParams()
-samples.addDerived(p.chi2+2*p.minuslogprior,name='chi2v2', label='{\\chi^2_{\\rm post}}')
+samples.addDerived(
+    p.chi2+2*p.minuslogprior,
+    name='chi2v2',
+    label='{\\chi^2_{\\rm post}}',
+)
 samples.saveAsText(chaindir + '/.VM_P1_TMP2')
 # --------------------------------------------------------------------------------
 samples=loadMCSamples(chaindir + root_chains[2],settings=analysissettings)
 p = samples.getParams()
-samples.addDerived(p.chi2+2*p.minuslogprior,name='chi2v2', label='{\\chi^2_{\\rm post}}')
+samples.addDerived(
+    p.chi2+2*p.minuslogprior,
+    name='chi2v2',
+    label='{\\chi^2_{\\rm post}}',
+)
 samples.saveAsText(chaindir + '/.VM_P1_TMP3')
 # --------------------------------------------------------------------------------
 
 # getdist triangle plot: the 1D posterior of each parameter on the
 # diagonal and the 2D contours of every pair below it; the settings fix
 # the figure width (inches), tick rotation, line widths and font sizes.
-g=gplot.getSubplotPlotter(chain_dir=chaindir,
-                          analysis_settings=analysissettings2,
-                          width_inch=10.5)
+g=gplot.getSubplotPlotter(
+    chain_dir=chaindir,
+    analysis_settings=analysissettings2,
+    width_inch=10.5,
+)
 g.settings.axis_tick_x_rotation=65
 g.settings.lw_contour=1.0
 g.settings.legend_rect_border = False
@@ -123,28 +149,76 @@ g.settings.lab_fontsize=15.5
 g.legend_labels=False
 
 g.triangle_plot(
-  params=parameter,
-  roots=[chaindir + '/.VM_P1_TMP1',
-         chaindir + '/.VM_P1_TMP2',
-         chaindir + '/.VM_P1_TMP3'],
-  plot_3d_with_param=None,
-  line_args=[ {'lw': 1.0,'ls': 'solid', 'color': 'cornflowerblue'},
-              {'lw': 2.1,'ls': '--', 'color': 'maroon'},
-              {'lw': 1.0,'ls': 'solid', 'color': 'lightcoral'},
-              {'lw': 1.2,'ls': 'dotted', 'color': 'black'},
-              {'lw': 1.6,'ls': '-.', 'color': 'indigo'}
-            ],
-  contour_colors=['cornflowerblue','maroon','lightcoral', 'black','indigo'],
-  contour_ls=['solid', '--', 'solid','dotted','-.'], 
-  contour_lws=[1.0,2.1,1.0,1.2,1.6],
-  filled=[True,False,True,False,True],
-  shaded=False,
-  legend_labels=[
-    'Full cosmic shear data vector emul (Halofit), MH',
-    'Hybrid-emul (baseline analytical-syren w/o corrections), MH',
-    'Cosmolike+CAMB (Halofit), MH',
-  ],
-  legend_loc=(0.32, 0.875))
+    params=parameter,
+    roots=[
+        chaindir + '/.VM_P1_TMP1',
+        chaindir + '/.VM_P1_TMP2',
+        chaindir + '/.VM_P1_TMP3',
+    ],
+    plot_3d_with_param=None,
+    line_args=[
+        {
+            'lw': 1.0,
+            'ls': 'solid',
+            'color': 'cornflowerblue',
+        },
+        {
+            'lw': 2.1,
+            'ls': '--',
+            'color': 'maroon',
+        },
+        {
+            'lw': 1.0,
+            'ls': 'solid',
+            'color': 'lightcoral',
+        },
+        {
+            'lw': 1.2,
+            'ls': 'dotted',
+            'color': 'black',
+        },
+        {
+            'lw': 1.6,
+            'ls': '-.',
+            'color': 'indigo',
+        },
+    ],
+    contour_colors=[
+        'cornflowerblue',
+        'maroon',
+        'lightcoral',
+        'black',
+        'indigo',
+    ],
+    contour_ls=[
+        'solid',
+        '--',
+        'solid',
+        'dotted',
+        '-.',
+    ],
+    contour_lws=[
+        1.0,
+        2.1,
+        1.0,
+        1.2,
+        1.6,
+    ],
+    filled=[
+        True,
+        False,
+        True,
+        False,
+        True,
+    ],
+    shaded=False,
+    legend_labels=[
+        'Full cosmic shear data vector emul (Halofit), MH',
+        'Hybrid-emul (baseline analytical-syren w/o corrections), MH',
+        'Cosmolike+CAMB (Halofit), MH',
+    ],
+    legend_loc=(0.32, 0.875),
+)
 
 # ----------------------------------------------------
 # ----------------------------------------------------

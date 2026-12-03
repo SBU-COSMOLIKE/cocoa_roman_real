@@ -38,11 +38,21 @@ import cocoa_testing_figures as figs
 
 if __name__ == "__main__":
     figs.photoz_convention_figures(
-        u, out_dir=FIGURES, kind="real",
+        u,
+        out_dir=FIGURES,
+        kind="real",
         # 8 source bins, 15 log-spaced angular bins between the two
         # theta [arcmin] values, the scale-cut mask of the frozen contract, and
         # the (rows, columns) panel grid the source pairs fill
-        ntomo=8, nlen=15, x_min=2.5, x_max=250.0,
-        mask_file=os.path.join(TESTS, "frozen", "data",
-                               "example1.mask"),
-        grid=(6, 6))
+        ntomo=8,
+        nlen=15,
+        x_min=2.5,
+        x_max=250.0,
+        mask_file=os.path.join(
+            TESTS,
+            "frozen",
+            "data",
+            "example1.mask",
+        ),
+        grid=(6, 6),
+    )

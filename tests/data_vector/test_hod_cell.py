@@ -61,7 +61,8 @@ import test_halo as th
 RUN_SLOW = os.environ.get("COCOA_HALO_SLOW", "0") == "1"
 pytestmark = pytest.mark.skipif(
     not RUN_SLOW,
-    reason="slow HOD C_l checks; set COCOA_HALO_SLOW=1 to run")
+    reason="slow HOD C_l checks; set COCOA_HALO_SLOW=1 to run",
+)
 
 # Five multipoles, log spaced from l = 31 to 3163; the low-l bias limit
 # (check 4) reads the first one.
@@ -72,7 +73,13 @@ pytestmark = pytest.mark.skipif(
 # GG_BIAS_LIMIT_RTOL, GS_BIAS_LIMIT_MEDIAN: the loose bounds of check 4.
 # TINY_BMAG: the "magnification-free" amplitude (b_mag = 0 would change
 #   the quadrature, see check 1).
-ELLS = np.array([31.0, 97.0, 313.0, 1021.0, 3163.0])
+ELLS = np.array([
+    31.0,
+    97.0,
+    313.0,
+    1021.0,
+    3163.0,
+])
 STRUCTURE_RTOL = 1.0e-12
 ORACLE_RTOL = 1.0e-8
 GG_BIAS_LIMIT_RTOL = 0.15
@@ -98,15 +105,21 @@ def cells():
     info = u.load_frozen_info("example2", tatt=False)
     name = u.EXAMPLES["example2"]["likelihood"]
     model = u.make_model(info)
-    point = u.build_point(model, "example2", tatt=False)
+    point = u.build_point(
+        model,
+        "example2",
+        tatt=False,
+    )
     u.evaluate_chi2(model, point)
     import cosmolike_roman_real_interface as ci
 
     nbin = int(model.likelihood[name].lens_ntomo)
     for ni in range(nbin):
-        ci.set_nuisance_hod(ni=ni,
-                            hod=np.array(th.hod_of_bin(ni % 5), dtype=float),
-                            gc=th.GALAXY_CONCENTRATION_FACTOR)
+        ci.set_nuisance_hod(
+            ni=ni,
+            hod=np.array(th.hod_of_bin(ni % 5), dtype=float),
+            gc=th.GALAXY_CONCENTRATION_FACTOR,
+        )
     state = {"like": info["likelihood"][name]}
 
     Z = np.zeros(nbin)
@@ -115,15 +128,27 @@ def cells():
 
     def cubes():
         """Return copies of the current (C_gg, C_gs) cubes at ELLS."""
-        return (np.asarray(ci.C_gg_tomo_limber(l=ELLS)).copy(),
-                np.asarray(ci.C_gs_tomo_limber(l=ELLS)).copy())
+        return (
+            np.asarray(ci.C_gg_tomo_limber(l=ELLS)).copy(),
+            np.asarray(ci.C_gs_tomo_limber(l=ELLS)).copy(),
+        )
 
     def set_bias(alpha):
         """Set b1 = 1, b_mag = alpha * bmag0 and the other biases to 0."""
-        ci.set_nuisance_bias(B1=O, B2=Z, B_MAG=alpha*bmag0, B3nl=Z, BK=Z)
+        ci.set_nuisance_bias(
+            B1=O,
+            B2=Z,
+            B_MAG=alpha*bmag0,
+            B3nl=Z,
+            BK=Z,
+        )
 
     std_gg, std_gs = {}, {}
-    for alpha in (1.0, 2.0, 3.0):
+    for alpha in (
+        1.0,
+        2.0,
+        3.0,
+    ):
         set_bias(alpha)
         std_gg[alpha], std_gs[alpha] = cubes()
     set_bias(TINY_BMAG)
@@ -131,7 +156,12 @@ def cells():
 
     ci.init_include_HOD_GX(1)
     hod_gg, hod_gs = {}, {}
-    for alpha in (1.0, 2.0, 3.0, 4.0):
+    for alpha in (
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+    ):
         set_bias(alpha)
         hod_gg[alpha], hod_gs[alpha] = cubes()
     set_bias(TINY_BMAG)
@@ -141,12 +171,21 @@ def cells():
     set_bias(1.0)
     back_gg, back_gs = cubes()
 
-    return {"ci": ci, "state": state, "nbin": nbin,
-            "std_gg": std_gg, "std_gs": std_gs,
-            "hod_gg": hod_gg, "hod_gs": hod_gs,
-            "std_gg_tiny": std_gg_tiny, "std_gs_tiny": std_gs_tiny,
-            "hod_gg_tiny": hod_gg_tiny, "hod_gs_tiny": hod_gs_tiny,
-            "back_gg": back_gg, "back_gs": back_gs}
+    return {
+        "ci": ci,
+        "state": state,
+        "nbin": nbin,
+        "std_gg": std_gg,
+        "std_gs": std_gs,
+        "hod_gg": hod_gg,
+        "hod_gs": hod_gs,
+        "std_gg_tiny": std_gg_tiny,
+        "std_gs_tiny": std_gs_tiny,
+        "hod_gg_tiny": hod_gg_tiny,
+        "hod_gs_tiny": hod_gs_tiny,
+        "back_gg": back_gg,
+        "back_gs": back_gs,
+    }
 
 
 def test_hod_cell_gg_quadratic_in_bmag(cells):
@@ -206,7 +245,8 @@ def test_hod_cell_gg_low_ell_bias_limit(cells):
     ratio = cells["hod_gg_tiny"][0, d, d]/cells["std_gg_tiny"][0, d, d]
     bgal2 = np.array(
         [ci.bgal(ni=ni, a=th.lens_bin_mean_scale_factor(state, ni))**2
-         for ni in range(cells["nbin"])])
+         for ni in range(cells["nbin"])],
+    )
     assert np.all(np.abs(ratio/bgal2 - 1.0) < GG_BIAS_LIMIT_RTOL)
 
 
@@ -222,6 +262,7 @@ def test_hod_cell_gs_low_ell_bias_limit(cells):
     lens_of_entry = np.argwhere(mask0)[:, 0]
     bgal = np.array(
         [ci.bgal(ni=int(ni), a=th.lens_bin_mean_scale_factor(state, int(ni)))
-         for ni in lens_of_entry])
+         for ni in lens_of_entry],
+    )
     dev = np.abs(ratio/bgal - 1.0)
     assert float(np.median(dev)) < GS_BIAS_LIMIT_MEDIAN

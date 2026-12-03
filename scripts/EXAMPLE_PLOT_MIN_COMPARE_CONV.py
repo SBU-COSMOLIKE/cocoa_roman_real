@@ -42,19 +42,47 @@ matplotlib.rcParams['savefig.format'] = 'pdf'
 
 
 plt.figure(figsize=(8, 5))
-colors = ['royalblue','lightcoral','black', 'purple']
-markers = ['o', 's', '^', 'v', 'D', '*', 'x', 'P', '<', '>']
-linestyles = ['solid',
-              '-', 
-              '--', 
-              '-.', 
-              ':', 
-              (0,(3,1,1,1)), 
-              (0,(5,2)), 
-              (0,(1,1)), 
-              (0,(3,5,1,5)), 
-              (0,(1,10)), 
-              (0,(5,1))]
+colors = [
+    'royalblue',
+    'lightcoral',
+    'black',
+    'purple',
+]
+markers = [
+    'o',
+    's',
+    '^',
+    'v',
+    'D',
+    '*',
+    'x',
+    'P',
+    '<',
+    '>',
+]
+linestyles = [
+    'solid',
+    '-',
+    '--',
+    '-.',
+    ':',
+    (0,(
+        3,
+        1,
+        1,
+        1,
+    )),
+    (0,(5,2)),
+    (0,(1,1)),
+    (0,(
+        3,
+        5,
+        1,
+        5,
+    )),
+    (0,(1,10)),
+    (0,(5,1)),
+]
 # sz runs per model; run i used n_stw = 100 + 25 i. The list comprehension
 # builds one row [n_stw, chi2_min] per run: np.loadtxt reads the one-row
 # file and [-1] takes its last column. Rows 1..13 are compared with the
@@ -62,40 +90,56 @@ linestyles = ['solid',
 sz=15
 rt = os.environ['ROOTDIR']+"/projects/roman_real/chains/EXAMPLE_EMUL_MIN1_test_"
 data = np.array([[100+25*i,np.loadtxt(f"{rt}{i}.txt")[-1]] for i in range(sz)])
-plt.plot(data[1:sz-1,0], 
-         abs(data[1:sz-1,1]-data[-1,1]), 
-         marker=markers[5],
-         linestyle=linestyles[5],
-         color=colors[0], 
-         label="$\\Lambda$CDM, Roman Real Cosmic Shear")
+plt.plot(
+    data[1:sz-1,0],
+    abs(data[1:sz-1,1]-data[-1,1]),
+    marker=markers[5],
+    linestyle=linestyles[5],
+    color=colors[0],
+    label="$\\Lambda$CDM, Roman Real Cosmic Shear",
+)
 rt = os.environ['ROOTDIR']+"/projects/roman_real/chains/EXAMPLE_EMUL_MIN2_test_"
 data = np.array([[100+25*i,np.loadtxt(f"{rt}{i}.txt")[-1]] for i in range(sz)])
-plt.plot(data[1:sz-1,0], 
-         abs(data[1:sz-1,1]-data[-1,1]), 
-         marker=markers[5],
-         linestyle=linestyles[5],
-         color=colors[1], 
-         label="w0waCDM, Roman Real Cosmic Shear")
+plt.plot(
+    data[1:sz-1,0],
+    abs(data[1:sz-1,1]-data[-1,1]),
+    marker=markers[5],
+    linestyle=linestyles[5],
+    color=colors[1],
+    label="w0waCDM, Roman Real Cosmic Shear",
+)
 
 # Axes styling: major and faint dashed minor grid lines, tick label sizes,
 # and a log y axis from 1e-5 to 10.
 ax = plt.gca()
 ax.grid(True)
-ax.grid(True, 
-        which='minor', 
-        color='grey', 
-        linestyle='--', 
-        linewidth=0.25, 
-        alpha=0.1)
+ax.grid(
+    True,
+    which='minor',
+    color='grey',
+    linestyle='--',
+    linewidth=0.25,
+    alpha=0.1,
+)
 ax.minorticks_on()
-ax.tick_params(axis='both', which='major',labelsize=15)
-ax.tick_params(axis='both', which='minor',labelsize=15)
+ax.tick_params(
+    axis='both',
+    which='major',
+    labelsize=15,
+)
+ax.tick_params(
+    axis='both',
+    which='minor',
+    labelsize=15,
+)
 plt.yscale('log')
 plt.ylim(1e-5, 10)
 # Axis labels (matplotlib renders the $...$ parts as LaTeX math)
 plt.xlabel("$n_{\\rm STW}$")
 plt.ylabel("$\\Delta \\chi_{\\rm min}^2$")
 ax.legend(fontsize=13, frameon=False)
-plt.savefig(os.environ['ROOTDIR']+
-            "/projects/roman_real/chains/example_compare_min_conv.pdf", 
-            bbox_inches='tight')
+plt.savefig(
+    os.environ['ROOTDIR']+
+            "/projects/roman_real/chains/example_compare_min_conv.pdf",
+    bbox_inches='tight',
+)

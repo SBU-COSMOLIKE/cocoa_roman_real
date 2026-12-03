@@ -43,8 +43,18 @@ matplotlib.rcParams['legend.labelspacing'] = 0.77
 matplotlib.rcParams['savefig.bbox'] = 'tight'
 matplotlib.rcParams['savefig.format'] = 'pdf'
 
-parameter = [u'As_1e9', u'ns', u'H0', u'omegam', u'omegab', u'w0pwa', u'w',
-             u'roman_A1_1', u'roman_A1_2', u'roman_DZ_S1']
+parameter = [
+    u'As_1e9',
+    u'ns',
+    u'H0',
+    u'omegam',
+    u'omegab',
+    u'w0pwa',
+    u'w',
+    u'roman_A1_1',
+    u'roman_A1_2',
+    u'roman_DZ_S1',
+]
 # ROOTDIR, the cocoa/Cocoa folder, is set by start_cocoa.sh.
 chaindir  = os.environ['ROOTDIR'] + "/projects/roman_real/chains/"
 
@@ -52,17 +62,19 @@ chaindir  = os.environ['ROOTDIR'] + "/projects/roman_real/chains/"
 # by 0.25 standard deviations, plot ranges that hold 99.5% of each 1D
 # distribution (range_confidence = 0.005), fine histogram bins, and every
 # row kept (ignore_rows = 0: a training set has no burn-in).
-analysissettings={'smooth_scale_1D':0.25,
-                  'smooth_scale_2D':0.25,
-                  'ignore_rows': u'0.0',
-                  'range_confidence' : u'0.005',
-                  'fine_bins_2D': 1024,
-                  'fine_bins_1D': 256}
+analysissettings={
+    'smooth_scale_1D':0.25,
+    'smooth_scale_2D':0.25,
+    'ignore_rows': u'0.0',
+    'range_confidence' : u'0.005',
+    'fine_bins_2D': 1024,
+    'fine_bins_1D': 256,
+}
 
 root_chains = (
-  'w0wa_params_train_cs_256',
-  'w0wa_params_train_cs_128',
-  'w0wa_params_train_cs_64',
+    'w0wa_params_train_cs_256',
+    'w0wa_params_train_cs_128',
+    'w0wa_params_train_cs_64',
 )
 # --------------------------------------------------------------------------------
 # Each block loads one training set and saves a hidden text copy (a name
@@ -83,9 +95,11 @@ samples.saveAsText(chaindir + '/.VM_P1_TMP3')
 # getdist triangle plot: the 1D posterior of each parameter on the
 # diagonal and the 2D contours of every pair below it; the settings fix
 # the figure width (inches), tick rotation, line widths and font sizes.
-g=gplot.getSubplotPlotter(chain_dir=chaindir,
-                          analysis_settings=analysissettings,
-                          width_inch=10.5)
+g=gplot.getSubplotPlotter(
+    chain_dir=chaindir,
+    analysis_settings=analysissettings,
+    width_inch=10.5,
+)
 g.settings.axis_tick_x_rotation=65
 g.settings.lw_contour=1.0
 g.settings.legend_rect_border = False
@@ -97,27 +111,70 @@ g.settings.lab_fontsize=15.5
 g.legend_labels=False
 
 g.triangle_plot(
-  params=parameter,
-  roots=[chaindir + '/.VM_P1_TMP1',
-         chaindir + '/.VM_P1_TMP2',
-         chaindir + '/.VM_P1_TMP3'],
-  plot_3d_with_param=None,
-  line_args=[ {'lw': 1.0,'ls': 'solid', 'color': 'cornflowerblue'},
-              {'lw': 2.1,'ls': '--', 'color': 'maroon'},
-              {'lw': 1.2,'ls': 'dotted', 'color': 'black'},
-              {'lw': 1.6,'ls': '-.', 'color': 'indigo'}
-            ],
-  contour_colors=['cornflowerblue','maroon','black','indigo'],
-  contour_ls=['solid', '--', 'solid','dotted','-.'], 
-  contour_lws=[1.0,2.1,1.0,1.2,1.6],
-  filled=[True,False,True,False,True],
-  shaded=False,
-  legend_labels=[
-    'cosmic shear emul equivalent training - T=256',
-    'cosmic shear emul equivalent training - T=128',
-    'cosmic shear emul equivalent training - T=64',
-  ],
-  legend_loc=(0.32, 0.875))
+    params=parameter,
+    roots=[
+        chaindir + '/.VM_P1_TMP1',
+        chaindir + '/.VM_P1_TMP2',
+        chaindir + '/.VM_P1_TMP3',
+    ],
+    plot_3d_with_param=None,
+    line_args=[
+        {
+            'lw': 1.0,
+            'ls': 'solid',
+            'color': 'cornflowerblue',
+        },
+        {
+            'lw': 2.1,
+            'ls': '--',
+            'color': 'maroon',
+        },
+        {
+            'lw': 1.2,
+            'ls': 'dotted',
+            'color': 'black',
+        },
+        {
+            'lw': 1.6,
+            'ls': '-.',
+            'color': 'indigo',
+        },
+    ],
+    contour_colors=[
+        'cornflowerblue',
+        'maroon',
+        'black',
+        'indigo',
+    ],
+    contour_ls=[
+        'solid',
+        '--',
+        'solid',
+        'dotted',
+        '-.',
+    ],
+    contour_lws=[
+        1.0,
+        2.1,
+        1.0,
+        1.2,
+        1.6,
+    ],
+    filled=[
+        True,
+        False,
+        True,
+        False,
+        True,
+    ],
+    shaded=False,
+    legend_labels=[
+        'cosmic shear emul equivalent training - T=256',
+        'cosmic shear emul equivalent training - T=128',
+        'cosmic shear emul equivalent training - T=64',
+    ],
+    legend_loc=(0.32, 0.875),
+)
 
 # ----------------------------------------------------
 # ----------------------------------------------------

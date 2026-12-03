@@ -86,11 +86,46 @@ EXAMPLE = "example2"
 # Coupon et al. 2012 HOD rows {lg M_min, sigma_lgM, lg M_1, lg M_0,
 # alpha, f_c}; bins past the table repeat its last row
 HOD_ROWS = (
-    (13.17, 0.39, 14.53, 11.09, 1.27, 1.00),
-    (13.18, 0.30, 14.47, 10.93, 1.36, 1.00),
-    (12.96, 0.38, 14.10, 12.47, 1.28, 1.00),
-    (12.80, 0.33, 13.94, 12.15, 1.52, 1.00),
-    (12.62, 0.30, 13.79, 8.67, 1.50, 1.00),
+    (
+        13.17,
+        0.39,
+        14.53,
+        11.09,
+        1.27,
+        1.00,
+    ),
+    (
+        13.18,
+        0.30,
+        14.47,
+        10.93,
+        1.36,
+        1.00,
+    ),
+    (
+        12.96,
+        0.38,
+        14.10,
+        12.47,
+        1.28,
+        1.00,
+    ),
+    (
+        12.80,
+        0.33,
+        13.94,
+        12.15,
+        1.52,
+        1.00,
+    ),
+    (
+        12.62,
+        0.30,
+        13.79,
+        8.67,
+        1.50,
+        1.00,
+    ),
 )
 GC_FIDUCIAL = 1.0
 
@@ -109,10 +144,18 @@ SECTORS = (
     ("other", re.compile(r".")),
 )
 DELTAS = {
-    "cosmo": {"omegam": 0.002, "H0": 0.2, "As_1e9": 0.02},
-    "ia": {re.compile(r"_A1_1$"): 0.05, re.compile(r"_A1_2$"): 0.05,
-           re.compile(r"_A2_1$"): 0.05, re.compile(r"_A2_2$"): 0.05,
-           re.compile(r"_BTA_1$"): 0.05},
+    "cosmo": {
+        "omegam": 0.002,
+        "H0": 0.2,
+        "As_1e9": 0.02,
+    },
+    "ia": {
+        re.compile(r"_A1_1$"): 0.05,
+        re.compile(r"_A1_2$"): 0.05,
+        re.compile(r"_A2_1$"): 0.05,
+        re.compile(r"_A2_2$"): 0.05,
+        re.compile(r"_BTA_1$"): 0.05,
+    },
     "dz_source": {re.compile(r"_DZ_S"): 0.001},
     "m": {re.compile(r"_M[0-9]+$"): 0.005},
     "bias": {re.compile(r"_B1_"): 0.05},
@@ -120,15 +163,31 @@ DELTAS = {
 
 # ladder order: sampled and halo sectors interleaved, so every halo
 # step sits between steps of other sectors
-PHASES = ("cosmo", "hod", "gc", "ia", "dz_source", "m")
+PHASES = (
+    "cosmo",
+    "hod",
+    "gc",
+    "ia",
+    "dz_source",
+    "m",
+)
 HALO_SECTORS = ("hod", "gc")
 NSTEP = 3
 SCRAMBLE_STEP = 4
 
 # fixed halo probe points: k in (c/H0)^-1 (3 to 3000, i.e. 1e-3 to
 # 1 h/Mpc), a, and every lens bin
-PROBE_K = (3.0, 30.0, 300.0, 3000.0)
-PROBE_A = (0.5, 0.7, 0.9)
+PROBE_K = (
+    3.0,
+    30.0,
+    300.0,
+    3000.0,
+)
+PROBE_A = (
+    0.5,
+    0.7,
+    0.9,
+)
 
 
 def _sector_of(name):
@@ -140,7 +199,10 @@ def _sector_of(name):
     return "other"
 
 
-def _deltas_for(sector, names):
+def _deltas_for(
+    sector,  # parameter sector whose step sizes are requested
+    names,  # sampled parameter names in this sector
+):
     """Return {parameter: per-step delta} for one sector's sampled names.
 
     A DELTAS key is an exact name (str) or a compiled regular expression
@@ -171,13 +233,26 @@ def build_hod_model():
     info["likelihood"][name]["adopt_limber_gg"] = 1
     info["likelihood"][name]["adopt_limber_gs"] = 1
     model = u.make_model(info)
-    fid = dict(u.build_point(model, EXAMPLE, tatt=False))
+    fid = dict(u.build_point(
+        model,
+        EXAMPLE,
+        tatt=False,
+    ))
     nbin = int(model.likelihood[name].lens_ntomo)
     ci.init_include_HOD_GX(1)
-    return model, fid, ci, nbin
+    return (
+        model,
+        fid,
+        ci,
+        nbin,
+    )
 
 
-def point_at(fid, sector_deltas, steps):
+def point_at(
+    fid,  # sampled parameters at the fiducial point
+    sector_deltas,  # per-step parameter changes grouped by sector
+    steps,  # step count for each parameter sector
+):
     """Return the sampled point with each sampled sector at its step."""
     point = dict(fid)
     for sector, step in steps.items():
@@ -186,7 +261,11 @@ def point_at(fid, sector_deltas, steps):
     return point
 
 
-def apply_halo_state(ci, nbin, steps):
+def apply_halo_state(
+    ci,  # compiled Roman CosmoLike interface
+    nbin,  # number of lens bins
+    steps,  # step count for each parameter sector
+):
     """Set HOD and gc at their sector step counts (the interface
     setter redraws its cache tag only when a value changes)."""
     import numpy as np
@@ -195,11 +274,17 @@ def apply_halo_state(ci, nbin, steps):
         row = list(HOD_ROWS[min(ni, len(HOD_ROWS) - 1)])
         for col, d in HOD_DELTA.items():
             row[col] += steps["hod"] * d
-        ci.set_nuisance_hod(ni=ni, hod=np.array(row, dtype=float),
-                            gc=GC_FIDUCIAL + steps["gc"] * GC_DELTA)
+        ci.set_nuisance_hod(
+            ni=ni,
+            hod=np.array(row, dtype=float),
+            gc=GC_FIDUCIAL + steps["gc"] * GC_DELTA,
+        )
 
 
-def halo_probes(ci, nbin):
+def halo_probes(
+    ci,  # compiled Roman CosmoLike interface
+    nbin,  # number of lens bins
+):
     """Return the halo tables at the fixed points as one flat vector:
     per lens bin and a, ngal, bgal, then p_gm and p_gg at each k."""
     import numpy as np
@@ -210,22 +295,49 @@ def halo_probes(ci, nbin):
             out.append(ci.ngal(ni=ni, a=a))
             out.append(ci.bgal(ni=ni, a=a))
             for k in PROBE_K:
-                out.append(ci.p_gm(k=k, a=a, ni=ni))
-                out.append(ci.p_gg(k=k, a=a, ni=ni, nj=ni))
+                out.append(ci.p_gm(
+                    k=k,
+                    a=a,
+                    ni=ni,
+                ))
+                out.append(ci.p_gg(
+                    k=k,
+                    a=a,
+                    ni=ni,
+                    nj=ni,
+                ))
     return np.array(out)
 
 
-def evaluate(model, ci, nbin, fid, sector_deltas, steps):
+def evaluate(
+    model,  # initialized Cobaya model
+    ci,  # compiled Roman CosmoLike interface
+    nbin,  # number of lens bins
+    fid,  # sampled parameters at the fiducial point
+    sector_deltas,  # per-step parameter changes grouped by sector
+    steps,  # step count for each parameter sector
+):
     """One full evaluation at the ladder point; returns (dv, halo)."""
     import numpy as np
 
-    apply_halo_state(ci, nbin, steps)
-    u.evaluate_chi2(model, point_at(fid, sector_deltas, steps))
+    apply_halo_state(
+        ci,
+        nbin,
+        steps,
+    )
+    u.evaluate_chi2(model, point_at(
+        fid,
+        sector_deltas,
+        steps,
+    ))
     dv = np.array(ci.compute_data_vector_masked())
     return dv, halo_probes(ci, nbin)
 
 
-def fresh_worker(steps_json, out_path):
+def fresh_worker(
+    steps_json,  # JSON text giving the step count per sector
+    out_path,  # output path for the worker arrays
+):
     """Subprocess entry: evaluate the given ladder point once, every
     cache built from scratch, and save (dv, halo).
 
@@ -236,11 +348,27 @@ def fresh_worker(steps_json, out_path):
     import numpy as np
 
     steps = json.loads(steps_json)
-    model, fid, ci, nbin = build_hod_model()
+    (
+        model,
+        fid,
+        ci,
+        nbin,
+    ) = build_hod_model()
     sector_deltas = {s: _deltas_for(s, [n for n in fid if _sector_of(n) == s])
                      for s, _ in SECTORS}
-    dv, halo = evaluate(model, ci, nbin, fid, sector_deltas, steps)
-    np.savez(out_path, dv=dv, halo=halo)
+    dv, halo = evaluate(
+        model,
+        ci,
+        nbin,
+        fid,
+        sector_deltas,
+        steps,
+    )
+    np.savez(
+        out_path,
+        dv=dv,
+        halo=halo,
+    )
 
 
 @unittest.skipUnless(RUN_SLOW, "slow halo cache ladder; set "
@@ -276,11 +404,20 @@ class TestHaloCacheConsistency(unittest.TestCase):
         """
         import numpy as np
 
-        model, fid, ci, nbin = build_hod_model()
+        (
+            model,
+            fid,
+            ci,
+            nbin,
+        ) = build_hod_model()
         sector_deltas = {
             s: _deltas_for(s, [n for n in fid if _sector_of(n) == s])
             for s, _ in SECTORS}
-        for s in ("cosmo", "dz_source", "m"):
+        for s in (
+            "cosmo",
+            "dz_source",
+            "m",
+        ):
             self.assertTrue(sector_deltas[s],
                             f"no sampled parameters in sector {s}")
 
@@ -291,49 +428,103 @@ class TestHaloCacheConsistency(unittest.TestCase):
             active = tuple(reversed(active))
 
         steps = {s: 0 for s in list(sector_deltas) + list(HALO_SECTORS)}
-        prev_dv, prev_halo = evaluate(model, ci, nbin, fid,
-                                      sector_deltas, steps)
+        prev_dv, prev_halo = evaluate(
+            model,
+            ci,
+            nbin,
+            fid,
+            sector_deltas,
+            steps,
+        )
 
         for sector in active:
             for r in range(1, NSTEP + 1):
                 steps[sector] = r
-                dv, halo = evaluate(model, ci, nbin, fid,
-                                    sector_deltas, steps)
+                dv, halo = evaluate(
+                    model,
+                    ci,
+                    nbin,
+                    fid,
+                    sector_deltas,
+                    steps,
+                )
                 changed = not np.array_equal(dv, prev_dv)
                 what = "data vector"
                 self.assertTrue(
                     changed,
                     f"{order}: {sector} step {r} left the {what} "
-                    "unchanged (dead sector flag or stale cache)")
+                    "unchanged (dead sector flag or stale cache)",
+                )
                 prev_dv, prev_halo = dv, halo
 
         final_steps = dict(steps)
-        final_dv, final_halo = evaluate(model, ci, nbin, fid,
-                                        sector_deltas, final_steps)
+        final_dv, final_halo = evaluate(
+            model,
+            ci,
+            nbin,
+            fid,
+            sector_deltas,
+            final_steps,
+        )
 
         # 2. no-op: the same point again, bitwise
-        dv, halo = evaluate(model, ci, nbin, fid, sector_deltas, final_steps)
-        self.assertTrue(np.array_equal(dv, final_dv),
-                        f"{order}: a no-op re-evaluation changed the data "
-                        "vector")
-        self.assertTrue(np.array_equal(halo, final_halo),
-                        f"{order}: a no-op re-evaluation changed the halo "
-                        "probes")
+        dv, halo = evaluate(
+            model,
+            ci,
+            nbin,
+            fid,
+            sector_deltas,
+            final_steps,
+        )
+        self.assertTrue(
+            np.array_equal(dv, final_dv),
+            f"{order}: a no-op re-evaluation changed the data "
+            "vector",
+        )
+        self.assertTrue(
+            np.array_equal(halo, final_halo),
+            f"{order}: a no-op re-evaluation changed the halo "
+            "probes",
+        )
 
         # 3. scramble (every sector at once, bias included), then return
         scramble = {s: SCRAMBLE_STEP for s in steps}
-        evaluate(model, ci, nbin, fid, sector_deltas, scramble)
-        back_dv, back_halo = evaluate(model, ci, nbin, fid,
-                                      sector_deltas, final_steps)
-        self.assertTrue(np.array_equal(back_dv, final_dv),
-                        f"{order}: returning after the scramble did not "
-                        "reproduce the data vector bit for bit")
-        self.assertTrue(np.array_equal(back_halo, final_halo),
-                        f"{order}: returning after the scramble did not "
-                        "reproduce the halo probes bit for bit")
-        print(f"  {order} ladder: {len(final_dv)} data points, "
-              f"{len(final_halo)} halo probes", flush=True)
-        return final_steps, final_dv, final_halo
+        evaluate(
+            model,
+            ci,
+            nbin,
+            fid,
+            sector_deltas,
+            scramble,
+        )
+        back_dv, back_halo = evaluate(
+            model,
+            ci,
+            nbin,
+            fid,
+            sector_deltas,
+            final_steps,
+        )
+        self.assertTrue(
+            np.array_equal(back_dv, final_dv),
+            f"{order}: returning after the scramble did not "
+            "reproduce the data vector bit for bit",
+        )
+        self.assertTrue(
+            np.array_equal(back_halo, final_halo),
+            f"{order}: returning after the scramble did not "
+            "reproduce the halo probes bit for bit",
+        )
+        print(
+            f"  {order} ladder: {len(final_dv)} data points, "
+            f"{len(final_halo)} halo probes",
+            flush=True,
+        )
+        return (
+            final_steps,
+            final_dv,
+            final_halo,
+        )
 
     def test_halo_cache_consistency(self):
         """Both ladders, then assertions 4 (mirrored) and 5 (fresh process).
@@ -343,32 +534,58 @@ class TestHaloCacheConsistency(unittest.TestCase):
         """
         import numpy as np
 
-        steps, dv_fwd, halo_fwd = self._walk("forward")
-        steps_mir, dv_mir, halo_mir = self._walk("mirrored")
+        (
+            steps,
+            dv_fwd,
+            halo_fwd,
+        ) = self._walk("forward")
+        (
+            steps_mir,
+            dv_mir,
+            halo_mir,
+        ) = self._walk("mirrored")
         self.assertEqual(steps, steps_mir)
 
         # 4. the mirrored order lands on the same vectors
-        self.assertTrue(np.array_equal(dv_fwd, dv_mir),
-                        "the mirrored ladder landed on a different data "
-                        "vector: the answer depends on the invalidation "
-                        "history")
-        self.assertTrue(np.array_equal(halo_fwd, halo_mir),
-                        "the mirrored ladder landed on different halo "
-                        "probes")
+        self.assertTrue(
+            np.array_equal(dv_fwd, dv_mir),
+            "the mirrored ladder landed on a different data "
+            "vector: the answer depends on the invalidation "
+            "history",
+        )
+        self.assertTrue(
+            np.array_equal(halo_fwd, halo_mir),
+            "the mirrored ladder landed on different halo "
+            "probes",
+        )
 
         # 5. a fresh process, every cache built once, at the final point
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "fresh.npz")
             run = subprocess.run(
-                [sys.executable, os.path.abspath(__file__), "--fresh",
-                 json.dumps(steps), out],
-                capture_output=True, text=True, env=dict(os.environ))
-            self.assertEqual(run.returncode, 0,
-                             f"fresh worker failed:\n{run.stderr[-3000:]}")
+                [
+                    sys.executable,
+                    os.path.abspath(__file__),
+                    "--fresh",
+                    json.dumps(steps),
+                    out,
+                ],
+                capture_output=True,
+                text=True,
+                env=dict(os.environ),
+            )
+            self.assertEqual(
+                run.returncode,
+                0,
+                f"fresh worker failed:\n{run.stderr[-3000:]}",
+            )
             fresh = np.load(out)
             dv_fresh, halo_fresh = fresh["dv"], fresh["halo"]
 
-        def report(a, b):
+        def report(
+            a,  # probe values being compared
+            b,  # reference probe values in the denominator
+        ):
             """Return max |a/b - 1| over the entries where b != 0."""
             nz = b != 0
             return float(np.max(np.abs(a[nz]/b[nz] - 1.0))) if nz.any() else 0.0
@@ -377,12 +594,14 @@ class TestHaloCacheConsistency(unittest.TestCase):
             np.array_equal(dv_fwd, dv_fresh),
             "the ladder's final data vector differs from a fresh "
             f"process at the same point (max rel {report(dv_fwd, dv_fresh):.2e})"
-            ": a table was not rebuilt when its inputs changed")
+            ": a table was not rebuilt when its inputs changed",
+        )
         self.assertTrue(
             np.array_equal(halo_fwd, halo_fresh),
             "the ladder's final halo probes differ from a fresh process "
             f"at the same point (max rel {report(halo_fwd, halo_fresh):.2e})"
-            ": a halo table was not rebuilt when its inputs changed")
+            ": a halo table was not rebuilt when its inputs changed",
+        )
 
 
 if __name__ == "__main__":
