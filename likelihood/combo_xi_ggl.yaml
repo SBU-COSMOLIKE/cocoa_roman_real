@@ -42,8 +42,8 @@ pk_z_refinement: 1
 # two differ by less than this fraction (0.002 = 0.2%). Smaller = more exact
 # multipoles, slower; accuracyboost above 1 tightens it (2 gives a third). 0 = never
 # switch, the Fisher setting (a moving switch point puts jumps in the derivatives)
-# No early exit here: over the example priors it errs by up to delta chi2 = 16, almost
-# all in gamma_t (tests/data_vector/README.md);
+# Both exits stay off. On the 50 Roman prior draws, setting both to 0.0001
+# at cap 400 shifts one vector by delta chi2 = 0.34 against exits off.
 # used only when adopt_limber_gg: 0
 nonlimber_tolerance_gg: 0.0
 # nonlimber_tolerance_gs: the same switch for galaxy-galaxy lensing (0.01 = 1%)
@@ -53,15 +53,18 @@ nonlimber_tolerance_gs: 0.0
 # lmax_nonlimber: galaxy clustering and galaxy-galaxy lensing use the exact
 # (non-Limber, FKEM) C_ell below this multipole, Limber above (core default 150).
 # Larger = more exact multipoles, slower
-# 200 here: across the example priors 150 errs by up to delta chi2 = 48, almost all in
-# gamma_t (tests/data_vector/README.md);
+# The cap is shared by ordinary predictions and Fisher derivatives. The
+# project cap scan compares it against 400 at fixed parameter points.
 # used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
-lmax_nonlimber: 200
+lmax_nonlimber: 225
 # integration_accuracy: quadrature nodes of the line-of-sight integrals (each C_ell is
 # a weighted sum of its integrand at fixed Gauss-Legendre nodes in comoving distance).
 # This integer is a level; each probe has its own ladder of node counts (cosmic shear:
 # 0 -> 96, 1 -> 128, 2 -> 256, 3 -> 512, ...; galaxy-galaxy lensing: 0 -> 64, then the
 # same). More nodes = more accurate, slower; accuracyboost does not change them
+# Before changing level 0 or the unit factors, run tests/data_vector/test_accuracy.py.
+# Check accuracy and runtime on 25 focused draws of cosmology and nuisance parameters.
+# Report the broad-prior tails separately when choosing the ordinary settings.
 integration_accuracy: 0
 
 # per-probe integration multipliers (used on every route)

@@ -25,7 +25,11 @@ from astropy.cosmology import FlatLambdaCDM
 import math as mt
 
 redshift_file = 'example1.nz' #redshift file - change to your own file
-ggl_skip_combos = [[6,0],[7,0],[7,1]] #skip these combinations of lens and source bins
+ggl_skip_combos = [
+    [6,0],
+    [7,0],
+    [7,1],
+] #skip these combinations of lens and source bins
 
 ξp_CUTOFF = 0  # cutoff scale in arcminutes
 ξm_CUTOFF = 0 # cutoff scale in arcminutes
@@ -128,11 +132,19 @@ for j in range(N_LENS):
 # One row per lens bin, with the same cut as gamma_t. The full mask follows
 # the data-vector order [xi_+ | xi_- | gamma_t | w].
 w_mask = np.hstack([(theta[:-1] > ang_cut(zavg[j])) for j in range(N_LENS)])
-mask = np.hstack([ξp_mask, ξm_mask, γt_mask, w_mask])
+mask = np.hstack([
+    ξp_mask,
+    ξm_mask,
+    γt_mask,
+    w_mask,
+])
 
 # Output -------------------------------------------------------------------
 # Two columns, the entry index and the flag (written as 0.0 or 1.0).
-np.savetxt("example1.mask",
- np.column_stack((np.arange(0,len(mask)),
- mask.astype(int))),fmt='%d %1.1f')
+np.savetxt(
+    "example1.mask",
+    np.column_stack((np.arange(0,len(mask)),
+ mask.astype(int))),
+    fmt='%d %1.1f',
+)
 

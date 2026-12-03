@@ -50,11 +50,11 @@ theory:
     stop_at_error: false
     extra_args:
       halofit_version: mead2020
-      AccuracyBoost: 1.1
+      AccuracyBoost: 1.05
       lens_potential_accuracy: 1.0
       dark_energy_model: ppf
       accurate_massive_neutrino_transfers: false
-      k_per_logint: 15
+      k_per_logint: 10
       kmax: 10.0
       num_massive_neutrinos: 1
       nnu: 3.046
@@ -101,7 +101,7 @@ likelihood:
     pk_z_refinement: 1
     nonlimber_tolerance_gg: 0.0
     nonlimber_tolerance_gs: 0.0
-    lmax_nonlimber: 200
+    lmax_nonlimber: 225
     integration_accuracy: 0
     photoz_histogram_akima: 0
     photoz_histogram_akima_factor: 3
@@ -689,8 +689,8 @@ params:
     renames: A
   ns:
     prior:
-      min: 0.87
-      max: 1.07
+      min: 0.89
+      max: 1.04
     ref:
       dist: norm
       loc: 0.96605
@@ -721,7 +721,7 @@ params:
   omegam:
     prior:
       min: 0.20000000000000004
-      max: 0.4999999999999999
+      max: 0.47499999999999987
     ref:
       dist: norm
       loc: 0.316

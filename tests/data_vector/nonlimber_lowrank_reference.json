@@ -1,0 +1,202 @@
+{
+  "statistic": "(FKEM - SVD).T @ masked_inverse_covariance @ (FKEM - SVD) at the Roman real Example 2 NLA fiducial.",
+  "source": {
+    "example": "example2",
+    "frozen_configuration": "../frozen/frozen_config_example2.py",
+    "frozen_configuration_sha256": "2e82fc748520d9ff0d5751d8b84c1ef18404e51caa13381c725f71f47de5a8af",
+    "frozen_manifest": "../manifest_sha256.json",
+    "frozen_manifest_sha256": "7ce6e00a15aa6fd5ec481ed778e09188393e430d0ddb2c042a51e49b371b6c24",
+    "fiducial": {
+      "As_1e9": 2.1,
+      "H0": 67.32,
+      "ns": 0.96605,
+      "omegab": 0.04,
+      "omegam": 0.3,
+      "roman_A1_1": 0.6,
+      "roman_A1_2": -1.5,
+      "roman_B1_1": 1.18,
+      "roman_B1_2": 1.4,
+      "roman_B1_3": 1.55,
+      "roman_B1_4": 1.71,
+      "roman_B1_5": 1.9,
+      "roman_B1_6": 2.15,
+      "roman_B1_7": 2.52,
+      "roman_B1_8": 2.44,
+      "roman_DZ_S1": 0.0,
+      "roman_DZ_S2": 0.0,
+      "roman_DZ_S3": 0.0,
+      "roman_DZ_S4": 0.0,
+      "roman_DZ_S5": 0.0,
+      "roman_DZ_S6": 0.0,
+      "roman_DZ_S7": 0.0,
+      "roman_DZ_S8": 0.0,
+      "roman_M1": 0.0,
+      "roman_M2": 0.0,
+      "roman_M3": 0.0,
+      "roman_M4": 0.0,
+      "roman_M5": 0.0,
+      "roman_M6": 0.0,
+      "roman_M7": 0.0,
+      "roman_M8": 0.0,
+      "w": -1.0,
+      "w0pwa": -1.0
+    },
+    "native_core_revision": "a4d9147502de554280acf3590019726ca0d9f9de",
+    "cosmo2D_c_sha256": "09c07e8ef5d0de277029b4857a1c455b8494461d2d68bbb06d70309201304b68",
+    "engine_test_factory_sha256": "842ab321b7d123f7379236d5ad92549f3b1674030c226ee72cafe3ad5e7c8dec",
+    "roman_interface_sha256": "fd64a8977c48885805bf668404e954901a88813706f6303fa28ee01a03bce245"
+  },
+  "settings": {
+    "native": {
+      "accuracyboost": 1.0,
+      "internal_accuracyboost": 1.0,
+      "integration_accuracy": 0,
+      "integration_accuracy_ss": 1.0,
+      "integration_accuracy_gs": 1.0,
+      "integration_accuracy_gg": 1.0,
+      "nonlimber_accuracyboost": 4.0,
+      "nonlimber_zmax": 4.5,
+      "nonlimber_tolerance_gg": 0.0,
+      "nonlimber_tolerance_gs": 0.0,
+      "nonlimber_lowrank_rank": 5,
+      "lmax": 100000,
+      "kmax_boltzmann": 7.5,
+      "growth_k": 0.05,
+      "adopt_limber_gs": 0,
+      "adopt_limber_gg": 0,
+      "IA_model": 0,
+      "IA_code": 0,
+      "IA_redshift_evolution": 3,
+      "use_emulator": 0
+    },
+    "CAMB": {
+      "halofit_version": "mead2020",
+      "AccuracyBoost": 1.05,
+      "lens_potential_accuracy": 1.0,
+      "kmax": 10,
+      "k_per_logint": 10,
+      "nnu": 3.046,
+      "standard_neutrino_neff": 3.046,
+      "num_massive_neutrinos": 1,
+      "dark_energy_model": "ppf",
+      "accurate_massive_neutrino_transfers": false,
+      "neutrino_hierarchy": "degenerate",
+      "MassiveNuMethod": "Nu_best",
+      "meffsterile": 0.0,
+      "TCMB": 2.7255,
+      "bbn_predictor": "PRIMAT_Yp_DH_ErrorMC_2021.dat",
+      "Alens": 1.0,
+      "omk": 0.0,
+      "recombination_model": "Recfast",
+      "reionization_model": "TanhReionization",
+      "non_linear_model": "Halofit",
+      "initial_power_model": "InitialPowerLaw",
+      "lSampleBoost": 1.0,
+      "lAccuracyBoost": 1.0,
+      "DoLateRadTruncation": true,
+      "lens_margin": 150,
+      "k_eta_fac": 2.5,
+      "lens_k_eta_reference": 18000.0
+    },
+    "OpenMP": 8,
+    "BLAS": 1,
+    "SVD_rank": 5,
+    "relative_pin_tolerance": 0.1
+  },
+  "cases": {
+    "matched": {
+      "FKEM_lmax": 200,
+      "rank5_SVD_lmax": 200,
+      "delta_chi2": 0.00013442820918772226,
+      "independently_rescored_active_rows": 0.0001344282091877222,
+      "default_engine_restored_bitwise": true,
+      "first_last_changed_vector_indices": [
+        1999,
+        2114
+      ],
+      "changed_entries": 101,
+      "only_clustering_changed": true,
+      "factory_checks_passed": 5
+    },
+    "production": {
+      "FKEM_lmax": 225,
+      "rank5_SVD_lmax": 200,
+      "delta_chi2": 0.000688289910247364,
+      "independently_rescored_active_rows": 0.0006882899102473644,
+      "default_engine_restored_bitwise": true,
+      "first_last_changed_vector_indices": [
+        1999,
+        2114
+      ],
+      "changed_entries": 101,
+      "only_clustering_changed": true,
+      "factory_checks_passed": 5
+    }
+  },
+  "production_pin": 0.000688289910247364,
+  "control": {
+    "matched_pin_original_revision": "106d5f29066651d8842f919a2966b012aed01d82",
+    "matched_original_frozen_sha256": "45f3399b28b77caae0f2aa207c0c0f14cfb8a85555e832013c7344716437963b",
+    "original_FKEM_and_SVD_caps": [
+      200,
+      200
+    ],
+    "original_delta_chi2": 0.000134387,
+    "original_CAMB_AccuracyBoost": 1.1,
+    "original_CAMB_k_per_logint": 15,
+    "current_matched_fractional_difference": 0.0003066456407410101,
+    "only_input_changed_between_current_cases": "The shared lmax_nonlimber increases from 200 to 225. It controls FKEM clustering and galaxy–shear projection. Rank-5 SVD clustering keeps its independent cap of 200.",
+    "change_in_engine_residual_distance": 0.0005615653095496241,
+    "between_cap_changes_of_full_vectors": {
+      "fkem": 0.0015672296961263999,
+      "svd": 0.000755608485327618
+    },
+    "within_each_cap_comparison": "Both engines use the same galaxy–shear cap. Galaxy–shear changes cancel in the engine difference, which affects 101 clustering entries in each case."
+  },
+  "array_evidence": {
+    "file": "nonlimber_lowrank_vectors.npz",
+    "sha256": "59cf40a3760eda0ad46d2ae01abfa31ee366830834eb9ec837b0bf4c5a8c60fe",
+    "keys": [
+      "matched_fkem",
+      "matched_svd",
+      "matched_restored",
+      "production_fkem",
+      "production_svd",
+      "production_restored"
+    ],
+    "n_vector_entries": 2115,
+    "precision_file": "nonlimber_cap_reference.npz",
+    "precision_sha256": "2260c3be5dd3a2c3c77c1b9bf4db18de01657076136cdb89e78fc14545353ac3",
+    "mask_key": "active_indices",
+    "precision_key": "precision_upper",
+    "precision_order": "Row-major np.triu_indices(1950); reflect across the diagonal. Score only the active entries of the two saved full vectors.",
+    "active_rows": 1950
+  },
+  "targeted_validation": {
+    "module": "test_nonlimber.py",
+    "classes": [
+      "TestNonLimberLowrankGG",
+      "TestNonLimberTolerance"
+    ],
+    "passed": 9,
+    "failed": 2,
+    "skipped": 0,
+    "production_engine_pin": "passed",
+    "independent_derivative_checks_remaining": {
+      "test_4_stencil_noise_without_early_exit": {
+        "parameter": "w0",
+        "FKEM_cap": 225,
+        "both_early_exit_tolerances": 0.0,
+        "whitened_fourth_difference": 0.003049770617607976,
+        "strict_empirical_bound": 0.002
+      },
+      "test_5_fkem_handoff_adds_no_jump": {
+        "parameter": "w0",
+        "FKEM_cap": 150,
+        "both_early_exit_tolerances": 0.0,
+        "whitened_fourth_difference": 0.0030044858327775686,
+        "strict_empirical_bound": 0.002
+      }
+    }
+  }
+}

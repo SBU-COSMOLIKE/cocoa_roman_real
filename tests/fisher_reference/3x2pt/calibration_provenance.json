@@ -1,0 +1,81 @@
+{
+  "source_sha256": "bd30cc6d1f974b141dfa2eccce1122ada900e08c0951f11de42a062816599646",
+  "source_relative_to_project": "chains/fisher_reference_cap225_L0_20261203/3x2pt_global/source.yaml",
+  "source_identical_to_installed_benchmark": true,
+  "calibration_command": "mpirun -n 2 --bind-to none python -m mpi4py projects/roman_real/tests/check_fom_convergence.py --mpi --probe 3x2pt --save-fisher-contours --advisory",
+  "native_threads_per_rank": 4,
+  "blas_threads_per_rank": 1,
+  "stage_checks": {
+    "default_accuracy": {
+      "integration": 0,
+      "cap": 225,
+      "native_enter_exit_zero_ranks": [
+        "0",
+        "1"
+      ],
+      "camb_boost": 1.05,
+      "k_per_logint": 10,
+      "nonlimber_accuracyboost": 4
+    },
+    "refined_accuracy": {
+      "integration": 1,
+      "cap": 225,
+      "native_enter_exit_zero_ranks": [
+        "0",
+        "1"
+      ],
+      "camb_boost": 2.0,
+      "k_per_logint": 50,
+      "nonlimber_accuracyboost": 4
+    },
+    "confirmation_accuracy": {
+      "integration": 2,
+      "cap": 225,
+      "native_enter_exit_zero_ranks": [
+        "0",
+        "1"
+      ],
+      "camb_boost": 3.0,
+      "k_per_logint": 75,
+      "nonlimber_accuracyboost": 4
+    },
+    "top_accuracy": {
+      "integration": 3,
+      "cap": 225,
+      "native_enter_exit_zero_ranks": [
+        "0",
+        "1"
+      ],
+      "camb_boost": 4.0,
+      "k_per_logint": 100,
+      "nonlimber_accuracyboost": 4
+    }
+  },
+  "masked_rows": 1950,
+  "parameters": 33,
+  "finite_difference_stencil": "One 2.5% step of each nonzero fiducial value; zero fiducials use 0.1 x proposal. A full baseline Fisher and selected higher-accuracy columns. See numerical_settings.txt and reference.json.",
+  "raw_fom_table_sha256": "5aea24badbcef9c8a1009d6d8063490b4a12d90a4169e4f4d3dc21b9efad9a92",
+  "installed_fom_table_paths": "The settings files are flattened to match the published reference directory.",
+  "selected_final_stage_replay": {
+    "full_fisher_sha256": "c042f86bdc131f793fbb0f43e65f76c6b7d069fdd49a9833d36a537f4b10893e",
+    "baseline_noise_sha256": "5dc2781b73d4bee56235871d266e7a6299146e511fe99db6b240115e940e18ff",
+    "retained_prior_stages": [
+      "default_accuracy",
+      "refined_accuracy",
+      "confirmation_accuracy"
+    ],
+    "top_selected_stencils_sha256": "3cf8f74389e59da5ad2d6797395e6292f2523d957595a1a2dbcf4db72a6449c7",
+    "metric": "Entire native masked precision equals the 1950-row ordinary Fisher metric.",
+    "model_evaluations": "Model evaluations per rank: [32, 36]; total=68.",
+    "sample": false,
+    "single_step": true,
+    "source_sha256": {
+      "projects/roman_real/tests/check_fom_convergence.py": "80df88bcfabe26dfba69a18ab97c4231660c7a25af0f90181f5eb08229fd9a11",
+      "projects/roman_real/tests/compare_emulator_camb.py": "9b41d9934334e37a0dfb1eb358c0d2c240fec474e45850576aeba297b1edfa58",
+      "external_modules/code/cosmolike_core/shared_test_units/fisher.py": "0000ea551cd4b5ca59cf3350195d1e7cd0f65e6d53cba89aab3343e78808fcfe",
+      "external_modules/code/cosmolike_core/shared_test_units/emulator.py": "0943585bd3fa5300b0ce9861201ed2656ceacb8287ab64107b55f3cef72e579c",
+      "external_modules/code/cosmolike_core/cosmolike_notebook_utils/fisher.py": "7ccb2c4b1ba11e3b843ed60d30aec4d71b0848744eac99015c3be27d7e2bbef0",
+      "projects/roman_real/interface/cosmolike_roman_real_interface.so": "fd64a8977c48885805bf668404e954901a88813706f6303fa28ee01a03bce245"
+    }
+  }
+}

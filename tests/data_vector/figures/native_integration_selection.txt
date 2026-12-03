@@ -1,0 +1,14 @@
+# Roman real space native integration accuracy: candidates against the reference (7, 1.0, 1.0, 1.0) = (integration_accuracy, _ss, _gs, _gg)
+# largest delta chi2 over the ten points of each likelihood; time = mean CosmoLike time per evaluation after one warm-up, 8 OpenMP threads, 1 BLAS thread
+# reference time per evaluation [s]: shear_nla 0.112099 shear_tatt 0.141864 2x2pt_nla 1.413374 2x2pt_tatt 1.499568 3x2pt_nla 1.500927 3x2pt_tatt 1.696812
+# selection: delta chi2 < 0.2 at every point, then the lowest summed time; candidates within 0.05 of it go to the first listed
+# integration_accuracy integration_accuracy_ss integration_accuracy_gs integration_accuracy_gg max_delta_chi2_shear_nla max_delta_chi2_shear_tatt max_delta_chi2_2x2pt_nla max_delta_chi2_2x2pt_tatt max_delta_chi2_3x2pt_nla max_delta_chi2_3x2pt_tatt time_s_shear_nla time_s_shear_tatt time_s_2x2pt_nla time_s_2x2pt_tatt time_s_3x2pt_nla time_s_3x2pt_tatt time_s_total passes selected
+0 1 1 1 361.573 373.367 0.111686 0.113213 1051.51 1069.79 0.0280746 0.033942 0.166112 0.174332 0.194493 0.219206 0.816159 0 0
+0 1 4 2 361.573 373.367 0.00643216 0.00645366 1050.02 1068.28 0.0285288 0.0346692 0.196658 0.199543 0.203212 0.22546 0.888071 0 0
+0 1 2 2 361.573 373.367 0.106616 0.108071 1051.5 1069.78 0.0290024 0.0344888 0.185239 0.18674 0.212917 0.199241 0.847629 0 0
+0 1 4 4 361.573 373.367 0.00636877 0.00639 1050.02 1068.28 0.0284583 0.0341554 0.214505 0.226499 0.235223 0.239636 0.978477 0 0
+0 2 4 2 109.884 113.026 0.00643216 0.00645366 316.152 320.997 0.0297213 0.0355685 0.204255 0.204296 0.207017 0.227453 0.908311 0 0
+1 1 1 1 103.372 104.407 0.104895 0.106341 350.905 352.774 0.0290076 0.0351766 0.181645 0.18841 0.20398 0.207466 0.845684 0 0
+1 1 2 2 103.372 104.407 0.00349456 0.00354292 350.782 352.65 0.0288079 0.035041 0.220689 0.228654 0.235215 0.237083 0.985489 0 0
+2 1 1 1 27.7116 28.4713 0.00354345 0.00359238 79.675 80.8437 0.0299631 0.0373309 0.225824 0.232307 0.243006 0.24994 1.01837 0 0
+3 1 1 1 10.0104 10.1082 0.000478249 0.000484309 33.8304 34.0058 0.0353359 0.0404548 0.287796 0.285413 0.315568 0.299703 1.26427 0 0

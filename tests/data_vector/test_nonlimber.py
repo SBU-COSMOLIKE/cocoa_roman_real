@@ -21,7 +21,7 @@ import cocoa_test_utils as u
 # through w(theta) in real space and directly in Fourier space. The
 # likelihood yaml key adopt_limber_gg chooses how it is computed:
 #
-#   adopt_limber_gg = 0: below l = 200 the exact projection, computed by
+#   adopt_limber_gg = 0: below l = 225 the FKEM projection, computed by
 #       cosmolike's C_cl_tomo with the split of Fang, Krause, Eifler &
 #       MacCrann (arXiv:1911.11947): an FFTLog integral of the linear
 #       power spectrum plus, in Limber, what linear theory misses. In
@@ -84,7 +84,7 @@ TestNonLimberGG = u.nonlimber_suite(
 # through gamma_t(theta) in real space and directly in Fourier space. The
 # likelihood yaml key adopt_limber_gs chooses how it is computed:
 #
-#   adopt_limber_gs = 0 (the default): below l = 200 the exact
+#   adopt_limber_gs = 0 (the default): below l = 225 the FKEM
 #       projection, computed by cosmolike's C_gs_tomo with the split of
 #       Fang, Krause, Eifler & MacCrann (arXiv:1911.11947): an FFTLog
 #       integral of the linear power spectrum plus, in Limber, what
@@ -97,9 +97,8 @@ TestNonLimberGG = u.nonlimber_suite(
 # whose kernels overlap in redshift (lens bin = source bin, or the
 # source bin in front of the lens bin, where the signal is the intrinsic
 # alignment of the sources times the lens density); this project defaults
-# to the exact projection because the delta chi2 below is too large to
-# absorb (galaxy clustering has its own key, adopt_limber_gg; see
-# test_nonlimber.py). This test measures what Limber would cost.
+# to the FKEM projection. This test measures how much the predicted
+# galaxy-galaxy lensing changes when Limber is used at every multipole.
 #
 # It evaluates the frozen 3x2pt fiducial (NLA) three times in one
 # process: non-Limber, Limber, non-Limber again, and computes
@@ -160,10 +159,9 @@ TestNonLimberGGL = u.nonlimber_suite(
 #       at any multipole. Built for thin spectroscopic lens bins; on
 #       this project's wide bins it is a consistency check.
 #
-# Both are exact low-l projections, so the engine difference is small -
-# the SVD's rank truncation against FKEM's Limber hand-off of the
-# nonlinear density term - and the runtimes are comparable (wide bins
-# bring few rank rows). This test freezes both statements.
+# The two engines differ in their treatment of nonlinear density power
+# and the SVD rank truncation. The test checks their prediction distance
+# at the frozen fiducial and reports the time of each evaluation.
 #
 # It evaluates the frozen 3x2pt fiducial (NLA) three times in one
 # process (FKEM, SVD, FKEM again) and computes
@@ -191,11 +189,10 @@ TestNonLimberGGL = u.nonlimber_suite(
 #
 #     python -m pytest ./projects/roman_real/tests/data_vector/test_nonlimber.py::TestNonLimberLowrankGG
 
-# The engine delta chi2 of this project's frozen fiducial, measured
-# with rank 5 and the SVD cap of 200; FKEM uses its separate cap
-# of 200. The reference metadata records the validation thread count.
-# See assertion 4 of the module docstring.
-DCHI2_MEASURED = 0.000134387
+# At the frozen fiducial, ordinary FKEM uses cap 225 and rank-5 SVD uses
+# cap 200. nonlimber_lowrank_reference.json identifies the vectors and
+# precision for this comparison and a control with both engines capped at 200.
+DCHI2_MEASURED = 0.000688289910247364
 
 # The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the class; assigning its return value to the usual module-level name
@@ -216,9 +213,9 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 # finite-difference derivatives. init_nonlimber_tolerance sets the
 # tolerances (core defaults 0.002 for gg and 0.01 for gs; 0 = no early
 # exit). This project's likelihood keys nonlimber_tolerance_gg and
-# nonlimber_tolerance_gs are 0: production runs without the early
-# exit, and tests 2-4 and 8 switch it on with the core defaults. The
-# shared factory (cosmolike_core/shared_test_units/suites.py,
+# nonlimber_tolerance_gs are 0: production runs to cap 225 with the
+# early exit disabled. Tests 2-4 and 8 enable the core defaults. The
+# shared factory (cosmolike_core/shared_test_units/projection_suites.py,
 # nonlimber_tolerance_suite) documents the checks. On example2:
 #
 #     This project's 3x2pt data vector is in real space: w(theta)
@@ -253,6 +250,7 @@ TestNonLimberTolerance = u.nonlimber_tolerance_suite(
     example="example2",
     bias_parameter="roman_B1_8",
     expected_defaults=(0.0, 0.0),
+    expected_lmax_nonlimber=225,
     change_bound=0.06,
     noise_bound=0.002,
     handoff_margin=0.1,

@@ -22,6 +22,8 @@ Checks, all in one process on the frozen TATT cosmic-shear fiducial:
      grow with the cutoff wavenumber.
 """
 import os
+from pathlib import Path
+import sys
 
 # OpenMP reads OMP_NUM_THREADS when the compiled libraries load; setdefault
 # keeps a value the user exported and sets 4 otherwise.
@@ -32,6 +34,8 @@ import pytest
 
 # tests/conftest.py puts tests/ on the module search path, so the harness
 # imports directly when pytest collects this file.
+if "__main__" == __name__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cocoa_test_utils as u
 
 # RTOL: the scalar and array overloads run the same batch engines, so
@@ -168,3 +172,6 @@ def test_rf_xi(shear_state):
         XM[0, 5, 0, 1],
         rtol=RTOL,
     )
+if "__main__" == __name__:
+    from shared_test_units.figures import shear_response_main
+    shear_response_main(u=u)

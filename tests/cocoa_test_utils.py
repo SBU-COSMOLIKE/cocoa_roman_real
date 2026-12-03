@@ -89,16 +89,33 @@ TATT_GENERATORS = {
 
 # ---- configurations ---------------------------------------------------------
 
-# The N-random-models check (test_ax99_nmodels in data_vector/
-# test_accuracy.py) compares default and high-accuracy predictions at 50
-# points drawn from a prior. NMODELS_CURRENT_PRIOR = True draws them from
-# the current evaluation yaml of the listed example (its "provenance"
-# below, the 3x2pt NLA analysis EXAMPLE_EVALUATE2.yaml), with every sampled
-# prior and joint prior cut of that yaml. NMODELS_EXAMPLES pairs the
-# EXAMPLES key with the label printed on the report and the figure. No
-# NMODELS_LIMIT is set, so the check reports its deltas without a bound.
+# Read the ordinary and pushed physics from the current 3x2pt NLA example.
+# Its 50-point table keeps the 33 original prior draws that still satisfy
+# the analysis bounds. The remaining slots use independent seeds 187–203.
+# All 50 points sample cosmological and nuisance parameters together.
+NATIVE_SCAN_CAMB = {
+    "AccuracyBoost": 1.05,
+    "k_per_logint": 10,
+    "kmax": 10.0,
+}
 NMODELS_CURRENT_PRIOR = True
 NMODELS_EXAMPLES = (("example2", "Roman real space - 3×2pt"),)
+NMODELS_POINT_TABLES = {
+    "example2": (
+        "nmodels_points_example2.npz",
+        "366a4b1cb203588c152a095b98bb1a7d746527edde8b6804d5940a6605751e1d",
+    ),
+}
+
+
+# All 33 CPL cosmological and nuisance parameters vary in the joint
+# Gaussian forecast region. All 50 older predictions remain advisory.
+NMODELS_FOCUSED_POINT_TABLES = {
+    "example2": (
+        "nmodels_focused_example2.npz",
+        "74c588f52a792c009123d3745445f95cd1c1851c69c12e3bc79dd64bbe83f91d",
+    ),
+}
 
 
 # The two frozen configurations. "likelihood" is the cobaya component
@@ -119,6 +136,8 @@ EXAMPLES = {
         "frozen_module": "frozen_config_example2.py",
         "provenance": "EXAMPLE_EVALUATE2.yaml",
         "nmodels_fisher": "fisher_reference/3x2pt/contours.json",
+        "nmodels_focused_fisher": "fisher_reference/3x2pt/cpl_accuracy_contours.json",
+        "nmodels_broad_scores": "data_vector/figures/accuracy_nmodels_example2_seed137.txt",
         "likelihood": "roman_real.combo_3x2pt",
         "tatt_dataset": "tatt_roman_real.dataset",
     },

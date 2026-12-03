@@ -1,0 +1,742 @@
+{
+  "controls": "cap 225, zero exits, non-Limber radial factor 4. Gauss-Legendre order at integration_accuracy 0 is ceil(96 * integration_accuracy_ss). Reference L7 and all multipliers 1. Four separate surveyed cosmologies/family states use CAMB 1.05/10/10, two OpenMP threads and single-thread BLAS.",
+  "archive_format": "Each family and seed prefixes its complete masked model vectors, observed vector, and the bitwise restored L0 control. Reuse 3x2pt precision from nonlimber_cap_reference.npz. Shear-only precision is stored here as its symmetric upper triangle on active indices in NumPy triu_indices order. Timings are single native refreshes under concurrent load.",
+  "cases": {
+    "shear_nla": {
+      "154": {
+        "scores": {
+          "L0": 361.57255549632157,
+          "L7": 0.0,
+          "ss16": 6.497194593601807,
+          "ss32": 0.845337297292259,
+          "ss64": 0.002041190154042362,
+          "restore": 361.57255549632157
+        },
+        "archived_L0_to_L7": 361.573,
+        "elapsed_seconds": {
+          "L0": 8.179200813174248e-05,
+          "L7": 0.5617701252922416,
+          "ss16": 0.08115624962374568,
+          "ss32": 0.1629771669395268,
+          "ss64": 0.4174589589238167,
+          "restore": 0.10736945923417807
+        },
+        "controls": {
+          "L0": {
+            "level": 0,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "L7": {
+            "level": 7,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss16": {
+            "level": 0,
+            "ss": 16.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss32": {
+            "level": 0,
+            "ss": 32.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss64": {
+            "level": 0,
+            "ss": 64.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "restore": {
+            "level": 0,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          }
+        },
+        "sampled": {
+          "As_1e9": 2.4596166370338985,
+          "ns": 1.0018939817402086,
+          "H0": 61.13096928137209,
+          "omegab": 0.037971121823673466,
+          "omegam": 0.4721751208261328,
+          "roman_DZ_S1": 1.3299198002497195e-05,
+          "roman_DZ_S2": -0.0007272808642023866,
+          "roman_DZ_S3": 0.0015988892949142881,
+          "roman_DZ_S4": 0.001134133659820675,
+          "roman_DZ_S5": -0.0008959346223451803,
+          "roman_DZ_S6": -0.0024327436183954215,
+          "roman_DZ_S7": 0.00242265705712858,
+          "roman_DZ_S8": 9.333511180268125e-06,
+          "roman_M1": 0.0023186473355787285,
+          "roman_M2": -0.00794577430180714,
+          "roman_M3": -0.008917124603769673,
+          "roman_M4": 0.004021219529212861,
+          "roman_M5": 0.00047631280597607706,
+          "roman_M6": 0.0006165218630514958,
+          "roman_M7": 0.00426244078311291,
+          "roman_M8": -0.003270656139258033,
+          "roman_A1_1": -3.3644171720991345,
+          "roman_A1_2": 4.807280133665762
+        }
+      },
+      "195": {
+        "scores": {
+          "L0": 2.481465310125525,
+          "L7": 0.0,
+          "ss16": 0.2477269271813729,
+          "ss32": 0.04293301069098618,
+          "ss64": 0.09403845134321459,
+          "restore": 2.481465310125525
+        },
+        "archived_L0_to_L7": 2.48147,
+        "elapsed_seconds": {
+          "L0": 7.00000673532486e-05,
+          "L7": 0.5612325831316411,
+          "ss16": 0.0786289582028985,
+          "ss32": 0.1465190416201949,
+          "ss64": 0.3777729580178857,
+          "restore": 0.03566166711971164
+        },
+        "controls": {
+          "L0": {
+            "level": 0,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "L7": {
+            "level": 7,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss16": {
+            "level": 0,
+            "ss": 16.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss32": {
+            "level": 0,
+            "ss": 32.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss64": {
+            "level": 0,
+            "ss": 64.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "restore": {
+            "level": 0,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          }
+        },
+        "sampled": {
+          "As_1e9": 1.0858759712800214,
+          "ns": 0.9026361614616494,
+          "H0": 78.51094950965341,
+          "omegab": 0.04203496010373174,
+          "omegam": 0.3666975807797864,
+          "roman_DZ_S1": 0.0005796530282981326,
+          "roman_DZ_S2": -0.0008836357279082047,
+          "roman_DZ_S3": -0.0002729598621219952,
+          "roman_DZ_S4": 0.0012930077990584185,
+          "roman_DZ_S5": 7.35372963592053e-05,
+          "roman_DZ_S6": 0.0015428568694427327,
+          "roman_DZ_S7": 0.004565424834903207,
+          "roman_DZ_S8": -0.0019170304346695117,
+          "roman_M1": -0.003816137158085476,
+          "roman_M2": -0.004804379508908932,
+          "roman_M3": -0.0030551010019796323,
+          "roman_M4": 0.004939877387485318,
+          "roman_M5": -0.0011331026695501117,
+          "roman_M6": -0.0022096735731584323,
+          "roman_M7": -0.007990611518485275,
+          "roman_M8": 0.0021390228423905757,
+          "roman_A1_1": -3.4602592989469527,
+          "roman_A1_2": 4.804556245958437
+        }
+      }
+    },
+    "3x2pt_nla": {
+      "154": {
+        "scores": {
+          "L0": 1051.5085333993986,
+          "L7": 0.0,
+          "ss16": 18.681972257032648,
+          "ss32": 2.3772728151763354,
+          "ss64": 0.061104641298526025,
+          "restore": 1051.5085333993986
+        },
+        "archived_L0_to_L7": 1051.51,
+        "elapsed_seconds": {
+          "L0": 0.0005175420083105564,
+          "L7": 6.160472874995321,
+          "ss16": 0.9782601669430733,
+          "ss32": 0.6236081249080598,
+          "ss64": 0.92805933393538,
+          "restore": 0.519278833642602
+        },
+        "controls": {
+          "L0": {
+            "level": 0,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "L7": {
+            "level": 7,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss16": {
+            "level": 0,
+            "ss": 16.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss32": {
+            "level": 0,
+            "ss": 32.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss64": {
+            "level": 0,
+            "ss": 64.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "restore": {
+            "level": 0,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          }
+        },
+        "sampled": {
+          "As_1e9": 2.4596166370338985,
+          "ns": 1.0018939817402086,
+          "H0": 61.13096928137209,
+          "omegab": 0.037971121823673466,
+          "omegam": 0.4721751208261328,
+          "w": -1.8427545641189118,
+          "w0pwa": -1.632638598087898,
+          "roman_DZ_S1": 1.3299198002497195e-05,
+          "roman_DZ_S2": -0.0007272808642023866,
+          "roman_DZ_S3": 0.0015988892949142881,
+          "roman_DZ_S4": 0.001134133659820675,
+          "roman_DZ_S5": -0.0008959346223451803,
+          "roman_DZ_S6": -0.0024327436183954215,
+          "roman_DZ_S7": 0.00242265705712858,
+          "roman_DZ_S8": 9.333511180268125e-06,
+          "roman_M1": 0.0023186473355787285,
+          "roman_M2": -0.00794577430180714,
+          "roman_M3": -0.008917124603769673,
+          "roman_M4": 0.004021219529212861,
+          "roman_M5": 0.00047631280597607706,
+          "roman_M6": 0.0006165218630514958,
+          "roman_M7": 0.00426244078311291,
+          "roman_M8": -0.003270656139258033,
+          "roman_A1_1": -3.3644171720991345,
+          "roman_A1_2": 4.807280133665762,
+          "roman_B1_1": 2.1292597111951235,
+          "roman_B1_2": 0.6466447006010043,
+          "roman_B1_3": 2.7533418374067877,
+          "roman_B1_4": 1.6321895433323643,
+          "roman_B1_5": 2.176423757012753,
+          "roman_B1_6": 2.7599849511152286,
+          "roman_B1_7": 3.442700198596352,
+          "roman_B1_8": 0.8452854757169177
+        }
+      },
+      "195": {
+        "scores": {
+          "L0": 6.896294381424013,
+          "L7": 0.0,
+          "ss16": 0.8178050928054347,
+          "ss32": 0.15011245507911616,
+          "ss64": 0.3057995017212137,
+          "restore": 6.896294381424013
+        },
+        "archived_L0_to_L7": 6.89629,
+        "elapsed_seconds": {
+          "L0": 0.0004586251452565193,
+          "L7": 5.518604875076562,
+          "ss16": 0.5563942496664822,
+          "ss32": 0.9693967080675066,
+          "ss64": 1.118482416961342,
+          "restore": 0.494826833717525
+        },
+        "controls": {
+          "L0": {
+            "level": 0,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "L7": {
+            "level": 7,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss16": {
+            "level": 0,
+            "ss": 16.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss32": {
+            "level": 0,
+            "ss": 32.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "ss64": {
+            "level": 0,
+            "ss": 64.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          },
+          "restore": {
+            "level": 0,
+            "ss": 1.0,
+            "gs": 1.0,
+            "gg": 1.0,
+            "accuracyboost": 1.0,
+            "radial": 4.0,
+            "nchi": 2045,
+            "zmax": 4.5,
+            "cap": 225,
+            "nonlimber_gg": 0.0,
+            "nonlimber_gs": 0.0,
+            "omp": [
+              2,
+              2,
+              0
+            ],
+            "blas": [
+              1,
+              1
+            ]
+          }
+        },
+        "sampled": {
+          "As_1e9": 1.0858759712800214,
+          "ns": 0.9026361614616494,
+          "H0": 78.51094950965341,
+          "omegab": 0.04203496010373174,
+          "omegam": 0.3666975807797864,
+          "w": -1.6596658677180236,
+          "w0pwa": -2.5680362627369115,
+          "roman_DZ_S1": 0.0005796530282981326,
+          "roman_DZ_S2": -0.0008836357279082047,
+          "roman_DZ_S3": -0.0002729598621219952,
+          "roman_DZ_S4": 0.0012930077990584185,
+          "roman_DZ_S5": 7.35372963592053e-05,
+          "roman_DZ_S6": 0.0015428568694427327,
+          "roman_DZ_S7": 0.004565424834903207,
+          "roman_DZ_S8": -0.0019170304346695117,
+          "roman_M1": -0.003816137158085476,
+          "roman_M2": -0.004804379508908932,
+          "roman_M3": -0.0030551010019796323,
+          "roman_M4": 0.004939877387485318,
+          "roman_M5": -0.0011331026695501117,
+          "roman_M6": -0.0022096735731584323,
+          "roman_M7": -0.007990611518485275,
+          "roman_M8": 0.0021390228423905757,
+          "roman_A1_1": -3.4602592989469527,
+          "roman_A1_2": 4.804556245958437,
+          "roman_B1_1": 2.6705003171294415,
+          "roman_B1_2": 3.2676261581317765,
+          "roman_B1_3": 1.7421563169694507,
+          "roman_B1_4": 0.6440845909299285,
+          "roman_B1_5": 0.8731969617961041,
+          "roman_B1_6": 2.9871091674956793,
+          "roman_B1_7": 1.7501810429652798,
+          "roman_B1_8": 0.43786113085131845
+        }
+      }
+    }
+  }
+}

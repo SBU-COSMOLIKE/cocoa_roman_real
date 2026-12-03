@@ -64,6 +64,7 @@ and the response functions):
 
 import os
 import sys
+from contextlib import contextmanager
 
 import numpy as np
 from getdist import IniFile
@@ -173,7 +174,7 @@ _CONFIG = {
     "nonlimber_tolerance_gg": 0.0,
     "nonlimber_tolerance_gs": 0.0,
     # FKEM multipole cap, separate from the low-rank engine cap.
-    "lmax_nonlimber": 200,
+    "lmax_nonlimber": 225,
     # Upper redshift, independent of sampling; matches this project YAML.
     "nonlimber_zmax": 4.5,
     "lmax": 100000,             # base of the internal C_ell tables
@@ -203,6 +204,65 @@ _CONFIG = {
 # filled by init_cosmolike: the HDF5 file with every hydro simulation
 # used by init_baryons_contamination
 allsims = None
+
+# A Fisher scope supplies the numerical controls measured by the project's
+# convergence check. Ordinary predictions keep their own argument defaults.
+_FISHER_ACCURACY = None
+
+
+@contextmanager
+def fisher_accuracy(settings):
+    """Apply separate CAMB and native controls to notebook derivatives.
+
+    The notebook writes the measured controls explicitly in its Fisher
+    cell. Calls inside this scope use AccuracyBoost=1: the settings already
+    include the desired CAMB and native refinements.
+
+    Arguments:
+      settings = dictionary with native_global_boost, integration, radial,
+              native_lmax, CAMB_AccuracyBoost, CAMB_transfer_kmax,
+              CAMB_k_per_logint and CAMB_lens_potential_accuracy, as
+              recorded by the project's FoM convergence check.
+
+    Returns:
+      A context manager that yields no value.
+
+    Side effects:
+      Sets the native controls and disables both non-Limber early exits.
+      Restores the enclosing Fisher scope or the ordinary settings on exit,
+      including when a derivative raises an exception.
+    """
+    global _FISHER_ACCURACY
+    previous = _FISHER_ACCURACY
+    _FISHER_ACCURACY = dict(settings)
+    try:
+        ci.init_nonlimber_accuracy_boost(nonlimber_boost=settings["radial"])
+        ci.init_ntable_lmax(lmax=settings["native_lmax"])
+        ci.init_accuracy_boost(
+            accuracy_boost=settings["native_global_boost"],
+            integration_accuracy=settings["integration"],
+        )
+        with nonlimber_derivative_mode(
+            interface=ci,
+            production_gg=0.0 if previous else _CONFIG["nonlimber_tolerance_gg"],
+            production_gs=0.0 if previous else _CONFIG["nonlimber_tolerance_gs"],
+        ):
+            yield
+    finally:
+        _FISHER_ACCURACY = previous
+        if previous is None:
+            ci.init_nonlimber_accuracy_boost(
+                nonlimber_boost=float(_CONFIG["nonlimber_accuracyboost"]),
+            )
+            ci.init_ntable_lmax(lmax=int(_CONFIG["lmax"]))
+            ci.init_accuracy_boost(accuracy_boost=1.0, integration_accuracy=0)
+        else:
+            ci.init_nonlimber_accuracy_boost(nonlimber_boost=previous["radial"])
+            ci.init_ntable_lmax(lmax=previous["native_lmax"])
+            ci.init_accuracy_boost(
+                accuracy_boost=previous["native_global_boost"],
+                integration_accuracy=previous["integration"],
+            )
 
 
 def configure(**overrides):
@@ -422,7 +482,18 @@ def _set_state(
     Returns:
       nothing; the interface state is the result.
     """
+    explicit = _FISHER_ACCURACY is not None
+    if explicit and 1.0 != AccuracyBoost:
+        raise ValueError("Use AccuracyBoost=1 inside fisher_accuracy.")
     ci.init_nonlimber_zmax(zmax=float(_CONFIG["nonlimber_zmax"]))
+    lens_accuracy = 1.0
+    if explicit:
+        CLAccuracyBoost = _FISHER_ACCURACY["native_global_boost"]
+        CLIntegrationAccuracy = _FISHER_ACCURACY["integration"]
+        CAMBAccuracyBoost = _FISHER_ACCURACY["CAMB_AccuracyBoost"]
+        kmax = _FISHER_ACCURACY["CAMB_transfer_kmax"]
+        k_per_logint = _FISHER_ACCURACY["CAMB_k_per_logint"]
+        lens_accuracy = _FISHER_ACCURACY["CAMB_lens_potential_accuracy"]
     (
         log10k_interp_2D,
         z_interp_2D,
@@ -449,13 +520,20 @@ def _set_state(
         CAMBAccuracyBoost=CAMBAccuracyBoost,
         CLAccuracyBoost=CLAccuracyBoost,
         non_linear_emul=non_linear_emul,
+        camb_grid_reference_boost=1.05,
+        lens_potential_accuracy=lens_accuracy,
+        explicit_accuracy=explicit,
     )
     # the accuracy rule shared by every wrapper: the overall boost
     # multiplies the cosmolike boost, and the integration accuracy and
     # the C_ell table length grow with it
-    CLAccuracyBoost = CLAccuracyBoost * AccuracyBoost
-    CLIntegrationAccuracy = max(0, CLIntegrationAccuracy + abs(3*(CLAccuracyBoost - 1.0)))
-    ci.init_ntable_lmax(int(_CONFIG["lmax"] + 20000*(CLAccuracyBoost - 1)))
+    if explicit:
+        lmax = _FISHER_ACCURACY["native_lmax"]
+    else:
+        CLAccuracyBoost = CLAccuracyBoost * AccuracyBoost
+        CLIntegrationAccuracy = max(0, CLIntegrationAccuracy + abs(3*(CLAccuracyBoost - 1.0)))
+        lmax = int(_CONFIG["lmax"] + 20000*(CLAccuracyBoost - 1))
+    ci.init_ntable_lmax(lmax=lmax)
     ci.init_photoz_histogram_akima(
         enabled=int(_CONFIG["photoz_histogram_akima"]),
         preparation_factor=int(_CONFIG["photoz_histogram_akima_factor"]),
@@ -598,7 +676,7 @@ def C_ss_tomo_limber(
     AccuracyBoost=1.0,        # overall accuracy multiplier (CAMB and CosmoLike)
     kmax=10.0,                # largest wavenumber of the CAMB P(k) table [1/Mpc]
     k_per_logint=10,          # CAMB wavenumbers per log interval
-    CAMBAccuracyBoost=1.0,    # CAMB accuracy multiplier
+    CAMBAccuracyBoost=1.05,    # CAMB accuracy multiplier
     CLAccuracyBoost=1.0,      # CosmoLike table-density multiplier
     CLIntegrationAccuracy=0,  # CosmoLike integration-accuracy level
     non_linear_emul=None,     # nonlinear P(k): 1 = EE2, 2 = halofit; None = _CONFIG
@@ -680,7 +758,7 @@ def xi(
     AccuracyBoost=1.0,        # overall accuracy multiplier (CAMB and CosmoLike)
     kmax=10.0,                # largest wavenumber of the CAMB P(k) table [1/Mpc]
     k_per_logint=10,          # CAMB wavenumbers per log interval
-    CAMBAccuracyBoost=1.0,    # CAMB accuracy multiplier
+    CAMBAccuracyBoost=1.05,    # CAMB accuracy multiplier
     CLAccuracyBoost=1.0,      # CosmoLike table-density multiplier
     CLIntegrationAccuracy=0,  # CosmoLike integration-accuracy level
     non_linear_emul=None,     # nonlinear P(k): 1 = EE2, 2 = halofit; None = _CONFIG
@@ -772,7 +850,7 @@ def C_gs_tomo_limber(
     AccuracyBoost=1.0,        # overall accuracy multiplier (CAMB and CosmoLike)
     kmax=10.0,                # largest wavenumber of the CAMB P(k) table [1/Mpc]
     k_per_logint=10,          # CAMB wavenumbers per log interval
-    CAMBAccuracyBoost=1.0,    # CAMB accuracy multiplier
+    CAMBAccuracyBoost=1.05,    # CAMB accuracy multiplier
     CLAccuracyBoost=1.0,      # CosmoLike table-density multiplier
     CLIntegrationAccuracy=0,  # CosmoLike integration-accuracy level
     non_linear_emul=None,     # nonlinear P(k): 1 = EE2, 2 = halofit; None = _CONFIG
@@ -874,7 +952,7 @@ def C_gg_tomo(
     AccuracyBoost=1.0,        # overall accuracy multiplier (CAMB and CosmoLike)
     kmax=10.0,                # largest wavenumber of the CAMB P(k) table [1/Mpc]
     k_per_logint=10,          # CAMB wavenumbers per log interval
-    CAMBAccuracyBoost=1.0,    # CAMB accuracy multiplier
+    CAMBAccuracyBoost=1.05,    # CAMB accuracy multiplier
     CLAccuracyBoost=1.0,      # CosmoLike table-density multiplier
     CLIntegrationAccuracy=0,  # CosmoLike integration-accuracy level
     non_linear_emul=None,     # nonlinear P(k): 1 = EE2, 2 = halofit; None = _CONFIG
@@ -967,7 +1045,7 @@ def gamma_t(
     AccuracyBoost=1.0,        # overall accuracy multiplier (CAMB and CosmoLike)
     kmax=10.0,                # largest wavenumber of the CAMB P(k) table [1/Mpc]
     k_per_logint=10,          # CAMB wavenumbers per log interval
-    CAMBAccuracyBoost=1.0,    # CAMB accuracy multiplier
+    CAMBAccuracyBoost=1.05,    # CAMB accuracy multiplier
     CLAccuracyBoost=1.0,      # CosmoLike table-density multiplier
     CLIntegrationAccuracy=0,  # CosmoLike integration-accuracy level
     non_linear_emul=None,     # nonlinear P(k): 1 = EE2, 2 = halofit; None = _CONFIG
@@ -1078,7 +1156,7 @@ def w_theta(
     AccuracyBoost=1.0,        # overall accuracy multiplier (CAMB and CosmoLike)
     kmax=10.0,                # largest wavenumber of the CAMB P(k) table [1/Mpc]
     k_per_logint=10,          # CAMB wavenumbers per log interval
-    CAMBAccuracyBoost=1.0,    # CAMB accuracy multiplier
+    CAMBAccuracyBoost=1.05,    # CAMB accuracy multiplier
     CLAccuracyBoost=1.0,      # CosmoLike table-density multiplier
     CLIntegrationAccuracy=0,  # CosmoLike integration-accuracy level
     non_linear_emul=None,     # nonlinear P(k): 1 = EE2, 2 = halofit; None = _CONFIG
@@ -1168,9 +1246,9 @@ def get_chi2(
     PM=None,                  # point-mass amplitudes, one per lens bin; None = PM_FID
     baryon_sims=None,         # hydro simulation that contaminates P(k), or None
     AccuracyBoost=1.0,        # overall accuracy multiplier (CAMB and CosmoLike)
-    kmax=7.5,                 # largest wavenumber of the CAMB P(k) table [1/Mpc]
+    kmax=10.0,                 # largest wavenumber of the CAMB P(k) table [1/Mpc]
     k_per_logint=10,          # CAMB wavenumbers per log interval
-    CAMBAccuracyBoost=1.0,    # CAMB accuracy multiplier
+    CAMBAccuracyBoost=1.05,    # CAMB accuracy multiplier
     CLAccuracyBoost=1.0,      # CosmoLike table-density multiplier
     CLIntegrationAccuracy=0,  # CosmoLike integration-accuracy level
     non_linear_emul=None,     # nonlinear P(k): 1 = EE2, 2 = halofit; None = _CONFIG
@@ -1285,7 +1363,7 @@ def dlnC_dlss_tomo_limber(
     AccuracyBoost=1.0,        # overall accuracy multiplier (CAMB and CosmoLike)
     kmax=10.0,                # largest wavenumber of the CAMB P(k) table [1/Mpc]
     k_per_logint=10,          # CAMB wavenumbers per log interval
-    CAMBAccuracyBoost=1.0,    # CAMB accuracy multiplier
+    CAMBAccuracyBoost=1.05,    # CAMB accuracy multiplier
     CLAccuracyBoost=1.0,      # CosmoLike table-density multiplier
     CLIntegrationAccuracy=0,  # CosmoLike integration-accuracy level
     non_linear_emul=None,     # nonlinear P(k): 1 = EE2, 2 = halofit; None = _CONFIG
@@ -1365,7 +1443,7 @@ def dlnxi_dlnk_pm_tomo_limber(
     AccuracyBoost=1.0,        # overall accuracy multiplier (CAMB and CosmoLike)
     kmax=10.0,                # largest wavenumber of the CAMB P(k) table [1/Mpc]
     k_per_logint=10,          # CAMB wavenumbers per log interval
-    CAMBAccuracyBoost=1.0,    # CAMB accuracy multiplier
+    CAMBAccuracyBoost=1.05,    # CAMB accuracy multiplier
     CLAccuracyBoost=1.0,      # CosmoLike table-density multiplier
     CLIntegrationAccuracy=0,  # CosmoLike integration-accuracy level
     non_linear_emul=None,     # nonlinear P(k): 1 = EE2, 2 = halofit; None = _CONFIG
@@ -1450,7 +1528,7 @@ def rf_C_ss_tomo_limber(
     AccuracyBoost=1.0,        # overall accuracy multiplier (CAMB and CosmoLike)
     kmax=10.0,                # largest wavenumber of the CAMB P(k) table [1/Mpc]
     k_per_logint=10,          # CAMB wavenumbers per log interval
-    CAMBAccuracyBoost=1.0,    # CAMB accuracy multiplier
+    CAMBAccuracyBoost=1.05,    # CAMB accuracy multiplier
     CLAccuracyBoost=1.0,      # CosmoLike table-density multiplier
     CLIntegrationAccuracy=0,  # CosmoLike integration-accuracy level
     non_linear_emul=None,     # nonlinear P(k): 1 = EE2, 2 = halofit; None = _CONFIG
@@ -1529,7 +1607,7 @@ def rf_xi_tomo_limber(
     AccuracyBoost=1.0,        # overall accuracy multiplier (CAMB and CosmoLike)
     kmax=10.0,                # largest wavenumber of the CAMB P(k) table [1/Mpc]
     k_per_logint=10,          # CAMB wavenumbers per log interval
-    CAMBAccuracyBoost=1.0,    # CAMB accuracy multiplier
+    CAMBAccuracyBoost=1.05,    # CAMB accuracy multiplier
     CLAccuracyBoost=1.0,      # CosmoLike table-density multiplier
     CLIntegrationAccuracy=0,  # CosmoLike integration-accuracy level
     non_linear_emul=None,     # nonlinear P(k): 1 = EE2, 2 = halofit; None = _CONFIG
@@ -1632,11 +1710,11 @@ FISHER_PARAM_LABELS = [
 # priors (As_1e9, ns, H0, omegab, omegam and the two NLA numbers); they
 # truncate the getdist sample clouds, so the contours stay inside them.
 FISHER_FLAT_PRIORS = {
-    0: (0.5, 5),
-    1: (0.87, 1.07),
-    2: (55.0, 91.0),
+    0: (1.0000000000000002, 3.5),
+    1: (0.89, 1.04),
+    2: (55.0, 84.99999999999999),
     3: (0.03, 0.07),
-    4: (0.1, 0.9),
+    4: (0.20000000000000004, 0.47499999999999987),
     5: (-5.0, 5.0),
     6: (-5.0, 5.0),
 }
@@ -1693,7 +1771,7 @@ def get_dv(
               CosmoLike-only CLAccuracyBoost stays 1.0), and the same
               factor refines the redshift and k grids of the CAMB power
               spectra handed to CosmoLike. CAMB's boost becomes
-              1 + (AccuracyBoost - 1)/3, and get_camb_cosmology raises
+              1.05*(1 + (AccuracyBoost - 1)/3), and get_camb_cosmology raises
               CAMB's kmax and k_per_logint with it. The native
               integration level becomes int(abs(3*(AccuracyBoost - 1))),
               so AccuracyBoost = 1 keeps level 0, and the largest
@@ -1722,7 +1800,7 @@ def get_dv(
         AccuracyBoost,
         10.0,
         10,
-        1.0,
+        1.05,
         1.0,
         0,
         _CONFIG["non_linear_emul"],
@@ -1758,11 +1836,20 @@ def get_ddv(
       CV    = fiducial parameter vector, or None for FISHER_PARAM_FID.
       AccuracyBoost = forwarded to every get_dv evaluation.
 
+    Within fisher_accuracy, zero-centered photo-z shifts and shear
+    calibrations use an absolute step of one tenth of their prior width.
+    Other coordinates use h times their fiducial, or h when it is zero.
+
     Returns:
       1D array, d(masked data vector)/d(parameter).
     """
     if CV is None:
         CV = FISHER_PARAM_FID
+    if (_FISHER_ACCURACY is not None and index in FISHER_GAUSSIAN_PRIORS
+            and np.isclose(CV[index], 0.0, atol=1e-12)):
+        # Zero-centered calibration and photo-z parameters use one tenth
+        # of their prior width, matching the convergence-test stencil.
+        h = 0.1 * FISHER_GAUSSIAN_PRIORS[index][1]
     return cnu.get_ddv(
         get_dv,
         index=index,
@@ -1953,9 +2040,8 @@ def plot_Fisher(
 # The fiducial wa = 0 sits at |p0| <= 1e-12, so cnu.get_ddv and
 # cnu.get_stencil_noise step it by the absolute amount h; every other
 # parameter with a nonzero fiducial takes the relative step h p0. The
-# neutrino mass stays at the module constant mnu = 0.06 eV: the
-# EXAMPLE_EVALUATE2.yaml prior on mnu starts at 0.06, so the fiducial
-# sits on its lower wall, where a Gaussian forecast has no meaning.
+# neutrino mass stays at the module constant mnu = 0.06 eV, matching
+# the fixed value in EXAMPLE_EVALUATE2.yaml and the Fisher benchmark.
 FISHER_W0WA_PARAM_FID = np.array(
     [As_1e9, ns, H0, omegab, omegam, w, w0pwa - w,
      roman_A1_1, roman_A1_2,
@@ -2004,12 +2090,12 @@ FISHER_W0WA_GAUSSIAN_PRIORS = {
 # positions in select equal these indices, as cnu.plot_Fisher requires.
 # wa gets no box: the yamls bound w0 + wa, not wa.
 FISHER_W0WA_FLAT_PRIORS = {
-    0: (0.5, 5),
-    1: (0.87, 1.07),
-    2: (55.0, 91.0),
+    0: (1.0000000000000002, 3.5),
+    1: (0.89, 1.04),
+    2: (55.0, 84.99999999999999),
     3: (0.03, 0.07),
-    4: (0.1, 0.9),
-    5: (-3.0, -0.01),
+    4: (0.20000000000000004, 0.47499999999999987),
+    5: (-1.9999999999999998, -0.01),
 }
 
 # The 3x2pt layout: the 25 entries above followed by the eight linear
@@ -2048,7 +2134,7 @@ def get_dv_w0wa(
               CosmoLike-only CLAccuracyBoost stays 1.0), and the same
               factor refines the redshift and k grids of the CAMB power
               spectra handed to CosmoLike. CAMB's boost becomes
-              1 + (AccuracyBoost - 1)/3, and get_camb_cosmology raises
+              1.05*(1 + (AccuracyBoost - 1)/3), and get_camb_cosmology raises
               CAMB's kmax and k_per_logint with it. The native
               integration level becomes int(abs(3*(AccuracyBoost - 1))),
               so AccuracyBoost = 1 keeps level 0, and the largest
@@ -2071,7 +2157,7 @@ def get_dv_w0wa(
     # positional arguments of _set_state: omegam, omegab, H0, ns, As_1e9
     # (param[4] down to param[0]), w = w0, w0pwa = w0 + wa,
     # AccuracyBoost, kmax = 10 [1/Mpc], k_per_logint = 10,
-    # CAMBAccuracyBoost = 1, CLAccuracyBoost = 1,
+    # CAMBAccuracyBoost = 1.05, CLAccuracyBoost = 1,
     # CLIntegrationAccuracy = 0 and the configured non_linear_emul,
     # the values get_dv passes
     _set_state(
@@ -2085,7 +2171,7 @@ def get_dv_w0wa(
         AccuracyBoost,
         10.0,
         10,
-        1.0,
+        1.05,
         1.0,
         0,
         _CONFIG["non_linear_emul"],
@@ -2121,11 +2207,20 @@ def get_ddv_w0wa(
       CV    = fiducial vector, or None for FISHER_W0WA_PARAM_FID.
       AccuracyBoost = forwarded to every get_dv_w0wa evaluation.
 
+    Within fisher_accuracy, zero-centered photo-z shifts and shear
+    calibrations use an absolute step of one tenth of their prior width.
+    Other coordinates use h times their fiducial, or h when it is zero.
+
     Returns:
       1D array, d(masked data vector)/d(parameter).
     """
     if CV is None:
         CV = FISHER_W0WA_PARAM_FID
+    if (_FISHER_ACCURACY is not None and index in FISHER_W0WA_GAUSSIAN_PRIORS
+            and np.isclose(CV[index], 0.0, atol=1e-12)):
+        # Zero-centered calibration and photo-z parameters use one tenth
+        # of their prior width, matching the convergence-test stencil.
+        h = 0.1 * FISHER_W0WA_GAUSSIAN_PRIORS[index][1]
     return cnu.get_ddv(
         get_dv_w0wa,
         index=index,
@@ -2184,7 +2279,7 @@ def get_dv_3x2pt(
         AccuracyBoost,
         10.0,
         10,
-        1.0,
+        1.05,
         1.0,
         0,
         _CONFIG["non_linear_emul"],
@@ -2225,11 +2320,20 @@ def get_ddv_3x2pt(
       h, AccuracyBoost = as in get_ddv_w0wa.
       CV    = fiducial vector, or None for FISHER_3X2PT_PARAM_FID.
 
+    Within fisher_accuracy, zero-centered photo-z shifts and shear
+    calibrations use an absolute step of one tenth of their prior width.
+    Other coordinates use h times their fiducial, or h when it is zero.
+
     Returns:
       1D array, d(masked data vector)/d(parameter).
     """
     if CV is None:
         CV = FISHER_3X2PT_PARAM_FID
+    if (_FISHER_ACCURACY is not None and index in FISHER_W0WA_GAUSSIAN_PRIORS
+            and np.isclose(CV[index], 0.0, atol=1e-12)):
+        # Zero-centered calibration and photo-z parameters use one tenth
+        # of their prior width, matching the convergence-test stencil.
+        h = 0.1 * FISHER_W0WA_GAUSSIAN_PRIORS[index][1]
     return cnu.get_ddv(
         get_dv_3x2pt,
         index=index,
@@ -2434,10 +2538,11 @@ def compute_probes(
         w=w,
         w0pwa=w0pwa,
         mnu=mnu,
-        kmax=7.5,
+        kmax=10.0,
         k_per_logint=10,
-        CAMBAccuracyBoost=1.0,
+        CAMBAccuracyBoost=1.05,
         non_linear_emul=_CONFIG["non_linear_emul"],
+        camb_grid_reference_boost=1.05,
     )
     lnPNL = np.array(lnPNL, copy=True)
     if sup is not None:

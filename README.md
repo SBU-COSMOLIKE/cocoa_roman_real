@@ -620,8 +620,10 @@ upper limit for the linear matter-power emulator. Fixed $\Lambda$CDM uses
 $`w_0+w_a=-1`$.
 
 > [!NOTE]
-> These hybrid examples remain experimental. The checks below verify the
-> workflow; assess emulator accuracy and posterior convergence for your analysis.
+> In the [Roman comparison](tests/data_vector/README.md#emulator_figures),
+> full hybrid predictions met the distance target at 24 of 25 focused
+> shear draws and 1 of 25 focused 3×2pt draws. A working sampler alone
+> does not establish prediction accuracy or posterior convergence.
 
 The `EXAMPLE_EMUL2` examples emulate the background expansion and matter
 power spectra. CosmoLike still computes the survey projections, bias and
@@ -900,10 +902,11 @@ Details on the matter power spectrum emulator designs will be presented in the [
 
 The networks apply standard neural network techniques to generalize the *syren-new* Eq. 6 of [arXiv:2410.14623](https://arxiv.org/abs/2410.14623) formula for the linear power spectrum (w0waCDM with a fixed neutrino mass of $0.06$ eV) to new models, extended ranges, or higher precision. Similar networks generalize the *syren-Halofit* LCDM nonlinear boost fit (Eq. 11 of [arXiv:2402.17492](https://arxiv.org/abs/2402.17492)).
 
-> [!NOTE]
-> Users can decide not to correct the *syren-new* formula for the linear power spectrum (flag in the yaml). The caveats of the syren-new approximation have not been studied extensively; it appears sufficient for w0waCDM forecasts when combined with the Euclid Emulator to compute the nonlinear boost.
->
-> For back-of-the-envelope LCDM calculations (e.g., to test cosmolike features), users can also choose not to correct the *syren-Halofit* formula for the LCDM nonlinear boost (see figure below). In this case, the overhead on top of cosmolike computations is minimum, at the order of $0.01$ seconds on a macOS M2Pro laptop.
+The optional uncorrected linear `syren-new` and nonlinear
+`syren-Halofit` prescriptions change the predicted matter power.
+The [Roman emulator comparison](tests/data_vector/README.md#emulator_benchmarks)
+uses the benchmark's trained corrections. Test a different prescription
+against CAMB on the cosmologies and nuisance settings used for its analysis.
 
 - **Emulator Comparison**
 
@@ -1167,7 +1170,19 @@ natural cubic interpolation before C linear lookup. Its `accuracy_boost`
 refines tables and cutoffs; its `integration_accuracy` independently selects
 quadrature levels 0–4. See the complete [covariance accuracy table](covariance/README.md#accuracy-settings).
 
-CAMB's `theory.camb.extra_args.AccuracyBoost` controls CAMB, not CosmoLike.
+The MCMC baseline uses integration level 0 and unit shear, lensing and
+clustering multipliers. The Roman non-Limber grid uses radial factor 4,
+endpoint redshift 4.5 and cap 225, with both early exits disabled. The
+CAMB settings for sampling are accuracy boost 1.05, 10 transfer samples per
+log interval and a requested maximum wavenumber of 10 Mpc⁻¹. The
+[accuracy tests](tests/data_vector/README.md#native_integration) compare
+these controls at matched physical points. All 100 focused native-integration
+evaluations meet the 0.2 prediction-distance target. Extreme intrinsic-alignment
+draws in the broad prior can give much larger differences. The
+[75-point comparison](tests/data_vector/README.md#nmodels_results) also
+refines the power spectra and native tables.
+The [Fisher screen](tests/data_vector/README.md#fom_ladder_results)
+selects derivative settings separately.
 Check interpolation, quadrature, input-power sampling and transform cutoffs
 separately at fixed cosmology and measurement bins. Narrow n(z) overlaps
 particularly require a quadrature check; increasing `accuracyboost` alone

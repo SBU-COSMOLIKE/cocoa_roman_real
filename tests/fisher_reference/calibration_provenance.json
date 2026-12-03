@@ -1,0 +1,55 @@
+{
+  "source_sha256": "8bbf3676758d92c3cc2a6ce10bb57b612a47e9b6a5f969a45bc450bc84ccca4c",
+  "source_relative_to_project": "chains/fisher_reference_cap225_L0_20261203/shear/source.yaml",
+  "source_identical_to_installed_benchmark": true,
+  "calibration_command": "mpirun -n 2 --bind-to none python -m mpi4py projects/roman_real/tests/check_fom_convergence.py --mpi --probe shear --save-fisher-contours --advisory",
+  "native_threads_per_rank": 4,
+  "blas_threads_per_rank": 1,
+  "stage_checks": {
+    "default_accuracy": {
+      "integration": 0,
+      "cap": 225,
+      "native_enter_exit_zero_ranks": [
+        "0",
+        "1"
+      ],
+      "camb_boost": 1.05,
+      "k_per_logint": 10
+    },
+    "refined_accuracy": {
+      "integration": 1,
+      "cap": 225,
+      "native_enter_exit_zero_ranks": [
+        "0",
+        "1"
+      ],
+      "camb_boost": 2.0,
+      "k_per_logint": 50
+    },
+    "confirmation_accuracy": {
+      "integration": 2,
+      "cap": 225,
+      "native_enter_exit_zero_ranks": [
+        "0",
+        "1"
+      ],
+      "camb_boost": 3.0,
+      "k_per_logint": 75
+    },
+    "top_accuracy": {
+      "integration": 3,
+      "cap": 225,
+      "native_enter_exit_zero_ranks": [
+        "0",
+        "1"
+      ],
+      "camb_boost": 4.0,
+      "k_per_logint": 100
+    }
+  },
+  "masked_rows": 1080,
+  "parameters": 25,
+  "finite_difference_stencil": "One 2.5% step of each nonzero fiducial value; zero fiducials use 0.1 x proposal. A full baseline Fisher and selected higher-accuracy columns. See numerical_settings.txt and reference.json.",
+  "raw_fom_table_sha256": "6311c2ae146435ca5308a2babfdaeb557e6b53752a8a821ce630fa3ab6a62187",
+  "installed_fom_table_paths": "The settings files are flattened to match the published reference directory."
+}

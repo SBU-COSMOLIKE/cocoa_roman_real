@@ -22,6 +22,10 @@ state against the manifest, then re-pins it):
   --tatt-masks rewrites the per-mask descriptors;
   --baryons regenerates the feedback vectors;
   --halo rewrites the halo.c reference.
+  --nmodels example2 regenerates the original 50 broad pushed vectors.
+  --replay-focused-draws example2 reproduces the 25 complete CPL draws from
+    the 33-dimensional Fisher precision, center and seed without model runs.
+  --nmodels-focused example2 [--mpi] adds just those 25 pushed vectors.
 """
 
 import os

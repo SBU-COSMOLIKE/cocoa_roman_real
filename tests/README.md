@@ -1,6 +1,8 @@
 # Tests
 
-The Roman real tests and optional studies are organized as follows.
+The Roman checks use the `shared_test_units` package in CosmoLike.
+Each project supplies its likelihoods, example configurations, survey mask
+and covariance. Choose the sector that exercises the quantity of interest.
 
 - [Data-vector and likelihood checks](data_vector/README.md) cover the project
   predictions, frozen inputs and numerical diagnostics.
@@ -10,9 +12,8 @@ The Roman real tests and optional studies are organized as follows.
   compare n(z) reconstructions and numerical accuracy, with plots and
   $\Delta\chi^2$ results. Run them separately from the routine tests.
 
-Read this page, then the guide of each sector. The stored snapshot under
-`frozen/` feeds the data-vector checks; the covariance checks need the
-covariance build:
+Snapshot regressions read `frozen/`. The combined accuracy check also reads
+50 broad and 25 focused 3×2pt input rows. Runtime provider checks build the four production EMUL2 examples.
 
 ```mermaid
 flowchart TD
@@ -23,15 +24,8 @@ flowchart TD
   K["Covariance build"] --> C
 ```
 
-The data-vector sector includes the setting-sequence tests
-(`data_vector/test_cache_consistency.py`): they change cosmolike
-settings in one process, as a notebook does between evaluations, and
-compare every result bit for bit with a separate process that saw only
-the final settings. A change the loaded data layout cannot follow must
-stop with a clear message instead of returning numbers computed from
-the earlier settings. The sequences here include the galaxy-galaxy
-lensing exclusion list replaced in one process, with and without the
-explicit pair recount.
+The [cache checks](data_vector/README.md#cache_ladder) also replace
+Roman's exclusion list of lens–source pairs and verify the pair recount.
 
 # Table of contents
 
@@ -48,34 +42,34 @@ Run the sectors in separate Python invocations: they initialize different
 compiled-library state. Running one project at a time also avoids importing
 another project's same-named test helpers.
 
-**Step :one:**: activate Cocoa.
+**Step :one:** activate Cocoa.
 
 ```bash
 source start_cocoa.sh
 ```
 
-**Step :two:**: run the data-vector sector.
+**Step :two:** run the data-vector sector.
 
 ```bash
-python -m pytest ./projects/roman_real/tests/data_vector
+python -m pytest -s -v ./projects/roman_real/tests/data_vector
 ```
 
-**Step :three:**: enable covariance generation.
+**Step :three:** enable covariance generation.
 
 ```bash
 unset IGNORE_COSMOLIKE_ROMAN_REAL_COVARIANCE
 ```
 
-**Step :four:**: compile the project.
+**Step :four:** compile the project.
 
 ```bash
 source ./projects/roman_real/scripts/compile_roman_real.sh
 ```
 
-**Step :five:**: run the covariance sector.
+**Step :five:** run the covariance sector.
 
 ```bash
-python -m pytest ./projects/roman_real/tests/covariance
+python -m pytest -s -v ./projects/roman_real/tests/covariance
 ```
 
 The project must be enabled in `set_installation_options.sh` before
@@ -91,34 +85,43 @@ guides document the deliberate reference-update procedure and its limits.
 
 Use the activated `Cocoa/` directory, as in [Running the tests](#running_tests).
 
-Hybrid examples can be checked without sampling:
+The launchers check their configuration without sampling. The runtime
+check below also builds the Cobaya model and evaluates finite predictions.
 
-**Step :one:**: check configuration 1.
+**Step :one:** check configuration 1.
 
 ```bash
 python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 ```
 
-**Step :two:**: check configuration 2.
+**Step :two:** check configuration 2.
 
 ```bash
 python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE2.py --check
 ```
 
+**Step :three:** Check the actual providers in both EMUL2 Evaluate and MCMC pairs.
+
+```bash
+python -m pytest -s -v projects/roman_real/tests/data_vector/test_emul2.py \
+  -k test_emul2_runtime_providers
+```
+
+The emulator repository tests CMB temperature and polarization spectra against
+CAMB using the cropped Planck likelihood.
+[Run the CMB spectrum comparison](https://github.com/SBU-COSMOLIKE/emulators_code/blob/main/test/README.md).
+
 ## Slower numerical checks <a name="slower_checks"></a>
 
-Two numerical studies of the hybrid examples have their own sections in
-the data-vector guide:
-
-- [Hybrid-emulator accuracy test](data_vector/README.md#hybrid-emulator-accuracy-test)
-  compares the candidate emulator with CAMB at the saved 50 broad and 25
-  focused cosmologies, with its figures. It refuses the saved references
-  until they are
-  [regenerated](data_vector/README.md#fisher_reference_regeneration)
-  at the examples' physics.
-- [FoM convergence](data_vector/README.md#fom-convergence)
-  gives the numerical setting every Fisher forecast uses, measured with
-  `--ladder` runs, and a quick screen: the example settings as an MCMC
-  runs them, then four settings, passing when each of the three
-  estimated Fisher figures of merit changes by less than 1% between the
-  last two.
+- [Native integration](data_vector/README.md#native_integration) compares six
+  probe and intrinsic-alignment configurations against a level-7 reference.
+- [Non-Limber accuracy](data_vector/README.md#nonlimber_tolerance) tests the cap
+  and early exits on the project's 50 prior draws. The production cap of 225
+  with both exits off exceeds the prediction-distance target of 0.2 at some
+  retained prior draws.
+- [Hybrid-emulator accuracy](data_vector/README.md#hybrid-emulator-accuracy-test)
+  compares full EMUL2 and CAMB predictions at 25 broad and 25 focused
+  joint cosmology and nuisance points per probe. Both routes use the same MCMC settings. Only 24/25 focused shear
+  points and 1/25 focused 3×2pt points meet the prediction target.
+- [FoM convergence](data_vector/README.md#fom-convergence) measures changes in
+  the marginalized cosmological forecast when derivative accuracy is refined.

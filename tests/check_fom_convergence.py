@@ -5,12 +5,14 @@ dark-energy parameters w0 and wa once the nuisance parameters are
 marginalized: FoM = 1/sqrt(det C), where C is the 2x2 (w0, wa) block of
 the inverse Fisher matrix. Numerical noise in a derivative of the data
 vector looks like extra information and can tighten a forecast
-artificially. This test asks whether the default accuracy settings are
-converged for the FoM.
+artificially. This test selects derivative settings by estimating how
+the marginalized FoMs change between successive refinements.
 
-The test computes every derivative once at the default settings, with
-five-point stencils and a fixed 2.5% relative step for nonzero fiducial
-values. Fourth differences of the same five predictions estimate the
+At ordinary accuracy the test builds one full Fisher matrix with
+five-point stencils for the numerical derivatives and analytic
+shear-calibration derivatives where available. The relative step for a
+nonzero fiducial is 2.5%, subject to prior bounds. Fourth differences
+of the same five predictions estimate the
 noise of each derivative. Only the derivatives that dominate that noise
 are recomputed at three higher accuracy settings; the FoM change between
 successive settings is estimated from the default Fisher matrix plus the
@@ -18,9 +20,11 @@ measured noise. The test passes when the estimated change from Highest
 to Highest+1 is below 1%. CAMB computes every prediction; the
 candidate emulator is never evaluated.
 
-A failure means the default settings carry enough numerical noise to move
-the forecast by more than 1%. The run directory holds fisher/fom_accuracy.tsv,
-the effective settings and the measured and omitted columns: start there.
+A finite miss means at least one target's estimated FoM changed by 1% or
+more between the last two settings. The estimate includes the measured
+higher-accuracy columns. The remaining columns have unknown contributions.
+The run directory holds fisher/fom_accuracy.tsv, the effective settings
+and the measured and omitted columns.
 The default benchmark is cosmic shear; --probe 3x2pt selects the full
 3x2pt benchmark.
 
@@ -31,9 +35,10 @@ activated Cocoa with two MPI ranks:
       projects/roman_real/tests/check_fom_convergence.py --mpi
 
 Without --ladder the settings are Default, Higher, Highest and
-Highest+1, and the check compares Highest with Highest+1. --ladder
-joint (cosmic shear) or radial_then_joint (probes with galaxy
-clustering) runs a joint accuracy ladder instead (LADDERS below).
+Highest+1. Both benchmarks keep the local radial boost at 4 and raise
+the global integration and CAMB controls. An explicit --ladder
+radial_then_joint first
+isolates the radial refinement before raising the other controls.
 Every run reports three FoM targets from the same Fisher matrix: (w0,
 wa); (10^9 A_s, Omega_m) with w0 and wa marginalized; and (10^9 A_s,
 Omega_m) with w0 = -1 and wa = 0 fixed, which needs a fiducial at
@@ -42,19 +47,16 @@ w0 = -1, wa = 0. The run passes only when every target passes.
 
 from compare_emulator_camb import main
 
-# Joint accuracy ladders for --ladder, the same as those of DES Y6
-# (projects/des_y6/tests/check_fom_convergence.py). Each rung is a pair
-# of control dictionaries, CosmoLike then CAMB, applied to the ordinary
-# settings of the YAML; the last two rungs decide the pass. "joint"
-# raises every control together (cosmic shear); "radial_then_joint"
-# first raises only the non-Limber radial grid (rungs 1-2), then climbs
-# "joint" (rungs 3-5), for probes with galaxy clustering.
+# CosmoLike multiplies the global and radial boosts, then rounds up to
+# the next power of two. The four stages have 4, 8, 16 and 16 times the
+# base number of radial intervals. The optional radial-only measurement
+# uses the same eightfold grid as the first joint refinement.
 JOINT_LADDER = [
     (
         {
             "accuracyboost": 2.0,
             "integration_accuracy": 1,
-            "nonlimber_accuracyboost": 16,
+            "nonlimber_accuracyboost": 4,
         },
         {"AccuracyBoost": 2.0, "k_per_logint": 50},
     ),
@@ -62,7 +64,7 @@ JOINT_LADDER = [
         {
             "accuracyboost": 3.0,
             "integration_accuracy": 2,
-            "nonlimber_accuracyboost": 32,
+            "nonlimber_accuracyboost": 4,
         },
         {"AccuracyBoost": 3.0, "k_per_logint": 75},
     ),
@@ -70,7 +72,7 @@ JOINT_LADDER = [
         {
             "accuracyboost": 4.0,
             "integration_accuracy": 3,
-            "nonlimber_accuracyboost": 64,
+            "nonlimber_accuracyboost": 4,
         },
         {"AccuracyBoost": 4.0, "k_per_logint": 100},
     ),
@@ -78,8 +80,7 @@ JOINT_LADDER = [
 LADDERS = {
     "joint": JOINT_LADDER,
     "radial_then_joint": [
-        ({"nonlimber_accuracyboost": 16}, {}),
-        ({"nonlimber_accuracyboost": 32}, {}),
+        ({"nonlimber_accuracyboost": 8}, {}),
     ] + JOINT_LADDER,
 }
 

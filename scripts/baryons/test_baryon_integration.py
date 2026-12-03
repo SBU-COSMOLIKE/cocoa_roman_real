@@ -116,7 +116,7 @@ params:
   omegam:
     prior:
       min: 0.1
-      max: 0.475
+      max: 0.47499999999999987
     ref:
       dist: norm
       loc: 0.316
@@ -181,6 +181,24 @@ theory:
       accurate_massive_neutrino_transfers: false
       k_per_logint: 10
       kmax: 10
+      lens_potential_accuracy: 1.0
+      neutrino_hierarchy: degenerate
+      MassiveNuMethod: Nu_best
+      meffsterile: 0.0
+      TCMB: 2.7255
+      bbn_predictor: "PRIMAT_Yp_DH_ErrorMC_2021.dat"
+      Alens: 1.0
+      omk: 0.0
+      recombination_model: Recfast
+      reionization_model: TanhReionization
+      non_linear_model: Halofit
+      initial_power_model: InitialPowerLaw
+      lSampleBoost: 1.0
+      lAccuracyBoost: 1.0
+      DoLateRadTruncation: true
+      lens_margin: 150
+      k_eta_fac: 2.5
+      lens_k_eta_reference: 18000.0
   baryon_suppression:
     python_path: ./projects/roman_real
     class: pyspk_theory.BaryonSuppression

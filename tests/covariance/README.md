@@ -1,35 +1,63 @@
-# Covariance tests
+# Covariance checks
 
-These tests require the optional covariance build. Follow the
-[project build instructions](../../README.md#computing_covariances): unset
-`IGNORE_COSMOLIKE_ROMAN_REAL_COVARIANCE` after activating Cocoa and rebuild.
-With the default data-vector-only build this sector reports skips; the
-separate `tests/data_vector` suite remains available.
+The Roman forecast adapter constructs Gaussian, super-sample and connected
+non-Gaussian covariance contributions for real and Fourier observables.
+The shared check requests both layouts, verifies the expected vector lengths
+(2115 and 1575), compares calculations at one and eight native threads,
+and exercises the saved forecast. Its numerical settings belong to the
+covariance calculation. The likelihood model has its own accuracy checks.
+[Forecast mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#cov_forecast_check) ·
+[Data-vector checks](../data_vector/README.md) ·
+[Covariance notebook](../../EXAMPLE_EVALUATE_COVARIANCE.ipynb)
 
-The sector runs the shared
-[project forecast check](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#cov_forecast_check)
-against this project's galaxy/shear forecast adapter and compiled
-covariance bindings, with this project's redshift files and catalog
-inputs. The independent component references live in
-[LSST Y1's covariance suite](https://github.com/CosmoLike/cocoa_lsst_y1/blob/main/tests/covariance/README.md);
-use the [covariance notebook](../../EXAMPLE_EVALUATE_COVARIANCE.ipynb)
-for full matrices and numerical refinement. The
-[data-vector tests](../data_vector/README.md) check likelihood signals
-and stored reference values separately.
+## Running the check
 
-We assume Cocoa is installed, users have run `conda activate cocoa`, the
-shell is Bash and the current folder is `cocoa/Cocoa`.
+Start in `cocoa/Cocoa/` with the Cocoa Conda environment active and a Bash
+shell. The project must be enabled in the installation configuration.
+Allocate eight cores for this check.
 
-**Step :one:**: activate Cocoa's private Python environment.
+**Step :one:** Activate Cocoa.
 
-    source start_cocoa.sh
+```bash
+source start_cocoa.sh
+```
 
-**Step :two:**: compile this project's interface with covariance enabled.
+**Step :two:** Enable the Roman interface and its covariance bindings.
 
-    unset IGNORE_COSMOLIKE_ROMAN_REAL_CODE
-    unset IGNORE_COSMOLIKE_ROMAN_REAL_COVARIANCE
-    source projects/roman_real/scripts/compile_roman_real.sh
+```bash
+unset IGNORE_COSMOLIKE_ROMAN_REAL_CODE IGNORE_COSMOLIKE_ROMAN_REAL_COVARIANCE
+```
 
-**Step :three:**: run the covariance checks.
+**Step :three:** Build the interface.
 
-    python -m pytest projects/roman_real/tests/covariance
+```bash
+source projects/roman_real/scripts/compile_roman_real.sh
+```
+
+**Step :four:** Set the thread environment for your platform.
+
+<details><summary>Linux</summary>
+
+```bash
+export OMP_NUM_THREADS=8 OMP_THREAD_LIMIT=8 OMP_DYNAMIC=FALSE \
+  OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+  OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+```
+
+</details>
+
+<details><summary>macOS (Apple silicon)</summary>
+
+```bash
+export OMP_NUM_THREADS=8 OMP_THREAD_LIMIT=8 OMP_DYNAMIC=FALSE \
+  OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+  OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+```
+
+</details>
+
+**Step :five:** Run the adapter check.
+
+```bash
+python -m pytest projects/roman_real/tests/covariance
+```

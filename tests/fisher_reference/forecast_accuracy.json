@@ -1,0 +1,945 @@
+{
+  "forecast_type": "One full five-point baseline, selected finite-difference columns at each higher setting. Last-rung criterion evaluates the magnitude of the fractional change relative to 1%. Estimates omit changes in unselected derivatives and smooth shifts not captured by fourth-difference noise.",
+  "coordinate_convention": "w and w0pwa=w0+wa sampled. At w=-1 and w0pwa=-1 the full Fisher matrix supplies conditional Lambda-CDM by deleting the dark-energy rows and columns before inversion.",
+  "probes": {
+    "shear": {
+      "calculation": "chains/fisher_reference_cap225_L0_20261203/shear",
+      "notebook_fiducial_yaml": "EXAMPLE_EVALUATE1.yaml",
+      "fiducial_yaml_sha256_at_run": "6fd3beb6c830460440512bcfa6f250c12c50d7ea76dc8a3ea0b80e30a9147356",
+      "resolved_source_sha256": "8bbf3676758d92c3cc2a6ce10bb57b612a47e9b6a5f969a45bc450bc84ccca4c",
+      "params": [
+        "As_1e9",
+        "ns",
+        "H0",
+        "omegab",
+        "omegam",
+        "w",
+        "w0pwa",
+        "roman_DZ_S1",
+        "roman_DZ_S2",
+        "roman_DZ_S3",
+        "roman_DZ_S4",
+        "roman_DZ_S5",
+        "roman_DZ_S6",
+        "roman_DZ_S7",
+        "roman_DZ_S8",
+        "roman_M1",
+        "roman_M2",
+        "roman_M3",
+        "roman_M4",
+        "roman_M5",
+        "roman_M6",
+        "roman_M7",
+        "roman_M8",
+        "roman_A1_1",
+        "roman_A1_2"
+      ],
+      "center": {
+        "As_1e9": 2.1,
+        "ns": 0.96605,
+        "H0": 67.32,
+        "omegab": 0.04,
+        "omegam": 0.3,
+        "w": -1.0,
+        "w0pwa": -1.0,
+        "roman_DZ_S1": 0.0,
+        "roman_DZ_S2": 0.0,
+        "roman_DZ_S3": 0.0,
+        "roman_DZ_S4": 0.0,
+        "roman_DZ_S5": 0.0,
+        "roman_DZ_S6": 0.0,
+        "roman_DZ_S7": 0.0,
+        "roman_DZ_S8": 0.0,
+        "roman_M1": 0.0,
+        "roman_M2": 0.0,
+        "roman_M3": 0.0,
+        "roman_M4": 0.0,
+        "roman_M5": 0.0,
+        "roman_M6": 0.0,
+        "roman_M7": 0.0,
+        "roman_M8": 0.0,
+        "roman_A1_1": 0.6,
+        "roman_A1_2": -1.5
+      },
+      "absolute_steps": {
+        "As_1e9": 0.052500000000000005,
+        "ns": 0.02415125,
+        "H0": 1.6829999999999998,
+        "omegab": 0.001,
+        "omegam": 0.0075,
+        "w": 0.025,
+        "w0pwa": 0.025,
+        "roman_DZ_S1": 0.0002,
+        "roman_DZ_S2": 0.0002,
+        "roman_DZ_S3": 0.0002,
+        "roman_DZ_S4": 0.0002,
+        "roman_DZ_S5": 0.0002,
+        "roman_DZ_S6": 0.0002,
+        "roman_DZ_S7": 0.0002,
+        "roman_DZ_S8": 0.0002,
+        "roman_M1": 0.0005,
+        "roman_M2": 0.0005,
+        "roman_M3": 0.0005,
+        "roman_M4": 0.0005,
+        "roman_M5": 0.0005,
+        "roman_M6": 0.0005,
+        "roman_M7": 0.0005,
+        "roman_M8": 0.0005,
+        "roman_A1_1": 0.015,
+        "roman_A1_2": 0.037500000000000006
+      },
+      "baseline_archive_sha256": "a10122a9f4887b7f1541581934cebc3ea5283b0f86694047ad691ae8e2b1cd4e",
+      "fom_tsv_sha256": "6311c2ae146435ca5308a2babfdaeb557e6b53752a8a821ce630fa3ab6a62187",
+      "rank_count": 2,
+      "OpenMP_threads_per_rank": 4,
+      "native_rows": 1080,
+      "stages": [
+        {
+          "stage": "default_accuracy",
+          "controls": {
+            "cap": 225,
+            "gg_gs_early_exit": [
+              0,
+              0
+            ],
+            "native_global_boost": 1.0,
+            "integration": 0,
+            "radial": 4.0,
+            "CAMB_AccuracyBoost": 1.05,
+            "CAMB_k_per_logint": 10,
+            "CAMB_kmax": 10,
+            "CAMB_transfer_kmax": 10,
+            "CAMB_lens_potential_accuracy": 1.0,
+            "native_lmax": 75000,
+            "source_bin5_absolute_step": 0.0002
+          },
+          "native_conditions_checked_on_each_rank": true,
+          "numerically_differentiated_columns": [
+            "As_1e9",
+            "ns",
+            "H0",
+            "omegab",
+            "omegam",
+            "w",
+            "w0pwa",
+            "roman_DZ_S1",
+            "roman_DZ_S2",
+            "roman_DZ_S3",
+            "roman_DZ_S4",
+            "roman_DZ_S5",
+            "roman_DZ_S6",
+            "roman_DZ_S7",
+            "roman_DZ_S8",
+            "roman_A1_1",
+            "roman_A1_2"
+          ],
+          "Omega_m_fourth_difference_noise": {
+            "sigma_evaluation": 0.0012267380654674442,
+            "false_information": 0.02415249587218333,
+            "twice_dln_FoM_dark_energy": 3.890818534624564e-05,
+            "first_order_delta_log_FoM_dark_energy": 1.945409267312282e-05
+          },
+          "estimates": {
+            "w0_wa": {
+              "pair": "w,w0pwa",
+              "estimated_FoM_over_ordinary": "1",
+              "estimated_fractional_change_from_previous": "0",
+              "verdict": "-"
+            },
+            "As_Om_w0wa": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "1",
+              "estimated_fractional_change_from_previous": "0",
+              "verdict": "-"
+            },
+            "As_Om_lcdm": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "1",
+              "estimated_fractional_change_from_previous": "0",
+              "verdict": "-"
+            }
+          }
+        },
+        {
+          "stage": "refined_accuracy",
+          "controls": {
+            "cap": 225,
+            "gg_gs_early_exit": [
+              0,
+              0
+            ],
+            "native_global_boost": 2.0,
+            "integration": 1,
+            "radial": 4.0,
+            "CAMB_AccuracyBoost": 2.0,
+            "CAMB_k_per_logint": 50,
+            "CAMB_kmax": 10,
+            "CAMB_transfer_kmax": 15.0,
+            "CAMB_lens_potential_accuracy": 1.0,
+            "native_lmax": 75000,
+            "source_bin5_absolute_step": 0.0002
+          },
+          "native_conditions_checked_on_each_rank": true,
+          "numerically_differentiated_columns": [
+            "w0pwa",
+            "H0",
+            "roman_DZ_S2",
+            "w",
+            "omegam",
+            "roman_DZ_S3",
+            "omegab",
+            "roman_DZ_S5",
+            "roman_DZ_S4",
+            "roman_DZ_S6",
+            "As_1e9"
+          ],
+          "Omega_m_fourth_difference_noise": {
+            "sigma_evaluation": 0.001064808953925568,
+            "false_information": 0.018197080751457796,
+            "twice_dln_FoM_dark_energy": 2.9314377875693888e-05,
+            "first_order_delta_log_FoM_dark_energy": 1.4657188937846944e-05
+          },
+          "estimates": {
+            "w0_wa": {
+              "pair": "w,w0pwa",
+              "estimated_FoM_over_ordinary": "0.99986253509510559",
+              "estimated_fractional_change_from_previous": "-0.00013746490489441321",
+              "verdict": "-"
+            },
+            "As_Om_w0wa": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "1.0000586976433226",
+              "estimated_fractional_change_from_previous": "5.8697643322558335e-05",
+              "verdict": "-"
+            },
+            "As_Om_lcdm": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "1.0001401907641887",
+              "estimated_fractional_change_from_previous": "0.0001401907641886968",
+              "verdict": "-"
+            }
+          }
+        },
+        {
+          "stage": "confirmation_accuracy",
+          "controls": {
+            "cap": 225,
+            "gg_gs_early_exit": [
+              0,
+              0
+            ],
+            "native_global_boost": 3.0,
+            "integration": 2,
+            "radial": 4.0,
+            "CAMB_AccuracyBoost": 3.0,
+            "CAMB_k_per_logint": 75,
+            "CAMB_kmax": 10,
+            "CAMB_transfer_kmax": 22.5,
+            "CAMB_lens_potential_accuracy": 1.0,
+            "native_lmax": 75000,
+            "source_bin5_absolute_step": 0.0002
+          },
+          "native_conditions_checked_on_each_rank": true,
+          "numerically_differentiated_columns": [
+            "w0pwa",
+            "H0",
+            "roman_DZ_S2",
+            "w",
+            "omegam",
+            "roman_DZ_S3",
+            "omegab",
+            "roman_DZ_S5",
+            "roman_DZ_S4",
+            "roman_DZ_S6",
+            "As_1e9"
+          ],
+          "Omega_m_fourth_difference_noise": {
+            "sigma_evaluation": 0.0012408707657001988,
+            "false_information": 0.02471220165827429,
+            "twice_dln_FoM_dark_energy": 3.98098369428276e-05,
+            "first_order_delta_log_FoM_dark_energy": 1.99049184714138e-05
+          },
+          "estimates": {
+            "w0_wa": {
+              "pair": "w,w0pwa",
+              "estimated_FoM_over_ordinary": "0.99980074604554003",
+              "estimated_fractional_change_from_previous": "-6.1797544559150097e-05",
+              "verdict": "-"
+            },
+            "As_Om_w0wa": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "0.99991427701766222",
+              "estimated_fractional_change_from_previous": "-0.0001444121490075112",
+              "verdict": "-"
+            },
+            "As_Om_lcdm": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "1.0000412975042232",
+              "estimated_fractional_change_from_previous": "-9.8879397987139406e-05",
+              "verdict": "-"
+            }
+          }
+        },
+        {
+          "stage": "top_accuracy",
+          "controls": {
+            "cap": 225,
+            "gg_gs_early_exit": [
+              0,
+              0
+            ],
+            "native_global_boost": 4.0,
+            "integration": 3,
+            "radial": 4.0,
+            "CAMB_AccuracyBoost": 4.0,
+            "CAMB_k_per_logint": 100,
+            "CAMB_kmax": 10,
+            "CAMB_transfer_kmax": 30.0,
+            "CAMB_lens_potential_accuracy": 1.0,
+            "native_lmax": 75000,
+            "source_bin5_absolute_step": 0.0002
+          },
+          "native_conditions_checked_on_each_rank": true,
+          "numerically_differentiated_columns": [
+            "w0pwa",
+            "H0",
+            "roman_DZ_S2",
+            "w",
+            "omegam",
+            "roman_DZ_S3",
+            "omegab",
+            "roman_DZ_S5",
+            "roman_DZ_S4",
+            "roman_DZ_S6",
+            "As_1e9"
+          ],
+          "Omega_m_fourth_difference_noise": {
+            "sigma_evaluation": 0.0011975668643057539,
+            "false_information": 0.023017485343556184,
+            "twice_dln_FoM_dark_energy": 3.7079753193665256e-05,
+            "first_order_delta_log_FoM_dark_energy": 1.8539876596832628e-05
+          },
+          "estimates": {
+            "w0_wa": {
+              "pair": "w,w0pwa",
+              "estimated_FoM_over_ordinary": "0.99979400921875405",
+              "estimated_fractional_change_from_previous": "-6.7381693928947328e-06",
+              "verdict": "passed"
+            },
+            "As_Om_w0wa": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "0.99988572910772333",
+              "estimated_fractional_change_from_previous": "-2.8550357360712653e-05",
+              "verdict": "passed"
+            },
+            "As_Om_lcdm": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "1.0000204884146788",
+              "estimated_fractional_change_from_previous": "-2.0808230216440293e-05",
+              "verdict": "passed"
+            }
+          }
+        }
+      ],
+      "selected_stage": "refined_accuracy",
+      "selection_rule": "Select the first refined stage for which every subsequent measured transition is below 1% for all three targets. If the last transition fails, no stage is certified by this screen.",
+      "comparison_to_notebook": "Center and prior-marginalized forecast source. The notebook finite-difference basis and its five-point comparison are documented separately."
+    },
+    "3x2pt": {
+      "calculation": "chains/fisher_reference_cap225_L0_20261203/3x2pt_global",
+      "notebook_fiducial_yaml": "EXAMPLE_EVALUATE2.yaml",
+      "fiducial_yaml_sha256_at_run": "76d818cfac2c8fcf5fc8b2dc82d9b84be815fb8e7fe38b0487528435e1bdd8ee",
+      "resolved_source_sha256": "bd30cc6d1f974b141dfa2eccce1122ada900e08c0951f11de42a062816599646",
+      "params": [
+        "As_1e9",
+        "ns",
+        "H0",
+        "omegab",
+        "omegam",
+        "w",
+        "w0pwa",
+        "roman_DZ_S1",
+        "roman_DZ_S2",
+        "roman_DZ_S3",
+        "roman_DZ_S4",
+        "roman_DZ_S5",
+        "roman_DZ_S6",
+        "roman_DZ_S7",
+        "roman_DZ_S8",
+        "roman_M1",
+        "roman_M2",
+        "roman_M3",
+        "roman_M4",
+        "roman_M5",
+        "roman_M6",
+        "roman_M7",
+        "roman_M8",
+        "roman_A1_1",
+        "roman_A1_2",
+        "roman_B1_1",
+        "roman_B1_2",
+        "roman_B1_3",
+        "roman_B1_4",
+        "roman_B1_5",
+        "roman_B1_6",
+        "roman_B1_7",
+        "roman_B1_8"
+      ],
+      "center": {
+        "As_1e9": 2.1,
+        "ns": 0.96605,
+        "H0": 67.32,
+        "omegab": 0.04,
+        "omegam": 0.3,
+        "w": -1.0,
+        "w0pwa": -1.0,
+        "roman_DZ_S1": 0.0,
+        "roman_DZ_S2": 0.0,
+        "roman_DZ_S3": 0.0,
+        "roman_DZ_S4": 0.0,
+        "roman_DZ_S5": 0.0,
+        "roman_DZ_S6": 0.0,
+        "roman_DZ_S7": 0.0,
+        "roman_DZ_S8": 0.0,
+        "roman_M1": 0.0,
+        "roman_M2": 0.0,
+        "roman_M3": 0.0,
+        "roman_M4": 0.0,
+        "roman_M5": 0.0,
+        "roman_M6": 0.0,
+        "roman_M7": 0.0,
+        "roman_M8": 0.0,
+        "roman_A1_1": 0.6,
+        "roman_A1_2": -1.5,
+        "roman_B1_1": 1.18,
+        "roman_B1_2": 1.4,
+        "roman_B1_3": 1.55,
+        "roman_B1_4": 1.71,
+        "roman_B1_5": 1.9,
+        "roman_B1_6": 2.15,
+        "roman_B1_7": 2.52,
+        "roman_B1_8": 2.44
+      },
+      "absolute_steps": {
+        "As_1e9": 0.052500000000000005,
+        "ns": 0.02415125,
+        "H0": 1.6829999999999998,
+        "omegab": 0.001,
+        "omegam": 0.0075,
+        "w": 0.025,
+        "w0pwa": 0.025,
+        "roman_DZ_S1": 0.0002,
+        "roman_DZ_S2": 0.0002,
+        "roman_DZ_S3": 0.0002,
+        "roman_DZ_S4": 0.0002,
+        "roman_DZ_S5": 0.0002,
+        "roman_DZ_S6": 0.0002,
+        "roman_DZ_S7": 0.0002,
+        "roman_DZ_S8": 0.0002,
+        "roman_M1": 0.0005,
+        "roman_M2": 0.0005,
+        "roman_M3": 0.0005,
+        "roman_M4": 0.0005,
+        "roman_M5": 0.0005,
+        "roman_M6": 0.0005,
+        "roman_M7": 0.0005,
+        "roman_M8": 0.0005,
+        "roman_A1_1": 0.015,
+        "roman_A1_2": 0.037500000000000006,
+        "roman_B1_1": 0.0295,
+        "roman_B1_2": 0.034999999999999996,
+        "roman_B1_3": 0.03875000000000001,
+        "roman_B1_4": 0.04275,
+        "roman_B1_5": 0.0475,
+        "roman_B1_6": 0.05375,
+        "roman_B1_7": 0.063,
+        "roman_B1_8": 0.061
+      },
+      "baseline_archive_sha256": "c042f86bdc131f793fbb0f43e65f76c6b7d069fdd49a9833d36a537f4b10893e",
+      "fom_tsv_sha256": "5aea24badbcef9c8a1009d6d8063490b4a12d90a4169e4f4d3dc21b9efad9a92",
+      "rank_count": 2,
+      "OpenMP_threads_per_rank": 4,
+      "native_rows": 1950,
+      "stages": [
+        {
+          "stage": "default_accuracy",
+          "controls": {
+            "cap": 225,
+            "gg_gs_early_exit": [
+              0,
+              0
+            ],
+            "native_global_boost": 1.0,
+            "integration": 0,
+            "radial": 4.0,
+            "CAMB_AccuracyBoost": 1.05,
+            "CAMB_k_per_logint": 10,
+            "CAMB_kmax": 10.0,
+            "CAMB_transfer_kmax": 10.0,
+            "CAMB_lens_potential_accuracy": 1.0,
+            "native_lmax": 100000,
+            "source_bin5_absolute_step": 0.0002
+          },
+          "native_conditions_checked_on_each_rank": true,
+          "numerically_differentiated_columns": [
+            "As_1e9",
+            "ns",
+            "H0",
+            "omegab",
+            "omegam",
+            "w",
+            "w0pwa",
+            "roman_DZ_S1",
+            "roman_DZ_S2",
+            "roman_DZ_S3",
+            "roman_DZ_S4",
+            "roman_DZ_S5",
+            "roman_DZ_S6",
+            "roman_DZ_S7",
+            "roman_DZ_S8",
+            "roman_M1",
+            "roman_M2",
+            "roman_M3",
+            "roman_M4",
+            "roman_M5",
+            "roman_M6",
+            "roman_M7",
+            "roman_M8",
+            "roman_A1_1",
+            "roman_A1_2",
+            "roman_B1_1",
+            "roman_B1_2",
+            "roman_B1_3",
+            "roman_B1_4",
+            "roman_B1_5",
+            "roman_B1_6",
+            "roman_B1_7",
+            "roman_B1_8"
+          ],
+          "Omega_m_fourth_difference_noise": {
+            "sigma_evaluation": 0.00495713417909222,
+            "false_information": 0.3943843586466864,
+            "twice_dln_FoM_dark_energy": 7.049407029775028e-05,
+            "first_order_delta_log_FoM_dark_energy": 3.524703514887514e-05
+          },
+          "estimates": {
+            "w0_wa": {
+              "pair": "w,w0pwa",
+              "estimated_FoM_over_ordinary": "1",
+              "estimated_fractional_change_from_previous": "0",
+              "verdict": "-"
+            },
+            "As_Om_w0wa": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "1",
+              "estimated_fractional_change_from_previous": "0",
+              "verdict": "-"
+            },
+            "As_Om_lcdm": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "1",
+              "estimated_fractional_change_from_previous": "0",
+              "verdict": "-"
+            }
+          }
+        },
+        {
+          "stage": "refined_accuracy",
+          "controls": {
+            "cap": 225,
+            "gg_gs_early_exit": [
+              0,
+              0
+            ],
+            "native_global_boost": 2.0,
+            "integration": 1,
+            "radial": 4,
+            "CAMB_AccuracyBoost": 2.0,
+            "CAMB_k_per_logint": 50,
+            "CAMB_kmax": 10.0,
+            "CAMB_transfer_kmax": 15.0,
+            "CAMB_lens_potential_accuracy": 1.0,
+            "native_lmax": 100000,
+            "source_bin5_absolute_step": 0.0002
+          },
+          "native_conditions_checked_on_each_rank": true,
+          "numerically_differentiated_columns": [
+            "roman_DZ_S1",
+            "H0",
+            "w0pwa",
+            "roman_DZ_S2",
+            "omegam",
+            "roman_DZ_S3",
+            "w",
+            "roman_DZ_S7",
+            "omegab",
+            "roman_DZ_S6",
+            "roman_DZ_S5",
+            "ns",
+            "As_1e9",
+            "roman_DZ_S4",
+            "roman_DZ_S8"
+          ],
+          "Omega_m_fourth_difference_noise": {
+            "sigma_evaluation": 0.003707588615657096,
+            "false_information": 0.22061823883747078,
+            "twice_dln_FoM_dark_energy": 3.943431654070036e-05,
+            "first_order_delta_log_FoM_dark_energy": 1.971715827035018e-05
+          },
+          "estimates": {
+            "w0_wa": {
+              "pair": "w,w0pwa",
+              "estimated_FoM_over_ordinary": "0.99957049250716401",
+              "estimated_fractional_change_from_previous": "-0.00042950749283598988",
+              "verdict": "-"
+            },
+            "As_Om_w0wa": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "0.99968424326588279",
+              "estimated_fractional_change_from_previous": "-0.00031575673411721183",
+              "verdict": "-"
+            },
+            "As_Om_lcdm": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "0.99982074107915342",
+              "estimated_fractional_change_from_previous": "-0.00017925892084658113",
+              "verdict": "-"
+            }
+          }
+        },
+        {
+          "stage": "confirmation_accuracy",
+          "controls": {
+            "cap": 225,
+            "gg_gs_early_exit": [
+              0,
+              0
+            ],
+            "native_global_boost": 3.0,
+            "integration": 2,
+            "radial": 4,
+            "CAMB_AccuracyBoost": 3.0,
+            "CAMB_k_per_logint": 75,
+            "CAMB_kmax": 10.0,
+            "CAMB_transfer_kmax": 22.5,
+            "CAMB_lens_potential_accuracy": 1.0,
+            "native_lmax": 100000,
+            "source_bin5_absolute_step": 0.0002
+          },
+          "native_conditions_checked_on_each_rank": true,
+          "numerically_differentiated_columns": [
+            "roman_DZ_S1",
+            "H0",
+            "w0pwa",
+            "roman_DZ_S2",
+            "omegam",
+            "roman_DZ_S3",
+            "w",
+            "roman_DZ_S7",
+            "omegab",
+            "roman_DZ_S6",
+            "roman_DZ_S5",
+            "ns",
+            "As_1e9",
+            "roman_DZ_S4",
+            "roman_DZ_S8"
+          ],
+          "Omega_m_fourth_difference_noise": {
+            "sigma_evaluation": 0.0036783862321611714,
+            "false_information": 0.217156578454799,
+            "twice_dln_FoM_dark_energy": 3.881556347655661e-05,
+            "first_order_delta_log_FoM_dark_energy": 1.9407781738278307e-05
+          },
+          "estimates": {
+            "w0_wa": {
+              "pair": "w,w0pwa",
+              "estimated_FoM_over_ordinary": "0.99949396161616888",
+              "estimated_fractional_change_from_previous": "-7.6563775710525306e-05",
+              "verdict": "-"
+            },
+            "As_Om_w0wa": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "0.99964592923202245",
+              "estimated_fractional_change_from_previous": "-3.8326135595734279e-05",
+              "verdict": "-"
+            },
+            "As_Om_lcdm": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "0.99979577348964199",
+              "estimated_fractional_change_from_previous": "-2.4972065977069136e-05",
+              "verdict": "-"
+            }
+          }
+        },
+        {
+          "stage": "top_accuracy",
+          "controls": {
+            "cap": 225,
+            "gg_gs_early_exit": [
+              0,
+              0
+            ],
+            "native_global_boost": 4.0,
+            "integration": 3,
+            "radial": 4,
+            "CAMB_AccuracyBoost": 4.0,
+            "CAMB_k_per_logint": 100,
+            "CAMB_kmax": 10.0,
+            "CAMB_transfer_kmax": 30.0,
+            "CAMB_lens_potential_accuracy": 1.0,
+            "native_lmax": 100000,
+            "source_bin5_absolute_step": 0.0002
+          },
+          "native_conditions_checked_on_each_rank": true,
+          "numerically_differentiated_columns": [
+            "roman_DZ_S1",
+            "H0",
+            "w0pwa",
+            "roman_DZ_S2",
+            "omegam",
+            "roman_DZ_S3",
+            "w",
+            "roman_DZ_S7",
+            "omegab",
+            "roman_DZ_S6",
+            "roman_DZ_S5",
+            "ns",
+            "As_1e9",
+            "roman_DZ_S4",
+            "roman_DZ_S8"
+          ],
+          "Omega_m_fourth_difference_noise": {
+            "sigma_evaluation": 0.003643471770440538,
+            "false_information": 0.21305373462464494,
+            "twice_dln_FoM_dark_energy": 3.8082202340288336e-05,
+            "first_order_delta_log_FoM_dark_energy": 1.9041101170144168e-05
+          },
+          "estimates": {
+            "w0_wa": {
+              "pair": "w,w0pwa",
+              "estimated_FoM_over_ordinary": "0.9994937171181808",
+              "estimated_fractional_change_from_previous": "-2.44621776057663e-07",
+              "verdict": "passed"
+            },
+            "As_Om_w0wa": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "0.99964181756536752",
+              "estimated_fractional_change_from_previous": "-4.1131229915336576e-06",
+              "verdict": "passed"
+            },
+            "As_Om_lcdm": {
+              "pair": "As_1e9,omegam",
+              "estimated_FoM_over_ordinary": "0.99979457524571236",
+              "estimated_fractional_change_from_previous": "-1.1984886928440019e-06",
+              "verdict": "passed"
+            }
+          }
+        }
+      ],
+      "selected_stage": "refined_accuracy",
+      "selection_rule": "Select the first refined stage for which every subsequent measured transition is below 1% for all three targets. If the last transition fails, no stage is certified by this screen.",
+      "comparison_to_notebook": "Center and prior-marginalized forecast source. The notebook finite-difference basis and its five-point comparison are documented separately.",
+      "additional_radial_checks": {
+        "calculation": "chains/fisher_reference_cap225_L0_20261203/3x2pt",
+        "same_baseline_and_sample": true,
+        "compared_baseline_bytes": "All 19 Fisher NPZ arrays plus source YAML, points, numerical settings, noise estimates and evaluation counts were bitwise identical between runs.",
+        "completed_stages": [
+          {
+            "stage": "refined_accuracy",
+            "native_global_boost": 2.0,
+            "integration": 1,
+            "radial": 16,
+            "CAMB_AccuracyBoost": 2.0,
+            "CAMB_k_per_logint": 50,
+            "estimated_FoM_over_ordinary": {
+              "w0_wa": 0.9995703135487256,
+              "As_Om_w0wa": 0.9996840866814021,
+              "As_Om_lcdm": 0.9998207390350922
+            },
+            "adopted_vs_supplemental_fractional_FoM_change": {
+              "w0_wa": 1.7903536742025494e-07,
+              "As_Om_w0wa": 1.5663396357723514e-07,
+              "As_Om_lcdm": 2.044427738212562e-09
+            },
+            "selected_stencils_sha256": "e154f8c7abf1dd08488205ea54978a165f7ea514856fad460eed4847f6bec9b3",
+            "elapsed_seconds": 176.86474
+          },
+          {
+            "stage": "confirmation_accuracy",
+            "native_global_boost": 3.0,
+            "integration": 2,
+            "radial": 32,
+            "CAMB_AccuracyBoost": 3.0,
+            "CAMB_k_per_logint": 75,
+            "estimated_FoM_over_ordinary": {
+              "w0_wa": 0.9994929484558497,
+              "As_Om_w0wa": 0.9996450861495031,
+              "As_Om_lcdm": 0.9997957626082018
+            },
+            "adopted_vs_supplemental_fractional_FoM_change": {
+              "w0_wa": 1.0136743042732377e-06,
+              "As_Om_w0wa": 8.433818472486365e-07,
+              "As_Om_lcdm": 1.0883663081884265e-08
+            },
+            "selected_stencils_sha256": "ab2d2c3a2c590d1ebcd6f0b1de26fa3f4da002ff14d2f57db73aef59b477ddc7",
+            "elapsed_seconds": 686.01115
+          }
+        ],
+        "unfinished_stage": "A4/L3/R64 was stopped during selected columns after sampling showed both ranks performing the non-Limber C_gs FFTLog on 130817 radial nodes. No FoM is available for this setting."
+      }
+    }
+  },
+  "notebook_validation": {
+    "scope": "Execute each notebook configuration cell and compare its five-point Omega_m and zero-centered source-bin-5 photo-z stencils against independently computed Cobaya stencils at the selected Fisher settings. The complete notebooks and their full Fisher matrices were not executed.",
+    "ordinary_comparison": "Before/after predictions and A-B-A round trips are bitwise identical at two distinct points; success and exception both restore the ordinary prediction.",
+    "zero_centered_helper": "get_ddv_w0wa and get_ddv_3x2pt use h=0.0002 for source-bin-5 photo-z, checked against the explicit five-point formula.",
+    "checks": [
+      {
+        "probe": "shear",
+        "stage": "refined_accuracy",
+        "controls": {
+          "cap": 225,
+          "gg_gs_early_exit": [
+            0,
+            0
+          ],
+          "native_global_boost": 2.0,
+          "integration": 1,
+          "radial": 4.0,
+          "CAMB_AccuracyBoost": 2.0,
+          "CAMB_k_per_logint": 50,
+          "CAMB_kmax": 10,
+          "CAMB_transfer_kmax": 15.0,
+          "CAMB_lens_potential_accuracy": 1.0,
+          "native_lmax": 75000,
+          "source_bin5_absolute_step": 0.0002
+        },
+        "parameter": "omegam",
+        "absolute_step": 0.0075,
+        "distance_of_centered_displacements": [
+          2.2211944886939117e-07,
+          5.5964614917261006e-08,
+          0.0,
+          5.61678555594297e-08,
+          2.2710834617252895e-07
+        ],
+        "derivative_fractional_whitened_error": 1.96040238017156e-05,
+        "displacement_derivative_distance": 5.6033824467915374e-08,
+        "native_threads": 2,
+        "ordinary_before_after_bitwise": true,
+        "ordinary_A_B_A_bitwise": true,
+        "restores_after_success_and_exception_bitwise": true,
+        "source_record_sha256": "486ce5d5032f2040f7312bed2afb6d9e2724ab2d30817e111a94625a9c9fbd69"
+      },
+      {
+        "probe": "shear",
+        "stage": "refined_accuracy",
+        "controls": {
+          "cap": 225,
+          "gg_gs_early_exit": [
+            0,
+            0
+          ],
+          "native_global_boost": 2.0,
+          "integration": 1,
+          "radial": 4.0,
+          "CAMB_AccuracyBoost": 2.0,
+          "CAMB_k_per_logint": 50,
+          "CAMB_kmax": 10,
+          "CAMB_transfer_kmax": 15.0,
+          "CAMB_lens_potential_accuracy": 1.0,
+          "native_lmax": 75000,
+          "source_bin5_absolute_step": 0.0002
+        },
+        "parameter": "roman_DZ_S5",
+        "absolute_step": 0.0002,
+        "distance_of_centered_displacements": [
+          4.943493744580854e-12,
+          1.2357441886878143e-12,
+          0.0,
+          1.2212195761162157e-12,
+          4.9184316518579375e-12
+        ],
+        "derivative_fractional_whitened_error": 2.6186076393813902e-05,
+        "displacement_derivative_distance": 1.2216551725936758e-12,
+        "native_threads": 2,
+        "ordinary_before_after_bitwise": true,
+        "ordinary_A_B_A_bitwise": true,
+        "restores_after_success_and_exception_bitwise": true,
+        "source_record_sha256": "ebe25b444c6d8664bde685bb4ecf5e512eb59a7d200c44fb0080bb7e57a042e2"
+      },
+      {
+        "probe": "3x2pt",
+        "stage": "refined_accuracy",
+        "controls": {
+          "cap": 225,
+          "gg_gs_early_exit": [
+            0.0,
+            0.0
+          ],
+          "native_global_boost": 2.0,
+          "integration": 1,
+          "radial": 4,
+          "CAMB_AccuracyBoost": 2.0,
+          "CAMB_k_per_logint": 50,
+          "CAMB_kmax": 10.0,
+          "CAMB_transfer_kmax": 15.0,
+          "CAMB_lens_potential_accuracy": 1.0,
+          "native_lmax": 100000
+        },
+        "parameter": "omegam",
+        "absolute_step": 0.0075,
+        "distance_of_centered_displacements": [
+          6.9958497954172e-07,
+          1.6532190418149375e-07,
+          0.0,
+          1.633947145861625e-07,
+          6.458598068213446e-07
+        ],
+        "derivative_fractional_whitened_error": 1.668492307092148e-05,
+        "displacement_derivative_distance": 1.6254933650106545e-07,
+        "native_threads": 2,
+        "ordinary_before_after_bitwise": true,
+        "ordinary_A_B_A_bitwise": true,
+        "restores_after_success_and_exception_bitwise": true,
+        "source_record_sha256": "73585f54a07f77e87e245927319f5d4ea7b0c01a506a33c6439c86439864a8d1"
+      },
+      {
+        "probe": "3x2pt",
+        "stage": "refined_accuracy",
+        "controls": {
+          "cap": 225,
+          "gg_gs_early_exit": [
+            0.0,
+            0.0
+          ],
+          "native_global_boost": 2.0,
+          "integration": 1,
+          "radial": 4,
+          "CAMB_AccuracyBoost": 2.0,
+          "CAMB_k_per_logint": 50,
+          "CAMB_kmax": 10.0,
+          "CAMB_transfer_kmax": 15.0,
+          "CAMB_lens_potential_accuracy": 1.0,
+          "native_lmax": 100000
+        },
+        "parameter": "roman_DZ_S5",
+        "absolute_step": 0.0002,
+        "distance_of_centered_displacements": [
+          2.4000327710821105e-11,
+          5.996928071670835e-12,
+          0.0,
+          6.0222779893429666e-12,
+          2.4027291342631968e-11
+        ],
+        "derivative_fractional_whitened_error": 2.6052788748751927e-05,
+        "displacement_derivative_distance": 6.003578250817102e-12,
+        "native_threads": 2,
+        "ordinary_before_after_bitwise": true,
+        "ordinary_A_B_A_bitwise": true,
+        "restores_after_success_and_exception_bitwise": true,
+        "source_record_sha256": "0e640586424ef4c47edc3a8a60f94da0a8fc52f7e804a24231ced9c4f8a4275d"
+      }
+    ]
+  }
+}
