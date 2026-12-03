@@ -87,8 +87,8 @@ params:
     renames: A
   ns:
     prior:
-      min: 0.87
-      max: 1.07
+      min: 0.89
+      max: 1.04
     ref:
       dist: norm
       loc: 0.96605
@@ -116,7 +116,7 @@ params:
   omegam:
     prior:
       min: 0.1
-      max: 0.9
+      max: 0.475
     ref:
       dist: norm
       loc: 0.316

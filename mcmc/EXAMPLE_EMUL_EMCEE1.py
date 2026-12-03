@@ -157,8 +157,8 @@ params:
     latex: 10^9 A_\mathrm{s}
   ns:
     prior:
-      min: 0.87
-      max: 1.07
+      min: 0.89
+      max: 1.04
     ref:
       dist: norm
       loc: 0.96605
@@ -188,7 +188,7 @@ params:
   omegam:
     prior:
       min: 0.2
-      max: 0.5
+      max: 0.475
     ref:
       dist: norm
       loc: 0.316

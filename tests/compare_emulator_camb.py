@@ -23,11 +23,11 @@ benchmark.yaml fixes the likelihood, mask, covariance, nuisance values
 and ordinary numerical settings; prior_50.txt lists 50 broad cosmologies
 drawn from the prior, and focused_25.txt lists 25 focused cosmologies drawn from
 the saved Fisher forecast (a Gaussian approximation of the posterior).
-The cosmologies satisfy 0.2 < Omega_m < 0.5 and Omega_b h^2 < 0.035
-(h = H0/100), the neutrino mass sum is fixed at 0.06 eV, and both routes
-use the plain mead2020 nonlinear model. Nuisance parameters stay at the
-benchmark values. Only the candidate emulator changes between runs, so
-two candidates are always scored on the same models. A run with other
+The cosmologies satisfy 0.2 < Omega_m < 0.475 and 0.89 <= ns <= 1.04.
+The physical baryon density obeys Omega_b h^2 < 0.035 (h = H0/100).
+Both routes fix the neutrino mass sum at 0.06 eV and use plain mead2020.
+Nuisance parameters stay at the benchmark values. Candidates are scored
+on the same models. A run with other
 --configuration, --models, --seed or --points values draws or reads its
 own points from that configuration's priors, restricted to the same
 region.

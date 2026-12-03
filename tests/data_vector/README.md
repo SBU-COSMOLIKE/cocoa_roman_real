@@ -46,7 +46,7 @@ it measured.
         1. [The tests and the measured stencil noise](#nonlimber_tolerance_tests)
     15. [The non-Limber radial grid](#nonlimber_grid)
 3. [Hybrid-emulator accuracy test](#hybrid-emulator-accuracy-test)
-    1. [Emulator training range](#emulator_training_range)
+    1. [Analysis and emulator bounds](#emulator_training_range)
     2. [Saved comparison figures](#emulator_figures)
     3. [Full 3×2pt](#emulator_3x2pt)
     4. [Running E5 and the MPI comparison](#emulator_running)
@@ -718,8 +718,9 @@ routes, so only the emulated matter power spectra differ in them.
 [compare_emulator_camb.py](../compare_emulator_camb.py) compares the candidate
 matter-spectrum emulator with fresh CAMB predictions at the saved 50
 broad and 25 focused cosmologies. Its saved [benchmark](../fisher_reference/)
-supplies the nuisance point, mask and covariance, enforces
-$0.2<\Omega_m<0.5$, and fixes $\sum m_\nu=0.06$ eV. Both routes use plain
+supplies the nuisance point, mask and covariance. The comparison imposes
+$0.2<\Omega_m<0.475$ and $0.89\le n_s\le1.04$, with $\sum m_\nu=0.06$ eV.
+Both routes use plain
 `mead2020`. The selected example has HOD galaxy power and halo intrinsic
 alignments disabled. Its prediction therefore does not test the EMUL2
 approximation to cold-matter power used by those models.
@@ -763,11 +764,16 @@ that posterior importance weights have adequate effective sample size;
 that must be checked on the chain used for reweighting.
 
 <!-- hybrid-emulator figure -->
-### Emulator training range <a name="emulator_training_range"></a>
+### Analysis and emulator bounds <a name="emulator_training_range"></a>
+
+Each comparison intersects the sampled priors with the analysis limits
+below and the emulator support cuts. Archived points and plots retain the
+ranges recorded when they were generated.
 
 | Parameter | Range |
 | --- | --- |
-| Total matter density | 0.2 < Ωm < 0.5 |
+| Total matter density | 0.2 < Ωm < 0.475 |
+| Scalar spectral index | 0.89 ≤ nₛ ≤ 1.04, within the example prior |
 | Primordial amplitude | 1 < 10⁹ Aₛ ≤ 3.5 |
 | Hubble constant | H₀ < 85 km/s/Mpc |
 | Present dark-energy equation of state in CPL | w₀ > −2 |
