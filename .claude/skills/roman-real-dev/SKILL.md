@@ -19,8 +19,8 @@ training, the hybrid emulators, tests, covariances and notebooks.
 - likelihood/: `_cosmolike_prototype_base.py` plus five combos
   (`cosmic_shear`, `combo_2x2pt`, `combo_3x2pt`, `combo_xi_gg`,
   `combo_xi_ggl`), each a .py + .yaml pair, with `params_lens.yaml` and
-  `params_source.yaml`. The yaml headers document every accuracy key with its
-  measured convergence.
+  `params_source.yaml`. The YAML files define the ordinary accuracy controls. Consult the
+  measured tests before drawing conclusions about convergence.
 - EXAMPLE files at the project root: `EXAMPLE_EVALUATE1-2.yaml` with the
   notebooks `EXAMPLE_EVALUATE1-3.ipynb`, `EXAMPLE_EVALUATE_COVARIANCE.*`,
   the data-vector-emulator evaluates `EXAMPLE_EMUL_EVALUATE1-4.yaml` and the
@@ -36,7 +36,8 @@ training, the hybrid emulators, tests, covariances and notebooks.
   `cosmolike_roman_real_interface.py` and one wrappers module
   `cosmolike_roman_real_notebook_wrappers.py` — never a third wrapper file.
 - [tests/README.md](../../../tests/README.md) routes the sectors: data_vector/
-  (reads only the pinned `frozen/` snapshot plus `manifest_sha256.json`),
+  (reads frozen regressions, the named accuracy input table, and production
+  examples for runtime provider checks),
   covariance/ (needs the covariance build) and the optional studies/. The
   setting sequences include the galaxy-galaxy lensing exclusion list replaced
   in one process. Run sectors in separate Python invocations, one project at
@@ -44,18 +45,24 @@ training, the hybrid emulators, tests, covariances and notebooks.
 - [covariance/README.md](../../../covariance/README.md) and
   `covariance/compute_covariance.py` build the forecast covariance.
 
-## Differences from lsst_y1, with their reasons
+## Roman projection and accuracy settings
 
-- `nonlimber_accuracyboost: 4.0` and `nonlimber_zmax: 4.5`: the highest
-  source bin's n(z) ends at z = 3.99, between boost-1 radial nodes, where its
-  non-Limber gamma_t correction is off by up to 60%; 4.5 clears the n(z) end
-  that a grid ending at 4.0 truncates (combo yaml headers,
-  tests/data_vector/README.md).
-- No non-Limber early exit (`nonlimber_tolerance_gg/gs: 0.0`): across the
-  example priors the exit errs by up to delta chi2 = 16, almost all in
-  gamma_t (combo yaml headers, tests/data_vector/README.md).
-- `lmax_nonlimber: 200`: the default cap 150 errs by up to delta chi2 = 48,
-  almost all in gamma_t (combo yaml headers, tests/data_vector/README.md).
+- Use cap 225 for both ordinary predictions and Fisher derivatives, with
+  `nonlimber_tolerance_gg` and `nonlimber_tolerance_gs` both zero. The Roman
+  radial boost is 4 and the endpoint is redshift 4.5. The highest source bin
+  extends to redshift 3.99. Roman and LSST Y1 have different source distributions
+  and measured accuracy. Keep their projection settings project-specific.
+- Roman ordinary integration is at level 0 with unit local multipliers.
+  The six-family native comparison and the prior-wide cap comparison both
+  exceed Δχ² = 0.2 at some accepted points. Use the
+  [measured comparisons](../../../tests/data_vector/README.md#native_integration)
+  when describing the limits of the settings.
+- Ordinary Roman CAMB examples use `AccuracyBoost: 1.05`, `k_per_logint: 10`,
+  `kmax: 10` Mpc⁻¹, HMCode2020 and effective neutrino number 3.046. Respect
+  explicit baryonic-feedback configurations and covariance-only settings.
+  The 50-row input in `tests/nmodels_points_example2.npz` includes every
+  original draw satisfying the updated prior and reproducible replacements
+  for the excluded draws. Check coordinates and provenance when refreshing.
 - The project keeps the `use_emulator: 1` data-vector-emulator route with its
   own trained emulators in emulators/ — the Roman forecast's fast-sampling
   path (README).
@@ -65,6 +72,19 @@ training, the hybrid emulators, tests, covariances and notebooks.
 - Emulator accuracy and cheap FoM tests follow Cocoa's
   [emulator accuracy and cheap FoM guidance](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#emulator-accuracy-and-cheap-fom-tests-keep-their-purposes-separate);
   the benchmark and FoM recipes live only there.
+- For ordinary MCMC, evaluate, Nautilus, minimization and profiles, save
+  25 focused and 25 broad draws per configuration. Vary cosmology and nuisance
+  parameters together, reuse fixed-seed points and keep known failures as
+  separate checks. Use posterior or bounded Fisher draws for the focus.
+  Require $\Delta\chi^2<0.2$ there with the full retained covariance. Broad
+  misses guide postprocessing. Isolated failures outside the focused region
+  do not justify higher ordinary defaults. Try local controls before global boosts.
+  Choose the cheapest passing setting by timing ten changing points
+  after warm-up on the same machine with actual OpenMP threads and one BLAS
+  thread. Timings are descriptive across machines; apply YAML changes explicitly.
+  Start the Fisher screen at those ordinary controls with the same cap and
+  both early exits disabled. Use a short global High/Higher/Highest ladder
+  and the approximate FoM from selected refined derivatives only.
 - Check every change against the
   [golden rules](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#golden-rules-check-every-change-against-these).
 - Before any expensive test run (FoM ladder, Fisher reference, E5, N-models,
