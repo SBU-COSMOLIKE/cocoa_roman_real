@@ -20,7 +20,7 @@ import cocoa_test_utils as u
 def pytest_configure():
     """Limit BLAS to one thread and set the requested native OpenMP team.
 
-    The shared helper (cocoa_testing_freeze.configure_nmodels_threads)
+    The shared helper (shared_test_units.freeze.configure_nmodels_threads)
     sets OPENBLAS_NUM_THREADS, MKL_NUM_THREADS and VECLIB_MAXIMUM_THREADS
     to 1, imports the compiled interface with OMP_NUM_THREADS=1, then
     restores the requested count (COCOA_TEST_OMP_THREADS, default 4) and

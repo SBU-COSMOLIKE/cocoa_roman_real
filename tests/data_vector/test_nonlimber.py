@@ -66,7 +66,7 @@ import cocoa_test_utils as u
 #
 #     python -m pytest ./projects/roman_real/tests/data_vector/test_nonlimber.py::TestNonLimberGG
 
-# The shared factory (cosmolike_core/cocoa_testing_suites.py) builds
+# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the class; assigning its return value to the usual module-level name
 # is what makes pytest collect it here, under the original test class names.
 TestNonLimberGG = u.nonlimber_suite(
@@ -131,7 +131,7 @@ TestNonLimberGG = u.nonlimber_suite(
 #
 #     python -m pytest ./projects/roman_real/tests/data_vector/test_nonlimber.py::TestNonLimberGGL
 
-# The shared factory (cosmolike_core/cocoa_testing_suites.py) builds
+# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the class; assigning its return value to the usual module-level name
 # is what makes pytest collect it here, under the original test class names.
 TestNonLimberGGL = u.nonlimber_suite(
@@ -197,7 +197,7 @@ TestNonLimberGGL = u.nonlimber_suite(
 # See assertion 4 of the module docstring.
 DCHI2_MEASURED = 0.000134387
 
-# The shared factory (cosmolike_core/cocoa_testing_suites.py) builds
+# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the class; assigning its return value to the usual module-level name
 # is what makes pytest collect it here, under the original test class names.
 TestNonLimberLowrankGG = u.lowrank_gg_suite(
@@ -218,7 +218,7 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 # exit). This project's likelihood keys nonlimber_tolerance_gg and
 # nonlimber_tolerance_gs are 0: production runs without the early
 # exit, and tests 2-4 and 8 switch it on with the core defaults. The
-# shared factory (cosmolike_core/cocoa_testing_suites.py,
+# shared factory (cosmolike_core/shared_test_units/suites.py,
 # nonlimber_tolerance_suite) documents the checks. On example2:
 #
 #     This project's 3x2pt data vector is in real space: w(theta)
@@ -274,7 +274,7 @@ TestNonLimberTolerance = u.nonlimber_tolerance_suite(
 # theta_min(k_max).
 #
 # The checks (the shared factory w_gg_scale_cut_suite of
-# cosmolike_core/cocoa_testing_suites.py), on the frozen 3x2pt
+# cosmolike_core/shared_test_units/suites.py), on the frozen 3x2pt
 # fiducial, run on each clustering projection the cut can follow: Limber
 # at every multipole, the FKEM non-Limber split and the low-rank (SVD)
 # non-Limber engine:
@@ -295,7 +295,7 @@ TestNonLimberTolerance = u.nonlimber_tolerance_suite(
 #
 #     python -m pytest ./projects/roman_real/tests/data_vector/test_nonlimber.py::TestWggScaleCut
 
-# The shared factory (cosmolike_core/cocoa_testing_suites.py) builds
+# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the class; assigning its return value to the usual module-level name
 # is what makes pytest collect it here.
 TestWggScaleCut = u.w_gg_scale_cut_suite(

@@ -82,7 +82,7 @@ sys.path.insert(0, str(interface))
 sys.path.insert(0, str(root / "cobaya"))
 
 import cosmolike_roman_real_interface as ci
-from cocoa_testing import (
+from shared_test_units import (
     run_matter_emulator_prior_check,
     plot_matter_emulator_fisher,
 )

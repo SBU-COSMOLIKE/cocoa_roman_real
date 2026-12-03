@@ -3,7 +3,7 @@
 pytest requires a conftest.py inside each project's tests folder (it
 discovers the file by walking up from the collected tests), so this
 file cannot move; its content is the shared implementation in
-cosmolike_core/cocoa_testing/, bound here the same way
+cosmolike_core/shared_test_units/, bound here the same way
 cocoa_test_utils.py binds the test harness. The --mask choices come
 from this project's harness (its fastpt_masks tuple).
 """
@@ -22,7 +22,7 @@ def pytest_addoption(parser):
     """Register --high and --mask on pytest's parser.
 
     The shared implementation and its documentation live in
-    cocoa_testing.conftest_addoption.
+    shared_test_units.conftest_addoption.
 
     Arguments:
       parser = pytest's option parser (supplied by pytest).
@@ -37,7 +37,7 @@ def pytest_configure(config):
     """Copy the option values where the test classes read them.
 
     The shared implementation and its documentation live in
-    cocoa_testing.conftest_configure.
+    shared_test_units.conftest_configure.
 
     Arguments:
       config = pytest's configuration object (supplied by pytest).
