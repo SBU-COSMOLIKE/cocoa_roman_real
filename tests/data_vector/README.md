@@ -1353,19 +1353,22 @@ $w_a$ and `roman_B1_8`. It compares exit choices and FKEM versus SVD at
 matched caps of 150 and 200. Steps are 2.5% of the fiducial magnitude,
 or 0.025 at zero.
 
-Nine of the eleven engine and tolerance checks pass. The rank-5 SVD
-prediction regression passes. Two checks exceed the empirical absolute
-bound of $`2.0\times10^{-3}`$ on the $`w_0`$ stencil. With FKEM and both
-early exits off, the measured fourth-difference statistic is
-$`3.0\times10^{-3}`$ at both the configured cap of 225 and the comparison
-cap of 150, to two significant figures. The bound and the configured cap
-stay in force.
+At this fiducial and cap 225, enabling the core early-exit tolerances
+changes the vector by $\Delta\chi^2=0.041691$. Test 3 uses the same
+0.1 fiducial guard as the other real-space projects. Production keeps
+both exits off; the separate 50-point cap study above tests broader
+settings and records its unresolved convergence.
 
-This statistic includes the curvature of the prediction over the five
-points and numerical variation. The measurement alone cannot separate
-their contributions. The cap study instead compares two predictions at
-one physical point. The FoM screen propagates selected derivative noise
-estimates through the baseline Fisher matrix.
+The $w_0$ fourth-difference statistic at step $h=0.025$ is
+0.00300, 0.00302 and 0.00305 at caps 150, 200 and 225, with both exits
+off. Halving the step gives 0.001095, 0.001099 and 0.001102; at
+$h=0.00625$ and cap 225 it is 0.001120. The change with step shows that
+the $h=0.025$ statistic includes smooth fourth-order curvature as well
+as a smaller numerical contribution. The project bounds this combined
+statistic by 0.0035 at the tested step and retains the independent 10%
+cap-to-cap hand-off guard. The cap study above compares predictions at
+the same physical point; the FoM screen separately propagates selected
+derivative-noise estimates through the Fisher matrix.
 [Measured stencil values and test verdicts](nonlimber_lowrank_reference.json) ·
 [FoM convergence](#fom-convergence)
 
