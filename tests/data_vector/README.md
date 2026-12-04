@@ -19,7 +19,7 @@ and across thread counts to expose races in the shared calculation.
     2. [The CFASTPT vs FASTPT comparison](#cfastpt_fastpt)
     3. [HMCode2020 and EuclidEmulator2](#halofit_ee2)
     4. [The EE2 modification tests](#ee2_tests)
-    5. [Advisory checks](#advisory_checks)
+    5. [Emulator provider checks](#advisory_checks)
     6. [Scale-cut diagnostics](#scale_cut_diagnostics)
     7. [Native integration accuracy](#native_integration_accuracy)
         1. [Cosmologies and nuisance parameters](#native_integration_points)
@@ -265,23 +265,28 @@ python -m pytest -s -v projects/roman_real/tests/data_vector/test_matter_power.p
 
 <a name="ee2_race"></a>
 
-[**Mechanism.**](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_ee2)
-Test 19 takes the nonlinear matter-power boost from EuclidEmulator2
-(`non_linear_emul: 1`). It compares the result at the fiducial with a
-fresh evaluation of the same point after the model has evaluated other
-cosmologies. The repeatability check tests whether earlier evaluations
-affect the next prediction. The shared implementation has a separate
-[original-versus-modified comparison on the LSST grid](https://github.com/SBU-COSMOLIKE/cocoa_lsst_y1/blob/main/tests/data_vector/README.md#ee2_tests).
-The Roman repeatability test measures no speedup or original-code error.
-
-Run the repeatability check. It compares the two fiducial fit scores and
-reports a failure if they disagree to eight decimal places.
+[Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_ee2).
+EE2 multiplies the linear matter power by a nonlinear boost. Cocoa reuses
+the emulator and its trained coefficients across cosmologies. Its C++
+implementation interpolates independent redshift, wavenumber and principal
+component entries in parallel, with no shared mutable interpolation
+accelerator. Bilinear interpolation replaces bicubic interpolation, so
+agreement in the final shear prediction must be measured.
+[C++ implementation](https://github.com/vivianmiranda/EuclidEmulator2/blob/77084311ef6ce94b44f731281b157be75260c8ad/src/emulator.cxx) ·
+[Python interface](https://github.com/vivianmiranda/EuclidEmulator2/blob/77084311ef6ce94b44f731281b157be75260c8ad/src/euclidemu2.pyx)
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_matter_power.py::TestEE2Race::test_x19_ee2_race_ten_in_a_row
 ```
 
-### Frozen emulator checks (`test_emul2.py`, E1–E4) <a name="advisory_checks"></a>
+The check returns to the fiducial after nine other evaluations; fresh
+and repeated fit χ² must agree to eight decimal places. This project
+currently measures repeatability only. Its test does not measure the
+original-code prediction difference or speedup, so no local timing table
+is reported. The [matched comparison](https://github.com/SBU-COSMOLIKE/cocoa_lsst_y1/blob/lowrank_fftlog/tests/data_vector/README.md#ee2_tests)
+describes the separate measurement on the LSST Y1 grid.
+
+### Emulator provider checks (`test_emul2.py`) <a name="advisory_checks"></a>
 
 Roman checks the actual EMUL2 providers in its two Evaluate and two MCMC
 examples. Each model must produce finite predictions, satisfy its theory
@@ -308,61 +313,71 @@ nonfinite prediction or wrong count fails this wiring check.
 
 ### Scale-cut diagnostics (`test_scale_cut_diagnostics.py`) <a name="scale_cut_diagnostics"></a>
 
-At the frozen TATT cosmic-shear fiducial, the logarithmic responses of
-the shear power and correlations show which wavenumbers contribute at
-a given multipole or angle. Their cumulative absolute responses give
-the fraction accumulated below each cutoff. These notebook diagnostics
-leave the likelihood mask unchanged.
+**Which matter-power scales contribute to shear?** At the frozen TATT
+cosmic-shear fiducial, the notebook can query the normalized response
+per logarithmic wavenumber of a shear spectrum $C_\ell$ or correlation
+$\xi_\pm(\theta)$. Its cumulative response is the fraction of the
+*absolute* response up to a chosen wavenumber. These diagnostics describe
+a measurement's sensitivity; running them does not remove any survey bins.
 
-The checked multipoles include $`\ell = 3`$ and 10. At $`\ell \leq 20`$ an
-exact scalar evaluation would underflow $`k`$ to zero in the
-normalization integrand, where the C layer exits and takes a Jupyter
-kernel with it; the test requires finite values there.
-
-**Shear.** Run the four slope and cumulative-response assertions:
+**Run the four shear checks.**
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_scale_cut_diagnostics.py
 ```
 
-Read the test names for the harmonic or real-space statistic. Each
-compares scalar and array calls. For the cumulative power-spectrum
-response the upper cutoff must give at least the lower-cutoff value;
-the real-space check bounds the fraction and tests agreement at the
-selected angle and bin pair.
+- `test_dlnC_ss_dlnk` and `test_dlnxi_dlnk` require finite Fourier and
+  real-space responses and compare individual queries with the matching
+  entries from a batch calculation.
+- `test_rf_C_ss` and `test_rf_xi` check the cumulative responses. The EE
+  and $\xi_+$ arrays must stay between $-10^{-6}$ and 1.01, allowing
+  integration error near the endpoints. For the populated EE entries the
+  largest cutoff must give at least the smallest-cutoff result, to
+  $10^{-6}$. The Fourier grid includes $\ell=3$ and 10 to exercise the
+  low-multipole integration branch.
 
-![Roman shear power and correlation responses to matter-power scales](figures/scale_cut_responses.png)
-
-Each upper curve is scaled to its own peak magnitude. In the lower panels,
-the cutoff $`k=0.2\,h\,\mathrm{Mpc}^{-1}`$ accumulates 95% of the absolute
-$`\xi_+`$ response and 35% of the $`\xi_-`$ response for source bins 1 × 2
-at about 160 arcminutes. [Saved curves](figures/scale_cut_responses.npz)
-
-**Generate the shear-response figure.** Evaluate the frozen TATT shear
-model on a dense wavenumber grid and save the plotted curves next to the PNG.
+**Plot the shear responses.** Evaluate the frozen shear model and save the
+PNG and its adjacent array file:
 
 ```bash
 python projects/roman_real/tests/data_vector/test_scale_cut_diagnostics.py \
-  --plot /tmp/roman_shear_responses.png --samples 497
+  --plot /tmp/roman_shear_responses.png
 ```
 
-**Redraw the saved curves.** This uses the adjacent NPZ without CAMB.
+To redraw from those arrays without evaluating a model:
 
 ```bash
 python projects/roman_real/tests/data_vector/test_scale_cut_diagnostics.py \
   --redraw /tmp/roman_shear_responses.png
 ```
 
-**Clustering.** Check the density window used to assess small scales:
+![Fourier and angular shear responses to matter-power scales](figures/scale_cut_responses.png)
+
+The default uses 497 log-spaced wavenumbers plus the three test nodes.
+The top panels show where each signed response peaks; each curve is
+divided by its largest absolute value over the displayed range. The
+lower panels show the accumulated fraction of the full absolute response
+from low to high wavenumber. For source bins 1 and 2 at 161 arcmin, modes
+up to $k=0.2\,h\,\mathrm{Mpc}^{-1}$ contribute 95% of the absolute
+$\xi_+$ response and 35% of the $\xi_-$ response. [Saved curves](figures/scale_cut_responses.npz)
+
+**Clustering scale cuts.** The UV-fraction cut splits each lens-bin
+spectrum at $`k_{\rm max}/D(z)`$, with $D(z)$ the linear growth normalized
+at zero redshift, and projects both parts into angular
+bins. It keeps large-angle bins until the high-wavenumber fraction reaches
+5%. Run the Limber, FKEM and low-rank SVD projections together:
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_nonlimber.py::TestWggScaleCut
 ```
 
-For Limber, FKEM and low-rank SVD projections, the low- and high-wavenumber
-parts must add back to the unfiltered correlation. Tightening the cutoff
-must give nested retained angular bins. The test restores the original
-data vector and leaves the survey mask intact.
+Read the residual for $w_{\rm IR}+w_{\rm UV}-w$, the maximum UV fraction
+and each lens bin's minimum retained angle. With the cut disabled, the
+driver must recover the unfiltered $w(\theta)$, exactly for Limber and
+within the test tolerances for the non-Limber engines. Tighter cuts
+must produce nested angular bins; the prediction after restoring the original settings
+must recover the initial data vector bit for bit.
+
 
 ### Native integration accuracy (`test_accuracy.py`) <a name="native_integration_accuracy"></a>
 
