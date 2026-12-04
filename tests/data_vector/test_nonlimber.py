@@ -304,4 +304,32 @@ TestWggScaleCut = u.w_gg_scale_cut_suite(
 
 
 if "__main__" == __name__:
-    unittest.main(verbosity=2)
+    if "--bias-study" in sys.argv[1:]:
+        import cosmolike_roman_real_interface as ci
+        from shared_test_units.nonlimber_bias import BiasStudy, plot_windows
+
+        # The eight quadratic biases join the 33 sampled coordinates of the
+        # joint CPL example. Derivatives use the measured higher settings.
+        study = BiasStudy(
+            likelihood="roman_real.combo_3x2pt",
+            survey_name="Roman real",
+            linear_names=tuple(f"roman_B1_{i}" for i in range(1, 9)),
+            bias_names=tuple(f"roman_B2_{i}" for i in range(1, 9)),
+            dimension=41,
+            sampled_cpl=True,
+            amplitude=2.1,
+            cap=225,
+            radial=4,
+            fisher_integration=1,
+            sizes_getter="compute_data_vector_3x2pt_real_sizes",
+            fisher_camb={
+                "AccuracyBoost": 2.,
+                "k_per_logint": 50,
+                "kmax": 10,
+                "lens_potential_accuracy": 1.,
+            },
+        )
+        study.main(u=u, ci=ci, argv=sys.argv[1:], windows_stage=study.windows_stage,
+                   plot_windows=plot_windows)
+    else:
+        unittest.main(verbosity=2)

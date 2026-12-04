@@ -7,6 +7,7 @@ import os
 os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 
 import sys
+from pathlib import Path
 import unittest
 
 # The tests folder is not a package; put it on the import path so the
@@ -25,9 +26,9 @@ import cocoa_test_utils as u
 # (cosmic shear, NLA) with the bfmt theory block computing one feedback
 # method and reports the advisory delta
 #
-#     delta chi2 = chi2(high accuracy) - chi2(default)
+#     delta chi2 = (m_default - m_high)^T C^-1 (m_default - m_high),
 #
-# against a vector the default-settings model generated on the fly, and
+# using the same survey inverse covariance for both predictions, and
 # BF0 scans the accuracy knobs one at a time with the Akino SP(k)
 # method on. The methods and their fixed parameter points live in
 # cocoa_test_utils.BARYON_METHODS and BARYON_POINT_OVERRIDES.
@@ -271,4 +272,21 @@ TestHalofitVsEE2 = u.nonlinear_suite(
 
 
 if "__main__" == __name__:
-    unittest.main(verbosity=2)
+    if "--ee2-benchmark" in sys.argv[1:] or "--redraw-ee2" in sys.argv[1:]:
+        from shared_test_units.ee2_benchmark import main
+
+        main(u, sys.argv[1:])
+    elif "--redraw" in sys.argv[1:]:
+        import argparse
+        from shared_test_units.figures import redraw_nonlinear_comparison
+
+        parser = argparse.ArgumentParser(description="Redraw the nonlinear comparison.")
+        parser.add_argument(
+            "--redraw",
+            type=Path,
+            required=True,
+            metavar="TABLE_DIRECTORY",
+        )
+        print(redraw_nonlinear_comparison(directory=parser.parse_args().redraw))
+    else:
+        unittest.main(verbosity=2)

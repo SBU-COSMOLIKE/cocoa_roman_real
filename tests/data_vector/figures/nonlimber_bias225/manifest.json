@@ -1,0 +1,49 @@
+{
+  "scope": "Roman real CPL, 33 cosmological and nuisance parameters plus 8 independent raw quadratic biases in (\u22123,3). FKEM and SVD ranks 5 and 16 at identical cap225, pk_z=1, radial4, zmax4.5 and zero early-exit tolerances; inference comparison uses native A1/L0, CAMB1.05/10/effective10. The independent 41D Fisher used native A2/L1 and CAMB2/50/effective15 around the nonzero per-bin fiducials.",
+  "source": {
+    "native_sha256": "04b30e0e79e1d46e1de5dd5a41f0b7ba27236c02bdfcb1b02a967d7083502a3d",
+    "core_module_sha256": "ee3472e1da7b9cb6cb87b672b5949ce62807bd7cedf1d3a0f429a2ed203c33c1",
+    "input_Evaluate2_sha256": "76d818cfac2c8fcf5fc8b2dc82d9b84be815fb8e7fe38b0487528435e1bdd8ee",
+    "dataset_sha256": "a5dcb06302ae4acbe3bce3d32167d1c9bda58d7cfcd133fa2f7e58540ed2610e",
+    "original_archive_sha256": {
+      "fisher.npz": "89e93962f2c6c3763e81bd6dfb017906436ed971671cf9e0f1d6628fe0d3e6fd",
+      "bias_comparison.npz": "292cfacdd878db14ede2e646b2360d1f49866de6954ba670efd53ba20c8156de",
+      "quadratic_stencils.npz": "24b9d6a71248aabe41bae89b3e11de6bb095a7ff114ac90df1f22ff151a2da03"
+    }
+  },
+  "precision": {
+    "path": "../../../frozen/nmodels_example2.npz",
+    "key": "precision",
+    "file_sha256": "a88dd7da9b8d675db57ac2c13839c587825de14d19af5775dca7c2171e3499e0",
+    "array_sha256": "5052cd752cd50556568e826fab4868be16f0f2e85134420444d2ee4482bcc45c",
+    "shape": [
+      2115,
+      2115
+    ],
+    "retained": 1950,
+    "Fisher_metric": "precision[rows[:, None], rows]"
+  },
+  "solver_vectors": "fkem contains all 2115 components. Concatenate fkem[:, :1995] with svd5_gg or svd16_gg for the complete other mean. The 1080 shear and 915 galaxy\u2013shear entries are bitwise identical in all modes.",
+  "floor": {
+    "largest_logged_count": 36112,
+    "cells": 524288,
+    "log_sha256": "8665253a47b9fbd3112288c0eccd415f5c1327af3d9fb39c0099a8522f36c310",
+    "scope": "Count on the unweighted power-decomposition grid. Duplicate evaluations and interleaved MPI output preclude attribution to an individual row."
+  },
+  "files": {
+    "bias_comparison.json": "d8b7856d3adf6e517eed1c63981b43a9b0c95ff4c0deb3fdb53e1072e2d330ca",
+    "bias_comparison.npz": "b31a209addbbcce61f4466f2ed68becae50c90cc5d7d66e96f58f059a249159e",
+    "bias_comparison.png": "b544d11291cbcf0552ffb6147e8e0d5f31f5cf285346cb1eaceb2197ec00e61d",
+    "bias_contours.json": "b76b23e7ec73140b283bc1dec0b4e8b0fc5aec10793fa0c4311bedf48c88b628",
+    "bias_points.npz": "25119df098eca13f97d19e1b15420e3e62a65a0da8d28f02faf5622434c3594e",
+    "compare.log.gz": "d51b94666b33c8b7fcc7f12133ea8bec7b7507e65afff2aa606cfc2a0aea05c6",
+    "fisher.npz": "82455b904c8958c1c12b4d6bf96d216233f3d52b9aee76c4bc320b9fc34a3cf5",
+    "fisher_config.yaml": "d7ce4c1e19bbc4a91e8a630f609910547b20028af5e5f5f4e5d5dc40508261a7",
+    "fkem_config.yaml": "9d779baed7a32ee688b27001d25a46681beacb066935b8c0908075b5386a15bb",
+    "quadratic_stencils.json": "005eb39d8752cc8ee71b7410b6208ca08e2830532de8ba40e2dac7de4643c6dc",
+    "quadratic_stencils.npz": "b97d25d8f4efbf24ebe333a17b9d1988ed0dd25cacfea742c000881f8cc16491",
+    "sampling_checks.txt": "db4fdecb4308d9c1510c6cbe3832d5dca98dd8e923488fd1fa42aae0af23148d",
+    "svd16_config.yaml": "dd5993a34fa62339926917f7cb7b44a31e05f7e14e76144b02a97039233b7941",
+    "svd5_config.yaml": "a4938258d1f7f39e1e66d280d7fbe7046e4a74d59cd71ec397ffcc82d9fd4b74"
+  }
+}

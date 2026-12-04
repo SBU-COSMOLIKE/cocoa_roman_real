@@ -45,31 +45,31 @@ Run the sectors in separate Python invocations: they initialize different
 compiled-library state. Running one project at a time also avoids importing
 another project's same-named test helpers.
 
-**Step :one:** activate Cocoa.
+**Step 1:** activate Cocoa.
 
 ```bash
 source start_cocoa.sh
 ```
 
-**Step :two:** run the data-vector sector.
+**Step 2:** run the data-vector sector.
 
 ```bash
 python -m pytest ./projects/roman_real/tests/data_vector
 ```
 
-**Step :three:** enable covariance generation.
+**Step 3:** enable covariance generation.
 
 ```bash
 unset IGNORE_COSMOLIKE_ROMAN_REAL_COVARIANCE
 ```
 
-**Step :four:** compile the project.
+**Step 4:** compile the project.
 
 ```bash
 source ./projects/roman_real/scripts/compile_roman_real.sh
 ```
 
-**Step :five:** run the covariance sector.
+**Step 5:** run the covariance sector.
 
 ```bash
 python -m pytest ./projects/roman_real/tests/covariance
@@ -91,19 +91,19 @@ Use the activated `Cocoa/` directory, as in [Running the tests](#running_tests).
 The launchers check their configuration without sampling. The runtime
 check below also builds the Cobaya model and evaluates finite predictions.
 
-**Step :one:** check configuration 1.
+**Step 1:** check configuration 1.
 
 ```bash
 python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 ```
 
-**Step :two:** check configuration 2.
+**Step 2:** check configuration 2.
 
 ```bash
 python ./projects/roman_real/min/EXAMPLE_EMUL2_MINIMIZE2.py --check
 ```
 
-**Step :three:** Check the actual providers in both EMUL2 Evaluate and MCMC pairs.
+**Step 3:** Check the actual providers in both EMUL2 Evaluate and MCMC pairs.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_emul2.py \
