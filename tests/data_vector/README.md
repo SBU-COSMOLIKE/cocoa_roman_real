@@ -451,6 +451,10 @@ with unit shear, lensing and clustering multipliers.
 
 ![Largest prediction distances for the nine integration settings across six Roman probe and alignment configurations](figures/native_integration_candidates.png)
 
+The lower panel shows the percentage change in mean CosmoLike evaluation time from
+each probe and alignment model’s level-7 reference. Zero means equal time and
+negative values are faster.
+
 #### Running the native integration check <a name="native_integration_running"></a>
 
 **Step :one:** Run the focused checks using the [four-thread test setup](#run_tests).
