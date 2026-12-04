@@ -19,12 +19,27 @@ Run from the activated Cocoa directory:
 """
 
 import os
+import sys
+
+if "--native-mpi" in sys.argv:
+    os.environ["COBAYA_NOMPI"] = "1"
+    os.environ["COCOA_NATIVE_MPI"] = "1"
+if sys.argv[1:2] == ["diagnose"]:
+    os.environ["COBAYA_NOMPI"] = "1"
+if "__main__" == __name__:
+    launched_ranks = 1
+    for key in ("OMPI_COMM_WORLD_SIZE", "PMI_SIZE", "PMIX_SIZE", "MV2_COMM_WORLD_SIZE"):
+        launched_ranks = max(launched_ranks, int(os.environ.get(key, "1")))
+    if 1 < launched_ranks:
+        native_mpi = sys.argv[1:2] == ["--native-mpi"]
+        diagnostic_mpi = sys.argv[1:2] == ["diagnose"] and "--mpi" in sys.argv
+        if not native_mpi and not diagnostic_mpi:
+            raise SystemExit("MPI launch requires --native-mpi or diagnose --mpi.")
 
 # OpenMP reads OMP_NUM_THREADS when the compiled libraries load, so
 # this must run before any cobaya/cosmolike import in the process.
 os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 
-import sys
 import unittest
 
 # The tests folder is not a package; put it on the import path so the
@@ -309,7 +324,20 @@ def test_focused_native_accuracy(
 # script; pytest imports the module instead, so this block stays
 # idle under pytest
 if "__main__" == __name__:
-    if sys.argv[1:2] == ["diagnose"]:
+    if sys.argv[1:2] == ["--native-mpi"]:
+        import argparse
+
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--native-mpi", action="store_true", required=True)
+        parser.add_argument("--native-output", required=True, metavar="FRESH_DIRECTORY")
+        args = parser.parse_args()
+        test = TestNativeIntegrationAccuracy("test_native_integration_accuracy")
+        test.native_output = args.native_output
+        suite = unittest.TestSuite()
+        suite.addTest(test)
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        raise SystemExit(0 if result.wasSuccessful() and not result.skipped else 1)
+    elif sys.argv[1:2] == ["diagnose"]:
         from shared_test_units.accuracy_diagnostic import main
 
         main(u=u, argv=sys.argv[2:], extended=True)
