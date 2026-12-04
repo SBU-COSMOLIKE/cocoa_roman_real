@@ -88,13 +88,13 @@ measured.
 Use Bash in the main `cocoa/Cocoa/` directory with the Cocoa Conda
 environment activated.
 
-**Step :one:**: Load Cocoa.
+**Step 1:** Load Cocoa.
 
 ```bash
 source start_cocoa.sh
 ```
 
-**Step :two:**: Set four OpenMP threads and one BLAS thread.
+**Step 2:** Set four OpenMP threads and one BLAS thread.
 
 - Linux
 
@@ -112,7 +112,7 @@ Use four threads for the standard checks. The repeatability checks that
 compare one, four and eight threads start separate workers with those
 counts. Allocate eight cores when running the complete sector.
 
-**Step :three:**: Run the data-vector tests.
+**Step 3:** Run the data-vector tests.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector
@@ -158,13 +158,13 @@ The script redraws the native figure from `$run_dir/native` and gives
 refinement `$run_dir/native/native_integration_selection.txt`. To
 redraw after the job, replace `JOB_ID` with the ID printed by `sbatch`.
 
-**Step :one:**: Redraw the native integration figure:
+**Step 1:** Redraw the native integration figure:
 
 ```bash
 python projects/roman_real/tests/data_vector/test_accuracy.py --redraw-native projects/roman_real/chains/mpi_accuracy/JOB_ID/native
 ```
 
-**Step :two:**: Redraw the refined cost figure:
+**Step 2:** Redraw the refined cost figure:
 
 ```bash
 python projects/roman_real/tests/data_vector/test_accuracy.py diagnose --replot projects/roman_real/chains/mpi_accuracy/JOB_ID/cost_refined
@@ -300,7 +300,7 @@ The slow checks build several models and evaluate the 3x2pt data
 vector dozens of times. The frozen checks of `test_halo.py` skip while
 `frozen/halo_reference.json` is missing.
 
-**Step :one:**: Choose a halo-model check from the activated Cocoa directory.
+**Step 1:** Choose a halo-model check from the activated Cocoa directory.
 
 **Fast checks**
 
@@ -382,14 +382,14 @@ calculation doubles both FAST-PT grid boosts, from 1 to 2.
 | 3×2pt | 0.028 | 0.026 |
 | 2×2pt | 3.2×10⁻⁴ | 2.3×10⁻⁴ |
 
-**Step :one:**: Compare the two implementations at the default CAMB and CosmoLike settings.
+**Step 1:** Compare the two implementations at the default CAMB and CosmoLike settings.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_matter_power.py \
   -k "TestCfastptVsFastptSweep"
 ```
 
-**Step :two:**: Repeat the comparison with the higher accuracy settings.
+**Step 2:** Repeat the comparison with the higher accuracy settings.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_matter_power.py \
@@ -428,7 +428,7 @@ cosmologies with the frozen survey mask.
 [Cosmic shear values](figures/nonlinear_example1.txt) ·
 [3×2pt values](figures/nonlinear_example2.txt)
 
-**Step :one:**: From the activated `Cocoa/` directory, run both probes with
+**Step 1:** From the activated `Cocoa/` directory, run both probes with
 the frozen survey mask.
 
 ```bash
@@ -441,7 +441,7 @@ retain $`\Omega_m`$, $`n_s`$, $`10^9 A_s`$ and both distances for each
 cosmology. The `--mask=ones` option repeats the check with every
 data-vector element and writes a separate pair of tables under `ones/`.
 
-**Step :two:**: Redraw the prediction distances from the two saved tables.
+**Step 2:** Redraw the prediction distances from the two saved tables.
 
 ```bash
 python projects/roman_real/tests/data_vector/test_matter_power.py \
@@ -729,7 +729,7 @@ Use Bash in the main `cocoa/Cocoa/` directory with Cocoa loaded
 (`source start_cocoa.sh`). The broad-prior timing comparison requires
 eight OpenMP threads and one BLAS thread.
 
-**Step :one:**: Set eight OpenMP threads and one BLAS thread.
+**Step 1:** Set eight OpenMP threads and one BLAS thread.
 
 - Linux
 
@@ -743,13 +743,13 @@ eight OpenMP threads and one BLAS thread.
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step :two:**: Check the MCMC settings on the four focused probe and IA combinations.
+**Step 2:** Check the MCMC settings on the four focused probe and IA combinations.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_accuracy.py -k focused_native_accuracy
 ```
 
-**Step :three:**: Measure the targeted tail errors and native costs.
+**Step 3:** Measure the targeted tail errors and native costs.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_accuracy.py::TestNativeIntegrationAccuracy
@@ -758,7 +758,7 @@ python -m pytest -s -v projects/roman_real/tests/data_vector/test_accuracy.py::T
 The check writes the six per-likelihood tables, `native_integration_selection.txt`
 and `native_integration_candidates.png` in `projects/roman_real/chains/native_integration`.
 
-**Step :four:**: Redraw the broad-prior figure from a saved selection table.
+**Step 4:** Redraw the broad-prior figure from a saved selection table.
 
 ```bash
 python projects/roman_real/tests/data_vector/test_accuracy.py --redraw-native projects/roman_real/tests/data_vector/figures
@@ -804,7 +804,7 @@ The `accuracyboost` control refines CosmoLike's nested redshift grid.
 Use the activated `Cocoa/` directory and setup in
 [Running the tests](#run_tests).
 
-**Step :one:**: Print the one-control and combined fiducial comparisons.
+**Step 1:** Print the one-control and combined fiducial comparisons.
 The combined checks report finite distances even when they exceed 0.2.
 
 ```bash
@@ -812,7 +812,7 @@ python -m pytest -s -v projects/roman_real/tests/data_vector/test_accuracy.py::T
   -k "not nmodels"
 ```
 
-**Step :two:**: Verify the native range check for the integration level.
+**Step 2:** Verify the native range check for the integration level.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_accuracy.py::TestAccuracyBoundaries::test_integration_levels
@@ -828,21 +828,21 @@ how far one change moves a baseline prediction. The following comparison
 scores each single-control candidate against the same *refined* reference
 at a selected prior-tail point.
 
-**Step :one:**: Restore four OpenMP threads after the eight-thread timing
+**Step 1:** Restore four OpenMP threads after the eight-thread timing
 test. Keep one BLAS thread and the [platform settings](#run_tests).
 
 ```bash
 export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4
 ```
 
-**Step :two:**: Check the coordinates and effective controls without model
+**Step 2:** Check the coordinates and effective controls without model
 evaluations.
 
 ```bash
 python projects/roman_real/tests/data_vector/test_accuracy.py diagnose --seed 195 --dry-run
 ```
 
-**Step :three:**: Measure the control grid against the high-controls, local ×1
+**Step 3:** Measure the control grid against the high-controls, local ×1
 vector and time ten changing points after warm-up. Use a fresh directory.
 
 ```bash
@@ -850,7 +850,7 @@ python projects/roman_real/tests/data_vector/test_accuracy.py diagnose \
   --seed 195 --output /tmp/roman_real_accuracy_base
 ```
 
-**Step :four:**: Rescore those saved vectors against a high-controls local ×4
+**Step 4:** Rescore those saved vectors against a high-controls local ×4
 reference, check local ×8 independently, and measure the native-selected
 setting with ordinary and raised other controls. This reproduces the
 published numerical record without rerunning the original control grid.
@@ -862,7 +862,7 @@ python projects/roman_real/tests/data_vector/test_accuracy.py diagnose \
   --output /tmp/roman_real_accuracy_refined
 ```
 
-**Step :five:**: Redraw the published figure from its saved scores and timings.
+**Step 5:** Redraw the published figure from its saved scores and timings.
 
 ```bash
 python projects/roman_real/tests/data_vector/test_accuracy.py diagnose \
@@ -984,7 +984,7 @@ including evolving dark energy. These points are separate from the
 Use the activated `Cocoa/` directory and the thread settings in
 [Running the tests](#run_tests).
 
-**Step :one:**: Compare predictions at the MCMC settings with the saved vectors.
+**Step 1:** Compare predictions at the MCMC settings with the saved vectors.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_accuracy.py -k nmodels
@@ -998,7 +998,7 @@ must also identify those new source hashes.
 
 **Refresh the saved vectors**
 
-**Step :one:**: Recompute and save the pushed predictions.
+**Step 1:** Recompute and save the pushed predictions.
 
 ```bash
 python projects/roman_real/tests/generate_frozen_reference.py --nmodels example2
@@ -1011,7 +1011,7 @@ focused inputs to the new hashes.
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_accuracy.py::TestAccuracyAdvisory::test_ax99_nmodels
 ```
 
-**Step :two:**: Refresh the refined predictions for the 25 focused inputs.
+**Step 2:** Refresh the refined predictions for the 25 focused inputs.
 
 ```bash
 python projects/roman_real/tests/generate_frozen_reference.py --nmodels-focused example2
@@ -1091,14 +1091,14 @@ the accuracy checks (BF) report the default-versus-pushed
 $\Delta\chi^2$ with each feedback method on; the drift tests (BD) pin
 each method's frozen prediction.
 
-**Step :one:**: Compare the accuracy settings for each feedback model.
+**Step 1:** Compare the accuracy settings for each feedback model.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_matter_power.py \
   -k TestBaryonAccuracyAdvisory
 ```
 
-**Step :two:**: Check the frozen feedback predictions.
+**Step 2:** Check the frozen feedback predictions.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_matter_power.py \
@@ -1145,14 +1145,14 @@ matters at this precision.
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
 
-**Step :one:**: Run the convention and restoration assertions.
+**Step 1:** Run the convention and restoration assertions.
 
 ```bash
 python -m pytest -s -v \
   projects/roman_real/tests/data_vector/test_photoz_conventions.py::TestPhotozConventions::test_photoz_conventions
 ```
 
-**Step :two:** (optional): Regenerate both figures in a new output
+**Step 2 (optional):** Regenerate both figures in a new output
 directory, which keeps the published images intact.
 
 ```bash
@@ -1231,7 +1231,7 @@ omit the cross terms between bins.
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
 
-**Step :one:**: Run the projection comparisons.
+**Step 1:** Run the projection comparisons.
 
 ```bash
 python -m pytest -s -v \
@@ -1295,49 +1295,49 @@ absolute accuracy.
 
 Use the [activated Cocoa directory](#run_tests).
 
-**Step :one:**: Validate the model and priors in a fresh directory.
+**Step 1:** Validate the model and priors in a fresh directory.
 
 ```bash
 python projects/roman_real/tests/data_vector/test_nonlimber.py \
   --bias-study preflight --output /tmp/roman_real_bias225
 ```
 
-**Step :two:**: Check the eight quadratic-bias derivatives.
+**Step 2:** Check the eight quadratic-bias derivatives.
 
 ```bash
 python projects/roman_real/tests/data_vector/test_nonlimber.py \
   --bias-study steps --output /tmp/roman_real_bias225
 ```
 
-**Step :three:**: Build the local Fisher matrix.
+**Step 3:** Build the local Fisher matrix.
 
 ```bash
 python projects/roman_real/tests/data_vector/test_nonlimber.py \
   --bias-study fisher --output /tmp/roman_real_bias225
 ```
 
-**Step :four:**: Draw the broad and focused points.
+**Step 4:** Draw the broad and focused points.
 
 ```bash
 python projects/roman_real/tests/data_vector/test_nonlimber.py \
   --bias-study points --output /tmp/roman_real_bias225
 ```
 
-**Step :five:**: Draw the bounded, marginalized Fisher contours for the plot.
+**Step 5:** Draw the bounded, marginalized Fisher contours for the plot.
 
 ```bash
 python projects/roman_real/tests/data_vector/test_nonlimber.py \
   --bias-study contours --output /tmp/roman_real_bias225
 ```
 
-**Step :six:**: Compare the engines on those same rows.
+**Step 6:** Compare the engines on those same rows.
 
 ```bash
 python projects/roman_real/tests/data_vector/test_nonlimber.py \
   --bias-study compare --output /tmp/roman_real_bias225
 ```
 
-**Step :seven:**: Redraw the point comparison from the saved scores without model evaluations.
+**Step 7:** Redraw the point comparison from the saved scores without model evaluations.
 
 ```bash
 python projects/roman_real/tests/data_vector/test_nonlimber.py \
@@ -1376,14 +1376,14 @@ directory, then redraw from the saved arrays without model evaluations.
 The numerical command uses `configure_nmodels_threads` to set four OpenMP
 threads by default and one BLAS thread:
 
-**Step :one:**: Recompute the windows:
+**Step 1:** Recompute the windows:
 
 ```bash
 python projects/roman_real/tests/data_vector/test_nonlimber.py \
   --bias-study windows --samples 513 --cap 225 --output /tmp/roman_real_windows225
 ```
 
-**Step :two:**: Redraw from the saved arrays:
+**Step 2:** Redraw from the saved arrays:
 
 ```bash
 python projects/roman_real/tests/data_vector/test_nonlimber.py \
@@ -1449,7 +1449,7 @@ exercise the FAST-PT tables that NLA never uses.
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
 
-**Step :one:**: Run the cache checks.
+**Step 1:** Run the cache checks.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_cache_consistency.py \
@@ -1484,7 +1484,7 @@ count fixed.
 Use the activated Cocoa directory and the thread settings in
 [Running the tests](#run_tests).
 
-**Step :one:**: Run the setting sequences.
+**Step 1:** Run the setting sequences.
 
 ```bash
 python -m pytest -s -v projects/roman_real/tests/data_vector/test_cache_consistency.py \
@@ -1563,7 +1563,7 @@ analysis prior.
 [50-model scan](nonlimber_settings_scan.txt) ·
 [Cap, radial and integration measurements](nonlimber_cap_reference.json)
 
-**Step :one:**: In the activated Cocoa directory, select a fresh output filename
+**Step 1:** In the activated Cocoa directory, select a fresh output filename
 in an existing directory. Use the thread settings in [Running the tests](#run_tests).
 
 ```bash
@@ -1786,7 +1786,7 @@ Use the activated `Cocoa/` directory and the thread settings of
 [FoM convergence](#fom-convergence). The commands below use the macOS
 launcher; on Linux, use the `mpirun` options of that section.
 
-**Step :one:**: Compute a candidate reference for one probe.
+**Step 1:** Compute a candidate reference for one probe.
 
 - shear
 
@@ -1805,7 +1805,7 @@ launcher; on Linux, use the `mpirun` options of that section.
 The run writes the candidate to `reference/` inside the output folder;
 `tests/fisher_reference/` is not changed.
 
-**Step :two:**: Check the benchmark physics, fiducial, data mask and priors
+**Step 2:** Check the benchmark physics, fiducial, data mask and priors
 before installing candidate contours. Keep the separately saved joint
 comparison points and their provenance intact.
 
@@ -1965,7 +1965,7 @@ adjacent change stays below 1% for all three targets.
 
 Run from the main `Cocoa/` directory with the Cocoa environment activated.
 
-**Step :one:**: Set four OpenMP threads and one BLAS thread per rank.
+**Step 1:** Set four OpenMP threads and one BLAS thread per rank.
 
 - Linux
 
@@ -1981,7 +1981,7 @@ Run from the main `Cocoa/` directory with the Cocoa environment activated.
         OPENBLAS_NUM_THREADS=1 \
           OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step :two:**: Reproduce the shear forecast at the Evaluate fiducial.
+**Step 2:** Reproduce the shear forecast at the Evaluate fiducial.
 
 - Linux
 
@@ -1997,7 +1997,7 @@ Run from the main `Cocoa/` directory with the Cocoa environment activated.
         projects/roman_real/tests/check_fom_convergence.py --mpi \
         --probe shear --output projects/roman_real/chains/fom_ladder/shear
 
-**Step :three:**: Reproduce the 3×2pt forecast with the same short global ladder.
+**Step 3:** Reproduce the 3×2pt forecast with the same short global ladder.
 
 - Linux
 
@@ -2052,7 +2052,7 @@ generated.
 
 From the [activated Cocoa directory](#run_tests):
 
-**Step :one:**: Rebuild the snapshot.
+**Step 1:** Rebuild the snapshot.
 
     python ./projects/roman_real/tests/generate_frozen_reference.py --overwrite
 
@@ -2064,7 +2064,7 @@ vectors of `test_matter_power.py`, and it keeps the stored vectors of the
 archives](#nmodels_running) when their refined settings or input coordinates change. E5 reads its benchmark and joint point tables
 from the separate `tests/fisher_reference/` directories.
 
-**Step :two:**: Write the baryonic-feedback vectors.
+**Step 2:** Write the baryonic-feedback vectors.
 
     python ./projects/roman_real/tests/generate_frozen_reference.py --baryons
 
