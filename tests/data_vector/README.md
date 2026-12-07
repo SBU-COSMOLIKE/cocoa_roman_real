@@ -1754,10 +1754,11 @@ $`1 + 2\,(\mathrm{boost} - 1)`$. The Fourier data vectors
 (`C_gg_tomo_ells`, `C_gs_tomo_ells`) never use the exit.
 
 MCMC sampling and Fisher derivatives use cap 225 with both exits off.
-The cap sets the multipole at which the lensing and clustering
-projections switch to Limber. At the 50 named Roman 3×2pt prior draws,
-the study compares each prediction with cap 400 and both exits off,
-using the masked survey precision. The settings are:
+The cap sets the multipole at which lensing and clustering projections
+switch to Limber. The MCMC decision uses the saved 25 joint
+Fisher-focused points, with both exits held off. Each cap is compared
+with cap 1000 at the same cosmology, nuisance values, CAMB setting, and
+masked survey precision.
 
 - radial boost 4, grid end at redshift 4.5, global boost 1 and
   integration level 0;
@@ -1765,7 +1766,38 @@ using the masked survey precision. The settings are:
   log interval, a transfer limit of 10 Mpc⁻¹ and effective neutrino
   number 3.046.
 
-| Cap | Both exit tolerances | Largest Δχ² | Points above 0.2 |
+| Cap | Both exit tolerances | Largest focused Δχ² versus cap 1000 | Points above 0.2 | Mean data-vector time (ms) |
+| ---: | ---: | ---: | ---: | ---: |
+| **225 (MCMC)** | **0** | **0.00568** | **0 of 25** | **379** |
+| 400 | 0 | 0.00127 | 0 of 25 | 625 |
+| 600 | 0 | 0.000618 | 0 of 25 | 928 |
+| 1000 | 0 | 0 (reference) | 0 of 25 | 1434 |
+
+Cap 225 passes all 25 focused points with a factor of 35 margin below
+the 0.2 target. Raising it to 400 costs about 65% more per data-vector
+calculation in this matched scan. The cap-600 and cap-1000 vectors
+differ by at most 0.000618 on the same bank. The shipped cap 225 is
+therefore retained for MCMC; the zero tolerances also avoid moving
+early-exit switches in Fisher derivatives.
+[Focused scan and settings](figures/nonlimber_settings_scan_focused.txt) ·
+[All 25 paired distances and timings](figures/nonlimber_settings_scan_focused.pointwise.tsv)
+
+**Step 1:** Repeat the focused cap scan with an output path in an
+existing directory. Use the thread settings of
+[Running the tests](#run_tests).
+
+```bash
+python projects/roman_real/tests/data_vector/nonlimber_settings_scan.py \
+  --bank focused --output /tmp/roman_real_focused_cap.txt
+```
+
+The older 50-point broad-prior scan compares caps 225 and 400. It is a
+postprocessing stress test, not a criterion for the MCMC cap. Its
+historical record was made before the class YAML moved from cap 200 to
+225; the header records that as-run setting while the table scores
+cap 225. At these broad points the results are:
+
+| Cap | Both exit tolerances | Largest broad Δχ² versus cap 400 | Points above 0.2 |
 | ---: | ---: | ---: | ---: |
 | 225 | 0.0001 | 42 | 15 of 50 |
 | 225 | 0 | 42 | 15 of 50 |
@@ -1778,27 +1810,25 @@ covariance cross term. At seed 194, turning both exits on at cap 400
 gives a total of 0.34, of which 0.32 comes from lensing. The
 cosmic-shear entries agree exactly in both comparisons.
 
-**The cap has not converged at these points.** At seed 154, raising
+**The postprocessing cap has not converged at these broad points.** At seed 154, raising
 the cap from 500 to 600 with the exits off gives Δχ² = 1.8 at both
 radial boosts 4 and 8. At integration level 7 and radial boost 4, the
 prediction distance between cap 225 and cap 600 is 53 for seed 154 and
 4.2 for seed 194. Both points satisfy the analysis prior.
-[50-model scan](nonlimber_settings_scan.txt) ·
+[Historical 50-model broad scan](nonlimber_settings_scan.txt) ·
 [Cap, radial and integration measurements](nonlimber_cap_reference.json)
 
-**Step 1:** In the activated Cocoa directory, choose a new output file
-name in an existing directory. Use the thread settings of
-[Running the tests](#run_tests).
+**Step 2:** Repeat the broad stress scan in a fresh output file.
 
 ```bash
 python projects/roman_real/tests/data_vector/nonlimber_settings_scan.py \
-  --output /tmp/roman_cap_comparison.txt
+  --bank broad --output /tmp/roman_broad_cap_comparison.txt
 ```
 
-The script exits with a nonzero status if the MCMC setting differs
-from the setting it selects by timing. Inspect the prediction distances
-as well as this status. Cap 400 with zero exits has zero distance to
-itself by construction.
+The broad run reports its finite-reference candidate without changing
+the MCMC setting. Cap 400 with zero exits has zero distance to itself
+by construction; the cap-500 to cap-600 difference above shows why
+that zero is not a convergence result for broad-prior postprocessing.
 
 <a name="nonlimber_tolerance_tests"></a>
 

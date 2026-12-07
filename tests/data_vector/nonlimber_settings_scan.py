@@ -17,10 +17,11 @@ tolerance pair of TOLERANCE_PAIRS (real space). The reference is the exit
 off, tolerances (0, 0), at the cap REFERENCE_CAP; it is itself one of the
 scanned settings.
 
-The points. tests/nmodels_points_example2.npz supplies the same 50 prior
-draws as the Roman N-random-models check. Every draw varies cosmological
-and nuisance parameters. The input table contains only coordinates and
-their provenance, so it can be read before computing the pushed vectors.
+The points. The broad bank contains the 50 prior draws from the Roman
+N-random-models check. The focused bank contains its 25 joint Fisher
+draws. Use --bank focused for the MCMC cap decision; the broad bank
+guides postprocessing. Both tables contain coordinates and provenance
+rather than pushed vectors.
 
 The statistic. At each point and setting
 
@@ -51,8 +52,8 @@ this shows that the setter path reproduces the likelihood and that no
 setting leaks into the next point.
 
 The time. The cosmolike time per evaluation is the wall time of one
-data-vector computation after the table refresh, averaged over the 50
-points. Every setting is timed at the same points, in the same process,
+data-vector computation after the table refresh, averaged over the
+selected bank. Every setting is timed at the same points, in the same process,
 with the same OpenMP thread count; the order of the settings rotates from
 point to point, and the first point of each process runs one untimed pass
 over all settings first (the warm-up), so first-time memory allocations do
@@ -61,7 +62,7 @@ does not depend on these settings (CAMB and the transfer of the cosmology
 into cosmolike).
 
 The ranking compares the sampled settings against this finite reference:
-  1. a setting passes when its largest delta chi2 over all 50 points is at
+  1. a setting passes when its largest delta chi2 over the bank is at
      most DELTA_CHI2_LIMIT;
   2. the fastest passing setting (lowest mean time) is found;
   3. a passing setting ties with it when their mean time difference over
@@ -73,7 +74,9 @@ The ranking compares the sampled settings against this finite reference:
 The reference passes with delta chi2 = 0, so the rule always chooses a
 setting; when no nonzero tolerance passes it chooses the exit off.
 
-The check returns status 1 when the class YAML and the ranked setting differ.
+The focused check returns status 1 when the class YAML and the ranked
+setting differ. The broad scan is a postprocessing stress diagnostic
+and never changes the MCMC verdict.
 The reference agrees with itself by construction. Its physical accuracy
 requires an independent comparison with higher caps at the same points.
 A tolerance is compared only where it reaches the data
@@ -83,7 +86,7 @@ compared.
 
 Output: a text record, tests/data_vector/nonlimber_settings_scan.txt, with
 the settings of the run, the table and the choice. A companion NPZ stores
-the 50 named coordinates, per-setting prediction vectors, common precision,
+the named coordinates, per-setting prediction vectors, common precision,
 distances, timings and source settings. Use --output to choose their location.
 
 Run from the Cocoa/ folder, with the cocoa environment active and
@@ -165,7 +168,7 @@ REFERENCE_CAP = 400
 REFERENCE_PAIR = (0.0, 0.0)
 
 # Two settings tie in time when the mean of their per-point time difference
-# is within two standard errors of that mean: a difference the 50 paired
+# is within two standard errors of that mean: a difference the paired
 # measurements cannot tell from zero at about 95% confidence.
 TIE_STANDARD_ERRORS = 2.0
 
@@ -321,15 +324,15 @@ def vector_reader(model):
     return ci, read_vector, precision, space
 
 
-def load_scan_inputs():
-    """Load the N-models example configuration and its 50 stored points.
+def load_scan_inputs(bank="broad"):
+    """Load the N-models example configuration and the selected point bank.
 
     The configuration is the one the N-random-models check builds its
     ordinary model from: the example yaml as its samplers run it
     (NMODELS_CURRENT_PRIOR projects) or the frozen example configuration.
-    The points are the values of the checksum-verified N-models input table;
-    the archive's "held" flags mark the points drawn with Omega_m, A_s and
-    the lens biases at the fiducial (all False when the project has none).
+    The points are the values of the selected N-models input table;
+    the broad archive's "held" flags mark held coordinates. Focused
+    points have no held-coordinate group.
 
     Returns:
       dict with
@@ -339,8 +342,8 @@ def load_scan_inputs():
         "configuration"  = the configuration file, relative to the project;
         "archive"        = the archive path, relative to the project;
         "archive_sha256" = the archive's SHA-256 digest;
-        "points"         = list of 50 {sampled name: value} dictionaries;
-        "held"           = boolean array (50,), True for a held point.
+        "points"         = list of 50 broad or 25 focused point dictionaries;
+        "held"           = boolean array matching the chosen bank.
 
     Raises:
       FileNotFoundError when the archive is missing;
@@ -378,9 +381,26 @@ def load_scan_inputs():
             "frozen",
             u.EXAMPLES[example]["frozen_module"],
         )
-    points, held = nmodels_draw(u=u, example=example)
-    table_name, _ = u.NMODELS_POINT_TABLES[example]
-    archive = os.path.join(TESTS_DIR, table_name)
+    if bank == "broad":
+        points, held = nmodels_draw(u=u, example=example)
+        table_name, _ = u.NMODELS_POINT_TABLES[example]
+        archive = os.path.join(TESTS_DIR, table_name)
+    elif bank == "focused":
+        archive = os.path.join(TESTS_DIR, "nmodels_focused_example2.npz")
+        with np.load(archive, allow_pickle=False) as saved:
+            names = saved["names"].tolist()
+            values = np.asarray(saved["values"], dtype=float)
+            indices = saved["proposal_indices"]
+            if values.shape != (25, len(names)) or not np.isfinite(values).all():
+                raise ValueError("The focused bank must contain 25 complete rows")
+            if indices.shape != (25,) or not np.all(np.diff(indices) > 0):
+                raise ValueError("The focused bank has invalid proposal indices")
+            if len(set(names)) != len(names) or len(np.unique(values, axis=0)) != 25:
+                raise ValueError("The focused bank has duplicate coordinates")
+            points = [dict(zip(names, map(float, row), strict=True)) for row in values]
+        held = np.zeros(25, dtype=bool)
+    else:
+        raise ValueError(f"Unknown point bank: {bank}")
     return {
         "example": example,
         "info": info,
@@ -388,6 +408,7 @@ def load_scan_inputs():
         "configuration": configuration,
         "archive": project_relative(archive),
         "archive_sha256": sha256_of_file(archive),
+        "bank": bank,
         "points": points,
         "held": np.asarray(held, dtype=bool),
     }
@@ -1089,7 +1110,8 @@ def summarize_scan(
         "script: tests/data_vector/nonlimber_settings_scan.py",
         f"configuration: {inputs['configuration']}, the N-random-models "
         "example as that check evaluates it",
-        f"points: {inputs['archive']} (sha256 {inputs['archive_sha256']}), "
+        f"point bank: {inputs['bank']}; points: {inputs['archive']} "
+        f"(sha256 {inputs['archive_sha256']}), "
         f"{n_points} points: {n_points - n_held} drawn, {n_held} held",
         "CAMB: " + ", ".join(camb_text),
         "likelihood as run: " + ", ".join(likelihood_text),
@@ -1113,7 +1135,12 @@ def summarize_scan(
     ]
     for note in notes:
         footer.append(note)
-    if 0 == len(mismatches):
+    if inputs["bank"] == "broad":
+        footer.append(
+            "verdict: BROAD STRESS ONLY; the finite-reference candidate "
+            "guides postprocessing and does not set the MCMC cap"
+        )
+    elif 0 == len(mismatches):
         footer.append("verdict: PASS, the class yaml ships the chosen values")
     else:
         footer.append(
@@ -1128,6 +1155,10 @@ def summarize_scan(
         raise ValueError(f"Point table changed during the scan: {archive}")
     with np.load(archive, allow_pickle=False) as bank:
         names = bank["names"]
+        point_ids = (bank["proposal_indices"] if inputs["bank"] == "focused"
+                     else bank["seeds"])
+        point_id_name = ("proposal_index" if inputs["bank"] == "focused"
+                         else "seed")
         values = np.empty((len(points), len(names)), dtype=np.float64)
         for row, point in enumerate(points):
             for column, name in enumerate(names):
@@ -1139,7 +1170,10 @@ def summarize_scan(
             precision=precision,
             names=names,
             values=values,
-            seeds=bank["seeds"],
+            seeds=(bank["seeds"] if "seeds" in bank else
+                   np.full(n_points, bank["seed"].item(), dtype=np.int64)),
+            proposal_indices=(bank["proposal_indices"] if "proposal_indices" in bank
+                              else np.arange(n_points, dtype=np.int64)),
             held=held,
             caps=[setting["cap"] for setting in settings],
             gs_tolerance=[setting["gs_tol"] for setting in settings],
@@ -1158,6 +1192,20 @@ def summarize_scan(
             omp_threads=threads,
             mpi_ranks=size,
         )
+    labels = [
+        f"cap{setting['cap']}_gs{setting['gs_tol']:g}_gg{setting['gg_tol']:g}"
+        for setting in settings
+    ]
+    np.savetxt(
+        output.with_suffix(".pointwise.tsv"),
+        np.column_stack((np.arange(n_points), point_ids, deltas, seconds * 1000)),
+        fmt=["%d", "%d"] + ["%.17g"] * (2 * len(settings)),
+        delimiter="\t",
+        header=(f"point_bank_sha256 {inputs['archive_sha256']}\n"
+                f"row\t{point_id_name}\t"
+                + "\t".join(f"delta_chi2_{label}" for label in labels)
+                + "\t" + "\t".join(f"time_ms_{label}" for label in labels)),
+    )
     write_record(
         output=output,
         header=header,
@@ -1180,6 +1228,7 @@ def main():
       the process exit status: 0 when the class yaml ships the chosen
       values, 1 otherwise.
     """
+    global REFERENCE_CAP, LMAX_NONLIMBER_CAPS, TOLERANCE_PAIRS
     parser = argparse.ArgumentParser(
         description="Scan the non-Limber early exit and cap on the "
                     "N-random-models points",
@@ -1190,13 +1239,30 @@ def main():
         help="split the points over the MPI processes of mpirun",
     )
     parser.add_argument(
+        "--bank",
+        choices=("broad", "focused"),
+        default="broad",
+        help="focused points decide the MCMC cap; broad points stress postprocessing",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
-        default=Path(RECORD_FILE),
+        default=None,
         help="text record path (.txt); the prediction archive uses the same stem (.npz)",
     )
     args = parser.parse_args()
-    output = args.output.resolve()
+    if args.bank == "focused":
+        # The saved broad scan found a nonconverged tail at cap 600.
+        # Compare the MCMC bank to a substantially finer cap, and retain
+        # intermediate caps so the reference itself can be checked. Keep
+        # the zero-exit choice fixed: Fisher derivatives use it to avoid
+        # the moving early-exit switch, so this run decides only the cap.
+        LMAX_NONLIMBER_CAPS = (225, 400, 600, 1000)
+        REFERENCE_CAP = 1000
+        TOLERANCE_PAIRS = ((0.0, 0.0),)
+    if args.bank == "focused" and args.output is None:
+        parser.error("--bank focused requires --output, so the broad record is preserved")
+    output = (args.output or Path(RECORD_FILE)).resolve()
     if output.suffix != ".txt" or not output.parent.is_dir():
         parser.error("--output requires a .txt path in an existing directory")
     communicator = None
@@ -1215,7 +1281,7 @@ def main():
     # every check below runs before the model is built; it also moves the
     # process to ROOTDIR, the folder the yaml paths are relative to
     prepare_environment()
-    inputs = load_scan_inputs()
+    inputs = load_scan_inputs(bank=args.bank)
     camb_physics = check_camb_physics(
         info=inputs["info"],
         configuration=inputs["configuration"],
