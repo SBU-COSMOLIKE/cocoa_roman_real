@@ -1,5 +1,7 @@
 # Data-vector and likelihood tests
 
+[View all saved plots](FIGURES.md).
+
 The tests compare against a saved snapshot of the project, the folder
 `frozen/`. In this guide, "frozen" means "stored in that snapshot". The
 snapshot and its checksum list `manifest_sha256.json` are in the parent
@@ -1773,6 +1775,12 @@ masked survey precision.
 | 600 | 0 | 0.000618 | 0 of 25 | 928 |
 | 1000 | 0 | 0 (reference) | 0 of 25 | 1434 |
 
+![Roman real non-Limber cap accuracy and data-vector cost on all 25 MCMC-focused points](figures/nonlimber_settings_scan_focused.png)
+
+Each small marker is one saved point. The dark diamonds give the largest
+distance and mean time at each cap; the shaded cap 225 is the MCMC setting.
+The cap-1000 distance is zero by definition of the reference.
+
 Cap 225 passes all 25 focused points with a factor of 35 margin below
 the 0.2 target. Raising it to 400 costs about 65% more per data-vector
 calculation in this matched scan. The cap-600 and cap-1000 vectors
@@ -1781,6 +1789,12 @@ therefore retained for MCMC; the zero tolerances also avoid moving
 early-exit switches in Fisher derivatives.
 [Focused scan and settings](figures/nonlimber_settings_scan_focused.txt) ·
 [All 25 paired distances and timings](figures/nonlimber_settings_scan_focused.pointwise.tsv)
+
+Redraw the figure from that saved table without rerunning the model:
+
+```bash
+python projects/roman_real/tests/data_vector/plot_nonlimber_focused_scan.py
+```
 
 **Step 1:** Repeat the focused cap scan with an output path in an
 existing directory. Use the thread settings of
