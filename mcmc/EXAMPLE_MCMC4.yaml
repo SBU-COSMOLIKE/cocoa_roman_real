@@ -3,20 +3,13 @@ debug: False
 stop_at_error: False
 
 likelihood:
-  roman_real.cosmic_shear:
-    # every option not listed here takes the value of likelihood/cosmic_shear.yaml (see its comments)
+  roman_real.combo_3x2pt:
+    # every option not listed here takes the value of likelihood/combo_3x2pt.yaml (see its comments)
     # path: the folder with this project's data (the .dataset file and the files it names)
     path: ./external_modules/data/roman_real
     # data_file: the .dataset file naming the data vector, covariance, n(z) files and mask
     # (example1.dataset assumes the lens sample equals the source sample)
     data_file: example1.dataset
-
-    # table limits
-    # the options below are used only when use_emulator: 0 or 2
-    # lmax: highest multipole of CosmoLike's C_l tables. The real-space correlation
-    # functions are Legendre sums of the C_l up to this multipole; the smallest angles
-    # need the largest lmax
-    lmax: 75000
 
     # baryonic feedback
     # the options below are used only when use_emulator: 0 or 2
@@ -24,8 +17,16 @@ likelihood:
     # used only when create_baryon_pca: True
     filename_baryon_pca: "./projects/roman_real/chains/pca.txt"
 
+# The amplitude cut: every lens bin i keeps (A_s/A_s,fid)(b_i/b_i,fid)^2 <= 8,
+# with A_s the primordial amplitude (sampled as As_1e9 = 10^9 A_s) and b_i the
+# bin's linear galaxy bias (roman_B1_i). The galaxy power of a bin scales as
+# A_s b_i^2, and a fixed relative numerical error of the data vector grows
+# with it against the fiducial covariance (the prior-box measurements in
+# projects/roman_real/tests/data_vector/README.md). A point outside
+# the cut has prior -inf, so cobaya never evaluates its likelihood.
 prior:
   emulator_omegabh2_cap: "lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf"
+  amplitude_cut: "lambda As_1e9, roman_B1_1, roman_B1_2, roman_B1_3, roman_B1_4, roman_B1_5, roman_B1_6, roman_B1_7, roman_B1_8: 0.0 if (As_1e9/2.1)*max((roman_B1_1/1.18)**2, (roman_B1_2/1.4)**2, (roman_B1_3/1.55)**2, (roman_B1_4/1.71)**2, (roman_B1_5/1.9)**2, (roman_B1_6/2.15)**2, (roman_B1_7/2.52)**2, (roman_B1_8/2.44)**2) <= 8 else -np.inf"
 
 params:
   As_1e9:
@@ -47,8 +48,8 @@ params:
     ref:
       dist: norm
       loc: 0.96605
-      scale: 0.015
-    proposal: 0.015
+      scale: 0.01
+    proposal: 0.01
     latex: n_\mathrm{s}
   H0:
     prior:
@@ -67,8 +68,8 @@ params:
     ref:
       dist: norm
       loc: 0.0495
-      scale: 0.005
-    proposal: 0.005
+      scale: 0.004
+    proposal: 0.004
     latex: \Omega_\mathrm{b}
     drop: true
   omegam:
@@ -398,6 +399,143 @@ params:
     #  scale: 0.15
     #proposal: 0.1
     latex: A_\mathrm{BTA-IA,Roman}^1
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  # implementing lens = source
+  roman_DZ_L1:
+    value: 'lambda roman_DZ_S1: roman_DZ_S1'
+    latex: \Delta z_\mathrm{l,Roman}^1
+  roman_DZ_L2:
+    value: 'lambda roman_DZ_S2: roman_DZ_S2'
+    latex: \Delta z_\mathrm{l,Roman}^1
+  roman_DZ_L3:
+    value: 'lambda roman_DZ_S3: roman_DZ_S3'
+    latex: \Delta z_\mathrm{l,Roman}^1
+  roman_DZ_L4:
+    value: 'lambda roman_DZ_S4: roman_DZ_S4'
+    latex: \Delta z_\mathrm{l,Roman}^1
+  roman_DZ_L5:
+    value: 'lambda roman_DZ_S5: roman_DZ_S5'
+    latex: \Delta z_\mathrm{l,Roman}^1
+  roman_DZ_L6:
+    value: 'lambda roman_DZ_S6: roman_DZ_S6'
+    latex: \Delta z_\mathrm{l,Roman}^1
+  roman_DZ_L7:
+    value: 'lambda roman_DZ_S7: roman_DZ_S7'
+    latex: \Delta z_\mathrm{l,Roman}^1
+  roman_DZ_L8:
+    value: 'lambda roman_DZ_S8: roman_DZ_S8'
+    latex: \Delta z_\mathrm{l,Roman}^1
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  # Bin bias parameters
+  roman_B1_1:
+    prior:
+      min: 0.4
+      max: 4
+    ref:
+      dist: norm
+      loc: 1.24
+      scale: 0.15
+    proposal: 0.1
+    latex: b_\mathrm{1-Roman}^1
+  roman_B1_2:
+    prior:
+      min: 0.4
+      max: 4
+    ref:
+      dist: norm
+      loc: 1.36
+      scale: 0.15
+    proposal: 0.1
+    latex: b_\mathrm{1-Roman}^2
+  roman_B1_3:
+    prior:
+      min: 0.4
+      max: 4
+    ref:
+      dist: norm
+      loc: 1.47
+      scale: 0.15
+    proposal: 0.1
+    latex: b_\mathrm{1-Roman}^3
+  roman_B1_4:
+    prior:
+      min: 0.4
+      max: 4
+    ref:
+      dist: norm
+      loc: 1.60
+      scale: 0.15
+    proposal: 0.1
+    latex: b_\mathrm{1-Roman}^4
+  roman_B1_5:
+    prior:
+      min: 0.4
+      max: 4
+    ref:
+      dist: norm
+      loc: 1.76
+      scale: 0.1
+    proposal: 0.1
+    latex: b_\mathrm{1-Roman}^5
+  roman_B1_6:
+    prior:
+      min: 0.4
+      max: 4
+    ref:
+      dist: norm
+      loc: 1.47
+      scale: 0.15
+    proposal: 0.1
+    latex: b_\mathrm{1-Roman}^6
+  roman_B1_7:
+    prior:
+      min: 0.4
+      max: 4
+    ref:
+      dist: norm
+      loc: 1.60
+      scale: 0.15
+    proposal: 0.1
+    latex: b_\mathrm{1-Roman}^7
+  roman_B1_8:
+    prior:
+      min: 0.4
+      max: 4
+    ref:
+      dist: norm
+      loc: 1.76
+      scale: 0.1
+    proposal: 0.1
+    latex: b_\mathrm{1-Roman}^8
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  # Point Mass parameters
+  roman_PM1:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^1
+  roman_PM2:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^2
+  roman_PM3:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^3
+  roman_PM4:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^4
+  roman_PM5:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^5
+  roman_PM6:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^6
+  roman_PM7:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^7
+  roman_PM8:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^8
 
 theory:
   camb:
@@ -465,18 +603,6 @@ theory:
       # lens_k_eta_reference: max_eta_k = lens_k_eta_reference x lens_potential_accuracy
       # when lens_potential_accuracy > 0
       lens_k_eta_reference: 18000.0
-#  NOTE: under TATT with IA_code: 1 the fastpt defaults are the
-#  converged two-grid configuration: accuracyboost multiplies the
-#  density of the output table cosmolike interpolates (the accuracy
-#  driver) and internal_accuracyboost the FFTLog grid, both rebased
-#  so 1.0 just works (see tests/README.md, test 16).
-#  fastpt:
-#    path: ./external_modules/code/FAST-PT
-#    extra_args:
-#      accuracyboost: 1.0
-#      internal_accuracyboost: 1.0
-#      kmax_boltzmann: 7.5
-#      extrap_kmax: 250.0
 
 sampler:
   mcmc:
@@ -525,11 +651,12 @@ sampler:
           As_1e9, ns, H0, omegab, omegam, w, w0pwa
         ]
       ]
-    - [6,
+    - [4,
         [
-          roman_DZ_S1, roman_DZ_S2, roman_DZ_S3, roman_DZ_S4,
-          roman_DZ_S5, roman_DZ_S6, roman_DZ_S7, roman_DZ_S8,
-          roman_A1_1, roman_A1_2
+          roman_DZ_S1, roman_DZ_S2, roman_DZ_S3, roman_DZ_S4, roman_DZ_S5,
+          roman_DZ_S6, roman_DZ_S7, roman_DZ_S8,
+          roman_A1_1, roman_A1_2, roman_B1_1, roman_B1_2, roman_B1_3,
+          roman_B1_4, roman_B1_5, roman_B1_6, roman_B1_7, roman_B1_8
         ]
       ]
     - [25,
