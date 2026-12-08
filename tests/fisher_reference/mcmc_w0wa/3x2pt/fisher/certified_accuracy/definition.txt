@@ -1,0 +1,11 @@
+Centered local CAMB Fisher diagnostic, not a fitted posterior.
+Differentiated parameters: roman_DZ_S1, roman_DZ_S2, roman_DZ_S3, roman_DZ_S4, roman_DZ_S5, roman_DZ_S6, roman_DZ_S7, roman_DZ_S8, roman_A1_1, roman_A1_2, roman_M1, roman_M2, roman_M3, roman_M4, roman_M5, roman_M6, roman_M7, roman_M8, roman_B1_1, roman_B1_2, roman_B1_3, roman_B1_4, roman_B1_5, roman_B1_6, roman_B1_7, roman_B1_8, As_1e9, ns, H0, omegab, omegam, w, w0pwa
+Fixed in this Fisher calculation: 
+Exact NLA-independent prior factors omitted: 
+Independent Gaussian prior curvature and all selected hard bounds retained. Data/prior linear scores not fitted.
+Explicit amplitude-bias hard cuts retained: amplitude_cut_roman_B1_1, amplitude_cut_roman_B1_2, amplitude_cut_roman_B1_3, amplitude_cut_roman_B1_4, amplitude_cut_roman_B1_5, amplitude_cut_roman_B1_6, amplitude_cut_roman_B1_7, amplitude_cut_roman_B1_8
+Supplied derivative columns: 
+Fixed data covariance; no covariance derivatives.
+Exactly zero local response: 
+A zero response can hide nonlinear dependence, such as an IA slope at zero amplitude. These parameters remain in the bounded integral.
+certified step scale: 0.5 (every step multiplied; larger scales failed the h/h2 check)

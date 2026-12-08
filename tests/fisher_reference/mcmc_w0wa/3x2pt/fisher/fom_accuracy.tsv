@@ -1,0 +1,16 @@
+# Same selected stencil columns and full ordinary Fisher at every setting.
+# Unmeasured higher-accuracy contributions are unknown.
+# One block per FoM target; the verdict compares the last two settings (relative tolerance 0.01).
+target	pair	setting	stage	likelihood_accuracyboost	integration_accuracy	nonlimber_accuracyboost	CAMB_AccuracyBoost	k_per_logint	estimated_FoM_over_ordinary	estimated_fractional_change_from_previous	verdict	numerical_settings_file
+w0_wa	w,w0pwa	default_accuracy	default_accuracy	1.0	0	4.0	1.05	10	1	0	-	fisher/numerical_settings.txt
+w0_wa	w,w0pwa	refined_accuracy	refined_accuracy	2.0	1	4	2.0	50	0.99957049251136287	-0.0004295074886371264	-	fisher/refined_accuracy/numerical_settings.txt
+w0_wa	w,w0pwa	confirmation_accuracy	confirmation_accuracy	3.0	2	4	3.0	75	0.99949396162083814	-7.6563775239568699e-05	-	fisher/confirmation_accuracy/numerical_settings.txt
+w0_wa	w,w0pwa	top_accuracy	top_accuracy	4.0	3	4	4.0	100	0.99949371712157853	-2.4462304826222692e-07	passed	fisher/top_accuracy/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	default_accuracy	default_accuracy	1.0	0	4.0	1.05	10	1	0	-	fisher/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	refined_accuracy	refined_accuracy	2.0	1	4	2.0	50	0.99968424327168881	-0.00031575672831118951	-	fisher/refined_accuracy/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	confirmation_accuracy	confirmation_accuracy	3.0	2	4	3.0	75	0.99964592923928697	-3.8326134136568157e-05	-	fisher/confirmation_accuracy/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	top_accuracy	top_accuracy	4.0	3	4	4.0	100	0.99964181757062098	-4.1131250032577782e-06	passed	fisher/top_accuracy/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	default_accuracy	default_accuracy	1.0	0	4.0	1.05	10	1	0	-	fisher/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	refined_accuracy	refined_accuracy	2.0	1	4	2.0	50	0.99982074108087526	-0.00017925891912473624	-	fisher/refined_accuracy/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	confirmation_accuracy	confirmation_accuracy	3.0	2	4	3.0	75	0.99979577349228177	-2.4972065058914694e-05	-	fisher/confirmation_accuracy/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	top_accuracy	top_accuracy	4.0	3	4	4.0	100	0.99979457524758242	-1.1984894626726472e-06	passed	fisher/top_accuracy/numerical_settings.txt

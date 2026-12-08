@@ -1,0 +1,11 @@
+pair=('w', 'w0pwa'); full default Fisher with nuisance priors.
+h: dlnFoM=0.0022542598210756408; ratio=1.0022437502306871
+half_h: dlnFoM=0.0082876267315379112; ratio=1.0081272158401404
+h: target w0_wa ('w', 'w0pwa'): dlnFoM=0.0022542598210756408; ratio=1.0022437502306871
+half_h: target w0_wa ('w', 'w0pwa'): dlnFoM=0.0082876267315379112; ratio=1.0081272158401404
+h: target As_Om_w0wa ('As_1e9', 'omegam'): dlnFoM=0.0056146519832567495; ratio=1.0056012669605434
+half_h: target As_Om_w0wa ('As_1e9', 'omegam'): dlnFoM=0.020716829465358706; ratio=1.0205126255339725
+h: target As_Om_lcdm ('As_1e9', 'omegam'): dlnFoM=0.003594352273731919; ratio=1.0035846728854989
+half_h: target As_Om_lcdm ('As_1e9', 'omegam'): dlnFoM=0.013195164063294533; ratio=1.0130603003923777
+Analytic columns: roman_M1, roman_M2, roman_M3, roman_M4, roman_M5, roman_M6, roman_M7, roman_M8
+Smooth curvature and correlated errors can invalidate the noise interpretation.
