@@ -18,6 +18,14 @@ MATCHED_MCMC = {'shear': 3, '3x2pt': 4}
 # certified shear stage also fixes the H0 and Omega_m steps.
 DEFAULT_STEPS = {}
 CERTIFIED_SHEAR_STEPS = {'H0': .15, 'omegam': .00075}
+# The certified stage multiplies every finite-difference step by these
+# scales in order and keeps the first whose full Fisher passes the h/h2
+# check (|FoM(h/2)/FoM(h) - 1| < 0.01 for every target): a step too
+# coarse for the curvature of a parameter fails at 1 and passes at a
+# smaller scale. A scale other than 1 is recorded in the rows of
+# full_step_checks.json, in definition.txt and in reference.json
+# (certified_step_scale); scale 1 writes the files as before.
+CERTIFIED_STEP_SCALES = (1., .5, .25)
 
 
 def matched_paths(probe, folder=None, mcmc=None):
@@ -117,6 +125,12 @@ def check_certification(reference, metadata=None):
     coarse_checks = (reference / 'fisher/certified_accuracy/coarse_sampling_checks.txt').read_text()
     if 'sampling_valid=True' not in checks or 'coarse_sampling_valid=True' not in coarse_checks:
         raise ValueError('The Fisher sampling diagnostics did not pass')
+    # the step scale of the certified stage: every row and the metadata
+    # name the same one (1 when neither names one)
+    scale = metadata.get('certified_step_scale', 1.)
+    if any(row.get('step_scale', 1.) != scale for row in json.loads(
+            (reference / 'fisher/certified_accuracy/full_step_checks.json').read_text())):
+        raise ValueError('The certified step scale differs between the records')
     if (metadata.get('certified_stage') != 'certified_accuracy' or
             metadata.get('sampled_matrix') != 'fisher/certified_accuracy/fisher.npz:fisher_fine'):
         raise ValueError('The sampled Fisher is not the full certified-stage matrix')
@@ -216,6 +230,44 @@ def full_step_checks(record):
         ratio = figure_of_merit(fine, names=kept_names, pair=pair) / figure_of_merit(coarse, names=kept_names, pair=pair) - 1.
         checks.append({'target': label, 'relative_step_change': float(ratio)})
     return checks
+
+def step_check_rows(record, scale):
+    """Return the full_step_checks rows of a certified Fisher at one step scale.
+
+    Arguments:
+      record = the loaded certified fisher.npz.
+      scale = the step scale of the stage (CERTIFIED_STEP_SCALES); a
+              scale other than 1 is written into every row.
+
+    Returns:
+      (rows, passed): the rows and whether every |relative_step_change|
+      is finite and below 0.01.
+    """
+    rows = full_step_checks(record)
+    if 1. != scale:
+        for row in rows:
+            row['step_scale'] = scale
+    passed = all(np.isfinite(row['relative_step_change'])
+                 and abs(row['relative_step_change']) < .01 for row in rows)
+    return rows, passed
+
+
+def scaled_steps(model, likelihood, center, params, steps, scale):
+    """Return every finite-difference step of the Fisher multiplied by scale.
+
+    The steps are the ones compute_matter_emulator_fisher takes (the
+    shared rule of shared_test_units.fisher._fisher_bounds_and_steps for
+    the two-step stencils, with the explicit steps given as is), each
+    multiplied by scale and passed as explicit steps.
+    """
+    from shared_test_units.fisher import _fisher_bounds_and_steps, _fisher_parameter_names
+
+    _, names, _ = _fisher_parameter_names(model=model, likelihood=likelihood, parameters=None)
+    _, _, _, absolute = _fisher_bounds_and_steps(
+        names=names, params=params, center={name: float(value) for name, value in center.items()},
+        steps=steps, single_step=False)
+    return {name: scale * step for name, step in absolute.items()}
+
 
 def collective_call(operation, mpi_comm=None, root_only=False):
     rank = 0 if mpi_comm is None else mpi_comm.Get_rank()
@@ -414,6 +466,8 @@ def run(probe, output, ladder, derivative_provider, precision_reader, native,
     cuts = declared_amplitude_bias_cuts(info.get('prior'))
     key = next(iter(info['likelihood']))
     rows = []
+    # the step scale the certified stage accepts (CERTIFIED_STEP_SCALES)
+    certified_scale = 1.
     stage_settings = stage_configurations(info, ladder)
     for index, (stage, settings) in enumerate(stage_settings):
         certified = stage == 'certified_accuracy'
@@ -440,14 +494,44 @@ def run(probe, output, ladder, derivative_provider, precision_reader, native,
                 steps = dict(DEFAULT_STEPS)
                 if certified and probe == 'shear':
                     steps.update(CERTIFIED_SHEAR_STEPS)
-            compute_matter_emulator_fisher(
-                model=model, likelihood=likelihood, center=center, precision=precision,
-                params=model.info()['params'], output=destination, steps=steps,
-                derivative_provider=derivative_provider, amplitude_bias_cuts=cuts, mpi_comm=mpi_comm,
-                sample=False, noise_screen=True, single_step=not certified,
-                noise_reference=output / 'fisher' if index and not certified else None,
-                fom_pairs=fom_pairs,
-            )
+            # the certified stage tries the step scales in order; a rejected
+            # scale's folder is renamed to <stage>_rejected_scale<scale>, so
+            # the accepted stage always sits in its own folder
+            scales = CERTIFIED_STEP_SCALES if certified else (1.,)
+            for scale in scales:
+                stage_steps = steps
+                if 1. != scale:
+                    previous = destination.with_name(f'{stage}_rejected_scale{scales[scales.index(scale) - 1]:g}')
+                    collective_call(lambda: destination.rename(previous), mpi_comm, root_only=True)
+                    stage_steps = scaled_steps(model, likelihood, center, model.info()['params'],
+                                               steps, scale)
+                compute_matter_emulator_fisher(
+                    model=model, likelihood=likelihood, center=center, precision=precision,
+                    params=model.info()['params'], output=destination, steps=stage_steps,
+                    derivative_provider=derivative_provider, amplitude_bias_cuts=cuts, mpi_comm=mpi_comm,
+                    sample=False, noise_screen=True, single_step=not certified,
+                    noise_reference=output / 'fisher' if index and not certified else None,
+                    fom_pairs=fom_pairs,
+                )
+                if not certified:
+                    break
+                def step_gate():
+                    with np.load(destination / 'fisher.npz') as record:
+                        rows, passed = step_check_rows(record, scale)
+                    (destination / 'full_step_checks.json').write_text(json.dumps(rows, indent=2) + '\n')
+                    if passed and 1. != scale:
+                        with open(destination / 'definition.txt', 'a') as handle:
+                            handle.write(f'certified step scale: {scale:g} (every step multiplied; '
+                                         'larger scales failed the h/h2 check)\n')
+                    return passed
+                passed = collective_call(step_gate, mpi_comm, root_only=True)
+                if mpi_comm is not None:
+                    passed = mpi_comm.bcast(passed, root=0)
+                if passed:
+                    certified_scale = scale
+                    break
+            else:
+                raise ValueError('The certified full Fisher fails h/h2 stability at every step scale')
             def save_stage():
                 if tuple(native.get_nonlimber_tolerance()) != (0., 0.):
                     raise ValueError('A derivative changed the zero early-exit tolerances')
@@ -467,11 +551,10 @@ def run(probe, output, ladder, derivative_provider, precision_reader, native,
         destination = output / 'fisher/certified_accuracy'
         with np.load(destination / 'fisher.npz') as record:
             names = record['names'].tolist()
-            checks = full_step_checks(record)
-            if any(not np.isfinite(row['relative_step_change']) or abs(row['relative_step_change']) >= .01 for row in checks):
-                (destination / 'full_step_checks.json').write_text(json.dumps(checks, indent=2) + '\n')
-                raise ValueError('The certified full Fisher fails h/h2 stability')
+            checks, passed = step_check_rows(record, certified_scale)
             (destination / 'full_step_checks.json').write_text(json.dumps(checks, indent=2) + '\n')
+            if not passed:
+                raise ValueError('The certified full Fisher fails h/h2 stability')
             np.savetxt(output / 'fisher.txt', record['fisher_fine'], header=' '.join(names), fmt='%.17g')
             full_center = record['center'].tolist()
         samples = sample_matter_emulator_fisher(destination)
@@ -481,6 +564,8 @@ def run(probe, output, ladder, derivative_provider, precision_reader, native,
                     'names': names, 'center': full_center, 'sampling_valid': True,
                     'approximation': 'local Fisher forecast, not posterior',
                     'derivative_noise': 'fisher/certified_accuracy/noise_half_h.txt'}
+        if 1. != certified_scale:
+            metadata['certified_step_scale'] = certified_scale
         for key_name, path in [('benchmark', directory / 'benchmark.yaml'),
                                ('mcmc', mcmc),
                                ('fisher', output / 'fisher.txt'), ('covariance', output / 'bounded_covariance.txt'),
