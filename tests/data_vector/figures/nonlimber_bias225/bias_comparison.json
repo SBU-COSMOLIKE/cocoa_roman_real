@@ -1,20 +1,92 @@
 {
   "fkem_svd16": {
-    "broad_max": 0.0865136840422606,
-    "focused_max": 0.0002238903674673631,
+    "broad_max": 0.02127539937668626,
+    "focused_max": 0.00024447950546255373,
     "broad_below_0p2": 25,
     "focused_below_0p2": 25
   },
   "fkem_svd5": {
-    "broad_max": 0.08126281808623924,
-    "focused_max": 0.00022392758118044796,
+    "broad_max": 0.020961198845569178,
+    "focused_max": 0.00024462383264111406,
     "broad_below_0p2": 25,
     "focused_below_0p2": 25
   },
   "svd5_svd16": {
-    "broad_max": 0.002267152769720925,
-    "focused_max": 1.1998405245420338e-08,
+    "broad_max": 0.002988246926114238,
+    "focused_max": 9.896248135279451e-09,
     "broad_below_0p2": 25,
+    "focused_below_0p2": 25
+  },
+  "fkem_cap600_svd16_cap600": {
+    "broad_max": 24.910020394864553,
+    "focused_max": 0.0016433777080278613,
+    "broad_below_0p2": 24,
+    "focused_below_0p2": 25
+  },
+  "fkem_cap600_svd5_cap600": {
+    "broad_max": 23.431732822874004,
+    "focused_max": 0.0015835675487983212,
+    "broad_below_0p2": 24,
+    "focused_below_0p2": 25
+  },
+  "svd5_cap600_svd16_cap600": {
+    "broad_max": 0.023831640918058665,
+    "focused_max": 0.00024123360570898832,
+    "broad_below_0p2": 25,
+    "focused_below_0p2": 25
+  },
+  "fkem_fkem_cap600": {
+    "broad_max": 20.304259928297718,
+    "focused_max": 0.005143109032671376,
+    "broad_below_0p2": 20,
+    "focused_below_0p2": 25
+  },
+  "svd5_svd5_cap600": {
+    "broad_max": 22.833377552258277,
+    "focused_max": 0.006326045539581377,
+    "broad_below_0p2": 20,
+    "focused_below_0p2": 25
+  },
+  "svd16_svd16_cap600": {
+    "broad_max": 24.29614062841673,
+    "focused_max": 0.006359061949590997,
+    "broad_below_0p2": 20,
+    "focused_below_0p2": 25
+  },
+  "fkem_cap800_svd16_cap800": {
+    "broad_max": 231.1580841927331,
+    "focused_max": 0.002182802690734148,
+    "broad_below_0p2": 24,
+    "focused_below_0p2": 25
+  },
+  "fkem_cap800_svd5_cap800": {
+    "broad_max": 226.82398916735644,
+    "focused_max": 0.0021703729081287365,
+    "broad_below_0p2": 24,
+    "focused_below_0p2": 25
+  },
+  "svd5_cap800_svd16_cap800": {
+    "broad_max": 0.04340999277626214,
+    "focused_max": 8.496880014360157e-05,
+    "broad_below_0p2": 25,
+    "focused_below_0p2": 25
+  },
+  "fkem_fkem_cap800": {
+    "broad_max": 20.85928330915251,
+    "focused_max": 0.005533728484514444,
+    "broad_below_0p2": 20,
+    "focused_below_0p2": 25
+  },
+  "svd5_svd5_cap800": {
+    "broad_max": 224.93936835406296,
+    "focused_max": 0.007012307561612998,
+    "broad_below_0p2": 19,
+    "focused_below_0p2": 25
+  },
+  "svd16_svd16_cap800": {
+    "broad_max": 229.26110602356556,
+    "focused_max": 0.006927097442873135,
+    "broad_below_0p2": 19,
     "focused_below_0p2": 25
   }
 }
