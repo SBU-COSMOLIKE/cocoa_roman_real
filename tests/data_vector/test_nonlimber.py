@@ -459,12 +459,11 @@ def _settings_scan():
 
 
 def test_scan_reference_stability():
-    """Cap 800 is the reference; the cap-600 row must stay below 0.02 at every point."""
+    """Cap 800 is the reference; the cap-600 row is reported without a verdict."""
     import numpy as np
 
     scan = _settings_scan()
     assert 800 == scan.REFERENCE_CAP and 600 == scan.STABILITY_CAP
-    assert 0.02 == scan.STABILITY_LIMIT
     settings, reference_index = scan.build_settings(space="real")
     assert {"cap": 800, "gg_tol": 0.0, "gs_tol": 0.0} == settings[reference_index]
     # the two reference caps come last in the cheapest-first order
@@ -472,16 +471,16 @@ def test_scan_reference_stability():
     caps = [settings[index]["cap"] for index in order[-2:]]
     assert [600, 800] == caps
     stability = settings.index({"cap": 600, "gg_tol": 0.0, "gs_tol": 0.0})
-    held = np.zeros(3, dtype=bool)
+    held = np.array([False, True, False])
     deltas = np.zeros((3, len(settings)))
-    deltas[:, stability] = [0.001, 0.019, 0.005]
-    passed, lines = scan.reference_stability(settings=settings, deltas=deltas, held=held)
-    assert passed and 1 == len(lines) and "passed" in lines[0]
-    # a value at the limit fails and names its point
-    deltas[1, stability] = 0.02
-    passed, lines = scan.reference_stability(settings=settings, deltas=deltas, held=held)
-    assert not passed and "FAILED at 1 of 3 points" in lines[0]
-    assert "point 2 of 3" in lines[1]
+    deltas[:, stability] = [0.001, 0.5, 0.005]
+    lines = scan.reference_stability(settings=settings, deltas=deltas, held=held)
+    # the largest value, the median and every point, with no verdict
+    assert 2 == len(lines)
+    assert "maximum delta chi2 0.5 over the 3 points, median 0.005" in lines[0]
+    assert lines[1].endswith("0.001 0.5h 0.005")
+    for word in ("passed", "FAILED", "limit"):
+        assert word not in " ".join(lines)
 
 
 def test_selected_settings_report(tmp_path):

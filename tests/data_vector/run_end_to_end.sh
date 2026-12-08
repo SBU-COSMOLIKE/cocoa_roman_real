@@ -57,8 +57,8 @@
 #      reference-store agreement check
 #   1  samples: the focused redraws (E5 and N-models) and their pins
 #   2  selections: the MCMC defaults on the 25 focused points (the
-#      non-Limber cap and tolerances, with the cap-600 against cap-800
-#      reference stability, then the native integration setting of
+#      non-Limber cap and tolerances, reporting the cap-600 against
+#      cap-800 reference stability, then the native integration setting of
 #      cosmic shear and of 3x2pt), each reported (or, with
 #      --apply-selected-settings, written into the Lambda-CDM class yamls
 #      and every pinning example or benchmark yaml); then the
@@ -865,7 +865,7 @@ if begin_stage 2 "selections"; then
     --change-log "$dry/yaml_changes_defaults.tsv" --write-yamls
   check --expect "unchanged" "$python" "$D/nonlimber_settings_scan.py" \
     --apply-selection "$dry/nonlimber_focused.txt" --project "$dry/project" --write-yamls
-  # the unit tests of the reference stability, the report mode and the
+  # the unit tests of the reference-stability report, the report mode and the
   # engine comparison at several caps (no model)
   check "$python" -m pytest -q -p no:cacheprovider "$D/test_nonlimber.py" \
     -k "scan_reference_stability or selected_settings_report or bias_compare_caps or bias_cap_figures"

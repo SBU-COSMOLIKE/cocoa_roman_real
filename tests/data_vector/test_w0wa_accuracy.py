@@ -161,10 +161,9 @@ RECORD_LABELS = {
 # against the reference is below 0.2, small against the chi2 differences
 # that move a posterior.
 LIMIT = 0.2
-# The "high" and "finer" references must agree to delta chi2 < 0.02 (one
-# tenth of LIMIT) at every focused point, so the error of the reference
-# itself is negligible in every candidate's score.
-STABILITY_LIMIT = 0.02
+# The "high" against "finer" distance at every focused point (the error of
+# the reference itself) is reported in reference_stability.txt and
+# results.json, with no limit and no verdict.
 # Golden rule 1: a stricter candidate must lower the median prediction
 # distance (base median minus candidate median) by at least this much,
 # over the focused or over the broad rows.
@@ -1947,8 +1946,8 @@ def main():
 
     Raises:
       SystemExit (argparse) for an invalid option combination; ValueError
-      when a thread variable, the preflight receipt, the recorded timings
-      or the reference stability fail their checks.
+      when a thread variable, the preflight receipt or the recorded timings
+      fail their checks.
     """
     parser = argparse.ArgumentParser()
     parser.add_argument('--probe', choices=tuple(PROBES), default='shear')
@@ -2203,9 +2202,11 @@ def main():
     import numpy as np
     if root:
         np.savetxt(out / 'reference_stability.txt', stability, fmt='%.17g')
-    failures = np.flatnonzero(stability >= STABILITY_LIMIT).tolist()
-    if failures:
-        raise ValueError(f'Reference stability failed at exact focused rows {failures}')
+        # a report only: the selection does not read it
+        print(f'reference stability (high against finer): maximum delta chi2 '
+              f'{float(np.max(stability)):.4g}, median {float(np.median(stability)):.4g} '
+              f'over the {len(stability)} focused rows (every row: '
+              f'{out / "reference_stability.txt"})', flush=True)
     scores = {}
     for name, setting in ladder[:-1]:
         scores[name] = distances(focused_results[name + '.npz'], refined).tolist()

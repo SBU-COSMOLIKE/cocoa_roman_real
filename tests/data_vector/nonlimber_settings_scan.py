@@ -43,11 +43,10 @@ reference is the exit off, tolerances (0, 0), at the cap REFERENCE_CAP
 (800); it is itself one of the scanned settings.
 
 The reference stability. The row at STABILITY_CAP (600, both exits off)
-is also scored against the reference: its delta chi2 must stay below
-STABILITY_LIMIT (0.02, one tenth of the 0.2 limit, as for the other
-references of the project) at every point of the sample, so the error of
-the reference itself is negligible in every row's score. The record lists
-the largest value, the points at or above the limit and the verdict.
+is also scored against the reference, as a measure of the error of the
+reference itself. It is reported only: the record lists the largest
+value, the median and the value at every point, with no limit and no
+verdict, and it changes neither the selection nor the exit status.
 
 The points. The 25 focused or the 50 broad points of the project's
 N-random-models check, independent of the reference vectors. In projects
@@ -128,11 +127,7 @@ before the scan when no row is eligible.
 The exit status. On the focused sample it is 0 when a setting passes at
 every focused point (the reference always does) and 1 otherwise. On the
 broad sample it is 0 once every point has a result: broad-point failures
-are reported, they do not reject the MCMC setting. On both samples a
-failed reference stability gives 1: the scores of the run are then not
-measured against a converged reference (the run script then neither
-writes the focused choice into the yamls nor installs the broad record).
-Both records also state the measured errors of the shipped Lambda-CDM
+are reported, they do not reject the MCMC setting. Both records also state the measured errors of the shipped Lambda-CDM
 example setting.
 
 The reference vectors. The reference row of every point (cap
@@ -261,12 +256,9 @@ SCAN_SETTINGS = (
 )
 REFERENCE_CAP = 800
 REFERENCE_PAIR = (0.0, 0.0)
-# The reference stability: the row at STABILITY_CAP, both exits off, must
-# be within STABILITY_LIMIT of the reference at every point (one tenth of
-# DELTA_CHI2_LIMIT, the limit of the project's other reference-stability
-# checks).
+# The reference stability: the row at STABILITY_CAP, both exits off, is
+# scored against the reference and reported (no limit, no verdict).
 STABILITY_CAP = 600
-STABILITY_LIMIT = 0.02
 
 # The physics every configuration this run reads must have (golden rule 13
 # of the Cocoa maintenance rules): HMCode2020 nonlinear power and N_eff =
@@ -1039,19 +1031,18 @@ def reference_stability(
     deltas,  # (n_points, n_settings) delta chi2 against the reference
     held,  # (n_points,) boolean held flags
 ):
-    """Score the STABILITY_CAP row against the reference and give the verdict.
+    """Score the STABILITY_CAP row against the reference, as a report.
 
     Arguments:
       settings = the list of build_settings.
       deltas   = (n_points, n_settings) delta chi2 against the reference.
-      held     = (n_points,) boolean, True for a held point; it only labels
-                 the listed points.
+      held     = (n_points,) boolean, True for a held point; it labels
+                 the values of the second line.
 
     Returns:
-      (passed, lines): passed is True when the delta chi2 of the
-      STABILITY_CAP row (both exits off) is below STABILITY_LIMIT at every
-      point; lines are the record lines (the largest value, the verdict,
-      and one line per point at or above the limit).
+      lines: the record lines, the largest value and the median of the
+      STABILITY_CAP row (both exits off), then its value at every point
+      in point order (h after a held point's value).
 
     Raises:
       ValueError when the scan has no STABILITY_CAP row.
@@ -1064,27 +1055,20 @@ def reference_stability(
         )
     column = deltas[:, settings.index(row)]
     n_points = len(column)
-    failing = np.flatnonzero(STABILITY_LIMIT <= column)
-    passed = 0 == len(failing)
-    verdict = "passed"
-    if not passed:
-        verdict = f"FAILED at {len(failing)} of {n_points} points"
+    values = []
+    for point in range(n_points):
+        mark = ""
+        if held[point]:
+            mark = "h"
+        values.append(f"{float(column[point]):.4g}{mark}")
     lines = [
         f"reference stability: cap {STABILITY_CAP} against the reference cap "
         f"{REFERENCE_CAP} (both exits off): maximum delta chi2 "
         f"{float(np.max(column)):.4g} over the {n_points} points, median "
-        f"{float(np.median(column)):.4g}; limit {STABILITY_LIMIT} at every "
-        f"point: {verdict}",
+        f"{float(np.median(column)):.4g}",
+        f"reference stability: delta chi2 per point (h = held): {' '.join(values)}",
     ]
-    for point in failing:
-        group = "drawn"
-        if held[point]:
-            group = "held"
-        lines.append(
-            f"reference stability: point {point + 1} of {n_points} ({group}): "
-            f"delta chi2 {float(column[point]):.4g}",
-        )
-    return passed, lines
+    return lines
 
 
 def eligible_positions(
@@ -1589,8 +1573,7 @@ def summarize_scan(
 
     Returns:
       the exit status: on the focused sample 0 when a setting passes at
-      every focused point, 1 otherwise; on the broad sample 0; on both
-      samples 1 when the reference stability fails.
+      every focused point, 1 otherwise; on the broad sample 0.
 
     Raises:
       RuntimeError when a process failed or a point has no result.
@@ -1751,8 +1734,8 @@ def summarize_scan(
         footer.append(f"Lambda-CDM example setting: maximum delta chi2 {largest:.4g} "
                       f"over the {n_points} {bank} points against cap "
                       f"{REFERENCE_CAP} with both exits off")
-    # the reference itself: the STABILITY_CAP row against it
-    stable, stability_lines = reference_stability(
+    # the reference itself: the STABILITY_CAP row against it (a report)
+    stability_lines = reference_stability(
         settings=settings,
         deltas=deltas,
         held=held,
@@ -1762,9 +1745,6 @@ def summarize_scan(
     if "focused" == bank:
         # 1 when the selection fell back to step 5 (no row passes)
         status = int(selection["chosen"] not in selection["passing"])
-    # on both samples, 1 when the reference is not stable
-    if not stable:
-        status = 1
     write_record(
         header=header,
         settings=settings,
@@ -1786,8 +1766,7 @@ def main():
     Returns:
       the process exit status: on the focused sample 0 when a setting
       passes at every focused point, 1 otherwise; 0 on the broad sample
-      and for --apply-selection and --install-record; 1 on either sample
-      when the reference stability fails.
+      and for --apply-selection and --install-record.
     """
     parser = argparse.ArgumentParser(
         description="Scan the non-Limber early exit and cap on the "

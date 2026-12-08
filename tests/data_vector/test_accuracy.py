@@ -570,8 +570,7 @@ def cost_diagnostic_seed(
 AGREEMENT_FAMILY = "shear_tatt"
 # A recomputed row must agree with the stored row to delta chi2 below this
 # value: far above the noise between two processes (about 1e-11 for TATT)
-# and far below every limit of the tests (0.02 for reference stability,
-# 0.2 for accuracy).
+# and far below the 0.2 accuracy limit of the tests.
 AGREEMENT_LIMIT = 1.e-4
 
 
