@@ -81,26 +81,10 @@ params:
     latex: \Omega_\mathrm{m}
     drop: true
   w:
-    prior:
-      min: -1.9999999999999998
-      max: -0.01
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
+    value: -1.0
     latex: w_{0,\mathrm{DE}}
   w0pwa:
-    prior:
-      # w0 + wa > -3: below it the early phantom regime needs a costlier CAMB
-      min: -3
-      # Exclusive w0 + wa < -0.4 in Cobaya's float64 prior.
-      max: -0.40000000000000013
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
+    value: -1.0
     latex: w_{0,\mathrm{DE}}+w_{a,\mathrm{DE}}
     drop: true
   wa:
@@ -628,8 +612,6 @@ sampler:
       H0: 67.32
       omegab: 0.04
       omegam: 0.3
-      w0pwa: -1.0
-      w: -1.0
       roman_DZ_S1: 0.0
       roman_DZ_S2: 0.0
       roman_DZ_S3: 0.0

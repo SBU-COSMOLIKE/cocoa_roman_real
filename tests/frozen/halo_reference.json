@@ -2,7 +2,7 @@
   "_meta": {
     "example": "example1",
     "galaxy_concentration_factor": 1.0,
-    "generated_utc": "2026-12-03T11:55:51Z",
+    "generated_utc": "2026-12-08T16:37:35Z",
     "head_defects": {},
     "hod_coupon_2012": [
       [
@@ -46,7 +46,7 @@
         1.0
       ]
     ],
-    "omp_num_threads": "2",
+    "omp_num_threads": "4",
     "tatt": true
   },
   "probes": {
