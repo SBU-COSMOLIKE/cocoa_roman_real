@@ -82,7 +82,7 @@ parser.add_argument(
     help="Name of the Output File",
     nargs='?',
     const=1,
-    default="./projects/lsst_y1/",
+    default="./projects/roman_real/",
 )
 parser.add_argument(
     "--outroot",

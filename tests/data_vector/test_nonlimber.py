@@ -1,4 +1,4 @@
-"""Angular projection, non-Limber clustering and lensing checks."""
+"""Non-Limber clustering and galaxy–galaxy lensing predictions, tolerances and scale cuts."""
 
 import os
 
@@ -14,6 +14,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 import cocoa_test_utils as u
+import cosmolike_roman_real_interface as ci
+from pathlib import Path
 
 # Unit test: non-Limber galaxy clustering (adopt_limber_gg).
 #
@@ -21,13 +23,13 @@ import cocoa_test_utils as u
 # through w(theta) in real space and directly in Fourier space. The
 # likelihood yaml key adopt_limber_gg chooses how it is computed:
 #
-#   adopt_limber_gg = 0: below l = 225 the FKEM projection, computed by
+#   adopt_limber_gg: 0 - below l = 225 the exact projection, computed by
 #       cosmolike's C_cl_tomo with the split of Fang, Krause, Eifler &
 #       MacCrann (arXiv:1911.11947): an FFTLog integral of the linear
 #       power spectrum plus, in Limber, what linear theory misses. In
 #       Fourier space each band center takes the Limber value plus the
 #       non-Limber correction interpolated between integer multipoles.
-#   adopt_limber_gg = 1: the Limber approximation at every multipole.
+#   adopt_limber_gg: 1 - Limber approximation at every multipole.
 #
 # This project's default is adopt_limber_gg: 0 (non-Limber). The
 # lens galaxy redshift distributions are narrow, so the Limber
@@ -84,24 +86,25 @@ TestNonLimberGG = u.nonlimber_suite(
 # through gamma_t(theta) in real space and directly in Fourier space. The
 # likelihood yaml key adopt_limber_gs chooses how it is computed:
 #
-#   adopt_limber_gs = 0 (the default): below l = 225 the FKEM
+#   adopt_limber_gs: 0 (the default) - below l = 225 the exact
 #       projection, computed by cosmolike's C_gs_tomo with the split of
 #       Fang, Krause, Eifler & MacCrann (arXiv:1911.11947): an FFTLog
 #       integral of the linear power spectrum plus, in Limber, what
 #       linear theory misses. In Fourier space each band center takes
 #       the Limber value plus the non-Limber correction interpolated
 #       between integer multipoles.
-#   adopt_limber_gs = 1: the Limber approximation at every multipole.
+#   adopt_limber_gs: 1 - Limber approximation at every multipole.
 #
 # The Limber approximation fails at low l for the lens-source pairs
 # whose kernels overlap in redshift (lens bin = source bin, or the
 # source bin in front of the lens bin, where the signal is the intrinsic
 # alignment of the sources times the lens density); this project defaults
-# to the FKEM projection. This test measures how much the predicted
-# galaxy-galaxy lensing changes when Limber is used at every multipole.
+# to the exact projection because the delta chi2 below is too large to
+# absorb (galaxy clustering has its own key, adopt_limber_gg; see
+# test_nonlimber.py). This test measures what Limber would cost.
 #
-# It evaluates the frozen 3x2pt fiducial (NLA) three times in one
-# process: non-Limber, Limber, non-Limber again, and computes
+# It evaluates the frozen 3x2pt fiducial (NLA) three times in
+# one process: non-Limber, Limber, non-Limber again, and computes
 #
 #     delta chi2 = delta^T C^-1 delta,
 #     delta = dv(non-Limber) - dv(Limber),
@@ -159,9 +162,10 @@ TestNonLimberGGL = u.nonlimber_suite(
 #       at any multipole. Built for thin spectroscopic lens bins; on
 #       this project's wide bins it is a consistency check.
 #
-# The two engines differ in their treatment of nonlinear density power
-# and the SVD rank truncation. The test checks their prediction distance
-# at the frozen fiducial and reports the time of each evaluation.
+# Both are exact low-l projections, so the engine difference is small -
+# the SVD's rank truncation against FKEM's Limber hand-off of the
+# nonlinear density term - and the runtimes are comparable (wide bins
+# bring few rank rows). This test freezes both statements.
 #
 # It evaluates the frozen 3x2pt fiducial (NLA) three times in one
 # process (FKEM, SVD, FKEM again) and computes
@@ -212,49 +216,84 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 # switch multipole moves with the parameters and puts steps into
 # finite-difference derivatives. init_nonlimber_tolerance sets the
 # tolerances (core defaults 0.002 for gg and 0.01 for gs; 0 = no early
-# exit). This project's likelihood keys nonlimber_tolerance_gg and
-# nonlimber_tolerance_gs are 0: production runs to cap 225 with the
-# early exit disabled. Tests 2-4 and 8 enable the core defaults. The
-# shared factory (cosmolike_core/shared_test_units/projection_suites.py,
-# nonlimber_tolerance_suite) documents the checks. On example2:
+# exit). The CPL benchmark pins both likelihood tolerances at 0
+# (the early exit off), as do the class defaults. The suite compares
+# the exits-off and core-default settings. The
+# shared factory (shared_test_units/projection_suites.py) documents these
+# checks. They run at the CPL benchmark fiducial:
 #
 #     This project's 3x2pt data vector is in real space: w(theta)
 #     (and gamma_t where adopt_limber_gs = 0) runs the non-Limber
 #     path with the early exit, so tests 3 and 4 measure what the
 #     tolerance does here.
 #
-# The whitened fourth difference of five evaluations is measured with
-# cosmolike_notebook_utils.fisher.get_stencil_noise, using h = 0.025 for
-# w0, wa and roman_B1_8. This statistic includes smooth fourth-order
-# curvature as well as possible numerical noise.
+# The stencil noise is the whitened fourth difference of five evaluations
+# (cosmolike_notebook_utils.fisher.get_stencil_noise, step h = 0.025) of
+# the physical w0, wa and roman_B1_8 columns of the CPL 3x2pt benchmark.
 #
-# The FKEM/SVD comparison sets both the clustering and galaxy-shear caps
-# to the same requested value, 150 or 200, for each engine. Otherwise a
-# changed galaxy-shear cap can contaminate the clustering-engine comparison.
-# The production state is restored after the measurements. At h = 0.025,
-# the w0 fourth-difference statistic reaches 0.00305 at cap 225. Halving
-# h gives 0.00110 at caps 150, 200 and 225, and quartering it gives
-# 0.00112 at cap 225. The 0.0035 absolute bound covers the combined
-# curvature and numerical contribution at the tested h; the separate
-# 10% cap-to-cap guard still checks for a hand-off jump.
-# Passing these diagnostics does not by itself establish Fisher convergence
-# with respect to endpoint, sampling density or step size.
+# At the stored fiducial, the hand-off check compares FKEM caps 150 and
+# 200 with the numerical bounds supplied below. Its one-sided fourth-
+# difference bound is a regression diagnostic, not a proof that a hand-off
+# contribution is absent. Smooth fourth-order curvature also contributes.
+#
+# The SVD comparison sets the same galaxy-shear FKEM cap in both runs:
+# only the galaxy-clustering engine changes. The measured fourth differences
+# must satisfy this project's relative margin and absolute floor. At
+# h = 0.025 the w0 fourth-difference statistic reached 0.00305 at cap
+# 225; halving h gave 0.00110 at caps 150, 200 and 225. The 0.0035
+# absolute bound covers the combined curvature and numerical
+# contribution at the tested h.
 #
 # To run (from the Cocoa/ folder, cocoa environment active,
 # start_cocoa.sh sourced):
 #
 #     python -m pytest ./projects/roman_real/tests/data_vector/test_nonlimber.py::TestNonLimberTolerance -s
 
-# The fiducial core-default versus zero-tolerance change uses the same
-# 0.1 covariance-distance guard as the other real-space projects.
-# The module docstring explains what this diagnostic does and does not test.
+def _ordinary_nonlimber_inputs(
+    example,  # path of the CPL benchmark relative to the project's tests folder
+    tatt,  # this comparison uses nonlinear alignment
+):
+    """Read the CPL 3x2pt fiducial at ordinary likelihood and CAMB settings."""
+    from cobaya.yaml import yaml_load_file
+
+    assert not tatt
+    path = Path(__file__).resolve().parents[1] / example
+    info = yaml_load_file(str(path))
+    point = info.pop("sampler")["evaluate"]["override"]
+    return info, point
+
+
+def _benchmark_nonlimber_settings():
+    """Return the non-Limber settings the 3x2pt benchmark runs with.
+
+    The focused non-Limber selection (nonlimber_settings_scan.py
+    --apply-selection) writes the chosen tolerances into the class yaml and
+    into this benchmark, so the expected values are read here, not written
+    as literals: a new default needs no edit of this file.
+
+    Returns:
+      ((gg tolerance, gs tolerance), lmax_nonlimber) of the benchmark's
+      likelihood block.
+    """
+    from cobaya.yaml import yaml_load_file
+
+    path = Path(__file__).resolve().parents[1] / "fisher_reference" / "3x2pt" / "benchmark.yaml"
+    block = yaml_load_file(str(path))["likelihood"]["roman_real.combo_3x2pt"]
+    tolerances = (block["nonlimber_tolerance_gg"], block["nonlimber_tolerance_gs"])
+    return tolerances, block["lmax_nonlimber"]
+
+
+_EXPECTED_TOLERANCES, _EXPECTED_LMAX_NONLIMBER = _benchmark_nonlimber_settings()
+
 TestNonLimberTolerance = u.nonlimber_tolerance_suite(
     u,
     name="TestNonLimberTolerance",
-    example="example2",
+    example="fisher_reference/3x2pt/benchmark.yaml",
     bias_parameter="roman_B1_8",
-    expected_defaults=(0.0, 0.0),
-    expected_lmax_nonlimber=225,
+    expected_defaults=_EXPECTED_TOLERANCES,
+    expected_lmax_nonlimber=_EXPECTED_LMAX_NONLIMBER,
+    evaluate_inputs=_ordinary_nonlimber_inputs,
+    interface=ci,
     change_bound=0.1,
     noise_bound=0.0035,
     handoff_margin=0.1,
@@ -307,33 +346,252 @@ TestWggScaleCut = u.w_gg_scale_cut_suite(
 )
 
 
+def test_focused_projection_tolerance():
+    """A broad disagreement is advisory and a focused value at the limit fails."""
+    import numpy as np
+    import pytest
+    from nonlimber_bias import check_focused_agreement
+
+    groups = np.repeat(["prior", "focused"], 25)
+    distances = np.zeros(len(groups))
+    distances[0] = 1.
+    check_focused_agreement(
+        distances=distances,
+        groups=groups,
+        limit=.2,
+    )
+    distances[-1] = .2
+    with pytest.raises(ValueError, match="strictly below"):
+        check_focused_agreement(
+            distances=distances,
+            groups=groups,
+            limit=.2,
+        )
+
+
+def test_svd_nonlinear_bias_white_noise_window():
+    """Split the SVD white-noise term at high k and recover ordinary clustering.
+
+    With nonzero quadratic bias, k_cut = 4 h/Mpc and the study's multipole
+    cap of 225, this projection samples spherical Bessel functions far above the
+    turning point in their argument. Check both the spectrum near the cap
+    and the angular correlation that sums all retained multipoles.
+    """
+    import numpy as np
+    from nonlimber_bias import configuration, model_at_center, prediction
+    from shared_test_units.projection_suites import W_GG_SCALE_CUT_PARTITION_RTOL
+
+    (
+        info,
+        center,
+        _,
+    ) = configuration(u, mode="svd16")
+    (
+        model,
+        ordinary,
+        _,
+    ) = model_at_center(
+        u=u,
+        ci=ci,
+        info=info,
+        center=center,
+    )
+    with model:
+        # Orders below 224 enter the Bessel table; 224–226 straddle the splice.
+        ells = np.array([
+            100.,
+            223.,
+            224.,
+            225.,
+            226.,
+        ])
+        for observable in ("spectrum", "angular correlation"):
+            pieces = []
+            for cut, keep_ir in (
+                (-1., 1),
+                (4., 1),
+                (4., 0),
+            ):
+                if observable == "spectrum":
+                    part, _ = ci.C_gg_kwindow_tomo_ells(
+                        kmax=cut,
+                        keep_ir=keep_ir,
+                        ells=ells,
+                    )
+                else:
+                    part = ci.w_gg_kwindow_tomo(kmax=cut, keep_ir=keep_ir)
+                assert np.isfinite(part).all(), observable
+                pieces.append(part)
+            (
+                full,
+                infrared,
+                ultraviolet,
+            ) = pieces
+            scale = np.abs(infrared) + np.abs(ultraviolet)
+            residual = np.abs(infrared + ultraviolet - full)
+            assert np.all(residual <= W_GG_SCALE_CUT_PARTITION_RTOL * scale), observable
+        np.testing.assert_array_equal(
+            ordinary,
+            prediction(
+                model=model,
+                ci=ci,
+                point=center,
+            ),
+        )
+
+
+
+def _settings_scan():
+    """Import nonlimber_settings_scan and undo its environment settings.
+
+    The module sets OpenMP, BLAS and Cobaya variables when it loads (it
+    is a run script); the environment is saved before the import and
+    written back after it, so the other tests of this process keep their
+    environment.
+    """
+    saved = dict(os.environ)
+    try:
+        import nonlimber_settings_scan
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+    return nonlimber_settings_scan
+
+
+def test_scan_reference_stability():
+    """Cap 800 is the reference; the cap-600 row must stay below 0.02 at every point."""
+    import numpy as np
+
+    scan = _settings_scan()
+    assert 800 == scan.REFERENCE_CAP and 600 == scan.STABILITY_CAP
+    assert 0.02 == scan.STABILITY_LIMIT
+    settings, reference_index = scan.build_settings(space="real")
+    assert {"cap": 800, "gg_tol": 0.0, "gs_tol": 0.0} == settings[reference_index]
+    # the two reference caps come last in the cheapest-first order
+    order = scan.selection_order(settings=settings)
+    caps = [settings[index]["cap"] for index in order[-2:]]
+    assert [600, 800] == caps
+    stability = settings.index({"cap": 600, "gg_tol": 0.0, "gs_tol": 0.0})
+    held = np.zeros(3, dtype=bool)
+    deltas = np.zeros((3, len(settings)))
+    deltas[:, stability] = [0.001, 0.019, 0.005]
+    passed, lines = scan.reference_stability(settings=settings, deltas=deltas, held=held)
+    assert passed and 1 == len(lines) and "passed" in lines[0]
+    # a value at the limit fails and names its point
+    deltas[1, stability] = 0.02
+    passed, lines = scan.reference_stability(settings=settings, deltas=deltas, held=held)
+    assert not passed and "FAILED at 1 of 3 points" in lines[0]
+    assert "point 2 of 3" in lines[1]
+
+
+def test_selected_settings_report(tmp_path):
+    """Report mode writes no yaml; --from-report applies it or refuses an edited file."""
+    from apply_selected_settings import apply_report, apply_settings
+
+    block = ("likelihood", "roman_real.combo_3x2pt")
+    camb = ("theory", "camb", "extra_args")
+    first = tmp_path / "first.yaml"
+    second = tmp_path / "second.yaml"
+    for path in (first, second):
+        path.write_text("theory:\n  camb:\n    extra_args:\n      kmax: 10.0\n"
+                        "likelihood:\n  roman_real.combo_3x2pt:\n"
+                        "    lmax_nonlimber: 225  # the cap\n")
+    original = first.read_text()
+    report = tmp_path / "recommended_settings.tsv"
+    for path in (first, second):
+        changes = apply_settings(path, block, {"lmax_nonlimber": 300}, "unit test",
+                                 report, False)
+        assert [("lmax_nonlimber", "225", "300")] == changes
+    # a CAMB row, as the w0wa selection reports it
+    changes = apply_settings(first, camb, {"kmax": 20.0}, "unit test", report, False)
+    assert [("kmax", "10.0", "20.0")] == changes
+    assert original == first.read_text()
+    assert original == second.read_text()
+    lines = report.read_text().splitlines()
+    assert "file\tblock\tkey\tcurrent\trecommended\tselection" == lines[0]
+    assert 4 == len(lines)
+    # an edit after the run: that file is refused and left as edited,
+    # the other file is written (both blocks)
+    edited = original.replace("225", "250")
+    second.write_text(edited)
+    made, refused = apply_report(report=report, change_log=tmp_path / "log.tsv")
+    assert [str(second)] == refused
+    assert edited == second.read_text()
+    assert 2 == len(made)
+    assert "lmax_nonlimber: 300  # the cap" in first.read_text()
+    assert "kmax: 20.0" in first.read_text()
+    # applying again: the yaml already holds every recommendation of
+    # first, which is not a refusal; second is still refused
+    made, refused = apply_report(report=report)
+    assert [] == made
+    assert [str(second)] == refused
+
+
+def test_bias_compare_caps():
+    """The study compares FKEM and SVD at the MCMC cap and at the scan caps 600 and 800."""
+    import numpy as np
+    import nonlimber_bias
+    from shared_test_units.nonlimber_bias import projection_distances
+
+    scan = _settings_scan()
+    assert (scan.STABILITY_CAP, scan.REFERENCE_CAP) == nonlimber_bias.SCAN_REFERENCE_CAPS
+    caps = nonlimber_bias.compare_caps()
+    assert caps == nonlimber_bias.study.compare_caps
+    assert nonlimber_bias.STUDY_CAP == nonlimber_bias.study.cap
+    assert nonlimber_bias.STUDY_CAP not in caps
+    assert caps[-2:] == (600, 800) and len(set(caps)) == len(caps)
+    if nonlimber_bias.selected_cap() not in (nonlimber_bias.STUDY_CAP, 600, 800):
+        assert nonlimber_bias.selected_cap() == caps[0]
+    # synthetic layout: shear, galaxy-shear and clustering blocks of two
+    sizes = (2, 2, 2)
+    base = np.ones((50, 6))
+    full = {}
+    for suffix, gs in (("", 0.0), ("_cap600", 0.1), ("_cap800", 0.2)):
+        for mode, gg in (("fkem", 0.0), ("svd5", 0.01), ("svd16", 0.01)):
+            vector = base.copy()
+            vector[:, 2:4] += gs
+            vector[:, 4:] += gg
+            full[mode + suffix] = vector
+    pairs, scores, records = projection_distances(
+        full=full,
+        sizes=sizes,
+        precision=np.eye(6),
+        compare_caps=(600, 800),
+    )
+    assert 15 == len(pairs) == len(scores)
+    np.testing.assert_allclose(records["fkem_cap800_svd16_cap800"]["focused_max"], 2e-4)
+    np.testing.assert_allclose(records["fkem_fkem_cap600"]["focused_max"], 0.02)
+
+
+def test_bias_cap_figures(tmp_path):
+    """Install publishes the per-cap figures; seeding never copies them."""
+    from shared_test_units.nonlimber_bias import STUDY_INSTALLED, install_study, seed_study
+
+    published = tmp_path / "published"
+    run = tmp_path / "run"
+    published.mkdir()
+    run.mkdir()
+    for name in ("fisher.npz", "bias_comparison_cap999.png"):
+        (published / name).write_text(name)
+    for name in (*STUDY_INSTALLED, "bias_comparison_cap600.png",
+                 "bias_comparison_cap600.pdf"):
+        (run / name).write_text(name)
+    install_study(output=run, published=published)
+    assert (published / "bias_comparison_cap600.pdf").is_file()
+    assert not (published / "bias_comparison_cap999.png").exists()
+    seed_study(output=tmp_path / "seeded", published=published)
+    seeded = sorted(path.name for path in (tmp_path / "seeded").iterdir())
+    assert ["fisher.npz"] == seeded
+
+
 if "__main__" == __name__:
     if "--bias-study" in sys.argv[1:]:
-        import cosmolike_roman_real_interface as ci
-        from shared_test_units.nonlimber_bias import BiasStudy, plot_windows
+        from nonlimber_bias import main
 
-        # The eight quadratic biases join the 33 sampled coordinates of the
-        # joint CPL example. Derivatives use the measured higher settings.
-        study = BiasStudy(
-            likelihood="roman_real.combo_3x2pt",
-            survey_name="Roman real",
-            linear_names=tuple(f"roman_B1_{i}" for i in range(1, 9)),
-            bias_names=tuple(f"roman_B2_{i}" for i in range(1, 9)),
-            dimension=41,
-            sampled_cpl=True,
-            amplitude=2.1,
-            cap=225,
-            radial=4,
-            fisher_integration=1,
-            sizes_getter="compute_data_vector_3x2pt_real_sizes",
-            fisher_camb={
-                "AccuracyBoost": 2.,
-                "k_per_logint": 50,
-                "kmax": 10,
-                "lens_potential_accuracy": 1.,
-            },
+        main(
+            u=u,
+            ci=ci,
+            argv=sys.argv[1:],
         )
-        study.main(u=u, ci=ci, argv=sys.argv[1:], windows_stage=study.windows_stage,
-                   plot_windows=plot_windows)
     else:
         unittest.main(verbosity=2)

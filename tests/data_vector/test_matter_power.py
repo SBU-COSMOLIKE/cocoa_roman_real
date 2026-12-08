@@ -46,7 +46,7 @@ import cocoa_test_utils as u
 TestBaryonAccuracyAdvisory = u.baryon_accuracy_suite(u)
 
 
-# Baryonic feedback drift tests BD1-BD7: frozen-vector pinning.
+# Baryonic feedback drift tests and the EMUL2 provider check.
 #
 # The class these tests live in is built by the shared factory
 # baryon_drift_suite (cosmolike_core/shared_test_units/suites.py), and what
@@ -64,16 +64,114 @@ TestBaryonAccuracyAdvisory = u.baryon_accuracy_suite(u)
 # fixed parameter points live in cocoa_test_utils.BARYON_METHODS and
 # BARYON_POINT_OVERRIDES.
 #
-# One evaluation per test: expect minutes per test. To run only this
+# The EMUL2 check uses an injected theory block to isolate how the likelihood
+# applies the factors to nonlinear power and handles an invalid result.
+#
+# One evaluation per drift test: expect minutes per test. To run only this
 # file (from the Cocoa/ folder, cocoa environment active,
 # start_cocoa.sh sourced):
 #
-#     python -m pytest ./projects/roman_real/tests/data_vector/test_matter_power.py::TestBaryonDrift
+#     python -m pytest ./projects/roman_real/tests/data_vector/test_matter_power.py -k "TestBaryonDrift or test_emul2_applies_external_baryon_suppression"
 
 # The factory builds the test class bound to this project's tables;
 # assigning it to the usual module-level name is what makes pytest
 # collect it here, under the original test class names.
 TestBaryonDrift = u.baryon_drift_suite(u)
+
+
+def test_emul2_applies_external_baryon_suppression():
+    """Check the Roman real space shear sampler with known nonlinear power ratios.
+
+    The test provider supplies unity or a ratio that varies across the
+    requested grid. At fixed cosmology the factor at a chosen node must
+    scale nonlinear power and leave linear power unchanged. A zero factor
+    must raise before CosmoLike's tables are updated.
+    """
+    import numpy as np
+    import pytest
+    from cobaya.model import get_model
+    from cobaya.theory import Theory
+    from cobaya.yaml import yaml_load_file
+    import cosmolike_roman_real_interface as ci
+
+    class FixedSuppression(Theory):
+        """Supply known power ratios on the grid requested by the likelihood."""
+
+        params = {"feedback_factor": None}
+
+        def must_provide(self, **requirements):
+            """Store the redshifts and wavenumbers passed by Cobaya."""
+            super().must_provide(**requirements)
+            self.grid = requirements["baryon_suppression"]
+
+        def get_can_provide(self):
+            """Advertise the product the likelihood reads."""
+            return ["baryon_suppression"]
+
+        def calculate(
+            self,
+            state,  # Cobaya state receiving the baryon-suppression table
+            want_derived=True,  # Cobaya derived-output request, unused here
+            **params_values_dict,  # sampled feedback_factor used to construct the table
+        ):
+            """Write the sampled factor's table into the Cobaya state."""
+            factor = params_values_dict["feedback_factor"]
+            rows = {}
+            k = self.grid["k"]
+            for z in self.grid["z"]:
+                if 1.0 == factor:
+                    rows[z] = np.ones_like(k)
+                else:
+                    rows[z] = factor * (1.0 + 0.005 * z + 0.02 * np.log10(k))
+            state["baryon_suppression"] = rows
+
+    project = Path(__file__).resolve().parents[2]
+    info = yaml_load_file(str(project / "EXAMPLE_EMUL2_EVALUATE1.yaml"))
+    point = info.pop("sampler")["evaluate"]["override"]
+    info.pop("output")
+    # the zero factor must reach pytest as a ValueError: Cobaya turns an
+    # error into a rejected point when stop_at_error is False, as this
+    # example ships it
+    info["stop_at_error"] = True
+    info["likelihood"]["roman_real.cosmic_shear"]["external_baryon_suppression"] = True
+    info["theory"]["fixed_suppression"] = {"external": FixedSuppression}
+    info["params"]["feedback_factor"] = {"prior": {"min": -0.5, "max": 1.5}}
+    point["feedback_factor"] = 1.0
+
+    with get_model(info) as model:
+        assert "camb" not in model.theory
+        likelihood = model.likelihood["roman_real.cosmic_shear"]
+        grid = likelihood.get_requirements()["baryon_suppression"]
+        redshift = grid["z"][25]
+        k_index = 987
+        # Convert the requested node to CosmoLike's (c/H0)^-1 units.
+        k = grid["k"][k_index] * 299792.458 / point["H0"]
+        a = 1.0 / (1.0 + redshift)
+        unity = model.logposterior(point, cached=False)
+        assert np.isfinite(unity.logpost)
+        linear = ci.p_lin(k=k, a=a)
+        nonlinear = ci.Pdelta(k=k, a=a)
+
+        point["feedback_factor"] = 0.8
+        suppressed = model.logposterior(point, cached=False)
+        assert np.isfinite(suppressed.logpost)
+        assert ci.p_lin(k=k, a=a) == linear
+        rows = model.provider.get_result("baryon_suppression")
+        expected = rows[redshift][k_index] * nonlinear
+        scaled_power = ci.Pdelta(k=k, a=a)
+        np.testing.assert_allclose(scaled_power, expected)
+        assert scaled_power != nonlinear
+        assert not np.array_equal(suppressed.loglikes, unity.loglikes)
+
+        point["feedback_factor"] = 0.0
+        with pytest.raises(ValueError, match="Invalid baryon suppression"):
+            model.logposterior(point, cached=False)
+        assert ci.Pdelta(k=k, a=a) == scaled_power
+
+        point["feedback_factor"] = 1.0
+        restored = model.logposterior(point, cached=False)
+        np.testing.assert_array_equal(restored.loglikes, unity.loglikes)
+        assert ci.Pdelta(k=k, a=a) == nonlinear
 
 
 # Unit test 19: the OpenMP race check with EuclidEmulator2 on.

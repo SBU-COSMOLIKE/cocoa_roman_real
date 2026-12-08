@@ -33,7 +33,7 @@
   ],
   "sha256": {
     "prior_25_joint.txt": "18dcefa1e550e16a9d2e495e2fa758e1b69064f85c510e7bd7ca67f97fb3ba90",
-    "focused_25_joint.txt": "ca189a76cd453c73e9ad02529dc709d18e0a26ab71738f246f9df469f1745af0"
+    "focused_25_joint.txt": "f8d0bc3d493e94752e98973829217ae928b6c413f5b6ef7d3335e56add852edc"
   },
   "benchmark_at_generation": {
     "file": "benchmark.yaml",
@@ -76,39 +76,46 @@
   },
   "focused": {
     "source": "focused_nuisance_25.npz",
-    "source_sha256": "905f04dab15576662e2c45f94c43b2c6dd22f359a9d35f60d9f28794bf2486d6",
+    "source_sha256": "462e1fd849effe604cb4a50ec223aa1fd26a6acf48a425a4dccd1f89560b7c16",
     "original_cosmology_table": "focused_25.txt",
-    "original_cosmology_table_sha256": "22b6ffccf834706a6d630cbe57c1f0a93b4456210bae6c12d3bb4fc771f4885f",
-    "origin_relative_to_project": "chains/fisher_reference_cap225_L0_20261203/shear/fisher/bounded_samples.npz",
-    "origin_sha256": "ea20b2d515b4b8ce851a91e1c0583ba119b9110e477d5c8a590a7ab0ab799d71",
-    "zero_based_origin_rows_in_table_order": [
-      247844,
-      294034,
-      97954,
-      183752,
-      233111,
-      284733,
-      48473,
-      188617,
-      128496,
-      495759,
-      403770,
-      476541,
-      32695,
-      55611,
-      95243,
-      343212,
-      112888,
-      331785,
-      124975,
-      99255,
-      96178,
-      424682,
-      317857,
-      79737,
-      28856
+    "original_cosmology_table_sha256": "6e58cd605eb9f8206f105622bbf1e94c88cb5ba75ad727e1dc55d0eb46dedef9",
+    "region": "reference.json center and bounded_covariance.txt",
+    "seed": 10137,
+    "proposal_indices": [
+      0,
+      2,
+      4,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      18,
+      20,
+      21,
+      22,
+      24,
+      36,
+      38,
+      47,
+      64,
+      78,
+      97,
+      112,
+      114,
+      125,
+      127
     ],
-    "method": "importance-weighted joint Gaussian adapted to finite bounds. Match the seven cosmology coordinates exactly to the published table and retain the complete row with its positive forecast weight.",
+    "rejected": {
+      "bounds": 29,
+      "duplicate": 0,
+      "group_full": 67,
+      "joint_95": 7,
+      "prior": 0
+    },
+    "method": "Shared draw_focused_rows: Gaussian proposals center + L g with L L^T the bounded covariance; 13 rows with r2 = g.g inside the joint 68% region and 12 between 68% and 95%. Proposals pass the Fisher bounds, the analysis box, omegabh2 < 0.035, the benchmark priors, the matched EMUL2 support and the CAMB sigma8 window.",
     "nla_fixed_columns": {
       "roman_A2_1": 0.0,
       "roman_A2_2": -1.51541,
@@ -119,6 +126,6 @@
       "roman_A2_2": -1.51541,
       "roman_BTA_1": 0.05
     },
-    "scope": "The native TATT test evaluates the response at the NLA-focused coordinates with three additional alignment parameters fixed."
+    "scope": "The native TATT response is evaluated on the NLA focused rows with its extra coefficients fixed. These points do not independently sample the TATT nuisance posterior."
   }
 }

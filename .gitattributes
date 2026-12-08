@@ -2,3 +2,4 @@
 *.emul filter=lfs diff=lfs merge=lfs -text
 *.h5 filter=lfs diff=lfs merge=lfs -text
 tests/studies/results/inverse_covariance.npz filter=lfs diff=lfs merge=lfs -text
+tests/data_vector/references/*.npz filter=lfs diff=lfs merge=lfs -text
