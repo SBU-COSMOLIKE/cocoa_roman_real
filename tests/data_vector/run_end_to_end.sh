@@ -77,8 +77,12 @@
 #   6  LCDM vs w0wa per probe: --preflight and --retime when their
 #      receipts no longer match the computation, then --run; the selected
 #      MCMC controls are reported (or written into the w0wa example
-#      yamls); then the LCDM baseline on the broad w0wa points (in report
-#      mode only when the example already holds the selection)
+#      yamls); then the CosmoLike postprocessing scan on the broad w0wa
+#      points (the native integration grid, CAMB at the MCMC setting; it
+#      reports a setting in both modes and installs its records into
+#      w0wa_accuracy/<probe>/); then the LCDM baseline on the broad w0wa
+#      points (in report mode only when the example already holds the
+#      selection)
 #   7  the quadratic-bias engine study: FKEM against SVD with free
 #      quadratic biases at the study cap 225, the MCMC cap and the
 #      non-Limber scan's caps 600 and 800 (installed into
@@ -126,7 +130,8 @@
 # with git diff and commit yourself.
 #
 # Reference store. The refined reference vectors (the w0wa high and finer
-# references, the level-7 references of the focused native selection, the
+# references, the two references of the w0wa CosmoLike postprocessing
+# scan, the level-7 references of the focused native selection, the
 # finer reference of the native scan, the reference rows of the
 # non-Limber scans and the finer grids of the cost diagnostic) are kept in
 # tests/data_vector/references/ (Git LFS; shared_test_units/
@@ -1187,6 +1192,9 @@ if begin_stage 6 "LCDM vs w0wa"; then
   # The recorded timings were measured at five threads: the thread count
   # is part of their identity. A stage has at most seven jobs.
   use_threads 5
+  # the unit test of the CosmoLike postprocessing choice (no model)
+  check "$python" -m pytest -q -p no:cacheprovider "$D/test_w0wa_accuracy.py" \
+    -k cosmolike_post_choice
   for probe in shear 3x2pt; do
     record="$D/w0wa_accuracy/$probe/results.json"
     example="projects/roman_real/mcmc/EXAMPLE_MCMC3.yaml"
@@ -1276,6 +1284,21 @@ EOF
     run_step apply "w0wa_apply_$probe" "$python" "$D/test_w0wa_accuracy.py" \
       --probe "$probe" --apply-selection --output "$w0wa_out" \
       --change-log "$settings_log" $apply_option
+    # The CosmoLike postprocessing scan: the native integration grid at the
+    # 25 broad points against a reference with raised integration, boosts
+    # and (3x2pt) non-Limber controls; CAMB and kmax_boltzmann stay at the
+    # MCMC setting everywhere. It reads
+    # the example yaml (written by w0wa_apply in apply mode) and reports a
+    # postprocessing setting only, so its records are installed in both
+    # modes. The dry run prints its settings without a model.
+    check --expect "cosmolike_postprocessing" "$python" "$D/test_w0wa_accuracy.py" \
+      --probe "$probe" --dry-run
+    needs "w0wa_run_$probe" "w0wa_apply_$probe"
+    run_step test "w0wa_cosmolike_post_$probe" run_mpi "$ranks" "$D/test_w0wa_accuracy.py" \
+      --probe "$probe" --cosmolike-postprocessing --mpi --output "$D/w0wa_accuracy" \
+      $recompute_option
+    writes "w0wa_cosmolike_post_$probe" "$D/w0wa_accuracy/$probe/cosmolike_postprocessing.txt" \
+      "$D/w0wa_accuracy/$probe/cosmolike_postprocessing.json"
     check "$python" "$D/score_w0wa_broad_baseline.py" --help
     # the baseline scores the example against the published w0wa record
     # (it checks that the example holds that selection, and writes into

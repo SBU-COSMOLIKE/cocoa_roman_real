@@ -97,7 +97,10 @@ them), and with --write-yamls writes them into the example yaml (--yaml
 PATH for another file), since the selection is the new MCMC default;
 --replay rebuilds the
 focused and broad banks from the certified reference and checks them
-against the committed banks (no model). The records go to
+against the committed banks (no model);
+--cosmolike-postprocessing runs the CosmoLike postprocessing scan at the
+broad points (cosmolike_post_settings; MPI allowed; it writes
+cosmolike_postprocessing.txt and .json and never a yaml). The records go to
 w0wa_accuracy/<probe>/ (--output); the evaluation files of --preflight,
 --retime and --run go to chains/w0wa_accuracy/<probe>/ (--work).
 
@@ -207,6 +210,13 @@ LCDM_START_KEYS = (
 # CAMB controls of the same LCDM examples (theory.camb.extra_args), the CAMB
 # part of the first candidate; also checked by verify_lcdm_start().
 LCDM_CAMB = {'AccuracyBoost': 1.05, 'k_per_logint': 10, 'kmax': 10}
+# The native reference pair of this project's test_accuracy.py, written as
+# (integration_accuracy, then the ss, gs and gg multipliers). The CosmoLike
+# postprocessing scan (--cosmolike-postprocessing) scores its candidates
+# against NATIVE_REFERENCE; NATIVE_FINER only reports the stability of that
+# reference.
+NATIVE_REFERENCE = (7, 4.0, 4.0, 4.0)
+NATIVE_FINER = (7, 8.0, 8.0, 8.0)
 
 
 def digest(path):
@@ -1563,6 +1573,373 @@ def postprocessing(probe, ladder, selected, points, broad_reference, broad_score
     return best, warning
 
 
+def native_helpers():
+    """Import the native integration grid and its ordering helpers.
+
+    The unit test runs without cocoa_test_utils, which otherwise puts the
+    cosmolike_core folder on sys.path; this function puts it there itself
+    (once), as figure_helpers() does.
+
+    Returns:
+      the module shared_test_units.projection_suites, whose
+      NATIVE_EXTENDED_CANDIDATES is the 20-setting grid of the native scan.
+    """
+    core = str(COCOA / 'external_modules/code/cosmolike_core')
+    if core not in sys.path:
+        sys.path.insert(0, core)
+    from shared_test_units import projection_suites
+    return projection_suites
+
+
+def cosmolike_post_settings(info, like, probe, finer):
+    """Build the settings of the CosmoLike postprocessing scan.
+
+    The scan repeats the native integration study of test_accuracy.py at
+    the broad w0wa points. Every setting starts from the MCMC setting of
+    the w0wa example (its resolved likelihood block and CAMB extra_args),
+    and CAMB computes the same thing in every candidate and in both
+    references.
+      - Candidates: the 20 settings of the native scan
+        (NATIVE_EXTENDED_CANDIDATES). Each changes only the integration
+        level and the ss, gs and gg multipliers of the MCMC setting.
+      - Reference: every CosmoLike control of NATIVE_NUMERICAL at its
+        value in finer (boosts, lmax and, for 3x2pt, the non-Limber cap
+        and early exits), the integration setting NATIVE_REFERENCE, and
+        kmax_boltzmann lowered so that the k range asked of CAMB,
+        kmax_boltzmann x accuracyboost, equals the MCMC one.
+      - Finer reference: the reference with NATIVE_FINER, for the
+        stability report only.
+
+    Arguments:
+      info = Cobaya input from configuration().
+      like = likelihood name from configuration().
+      probe = 'shear' or '3x2pt'.
+      finer = the finer setting of the w0wa ladder (candidates()).
+
+    Returns:
+      {'keys': the four integration keys, 'grid': list of (level, m_ss,
+       m_gs, m_gg) in the native row order, 'candidates': one setting per
+       grid row, 'mcmc', 'reference', 'finer_reference': settings
+       {'likelihood': dict, 'camb': dict}, 'floor': the MCMC integration
+       controls, level as absolute value}.
+    """
+    suites = native_helpers()
+    keys = suites.NATIVE_KEYS
+    mcmc = {'likelihood': deepcopy(info['likelihood'][like]),
+            'camb': deepcopy(info['theory']['camb']['extra_args'])}
+    # the likelihood asks CAMB for k up to kmax_boltzmann x accuracyboost
+    k_range = mcmc['likelihood']['kmax_boltzmann'] * mcmc['likelihood']['accuracyboost']
+    # the two references, then one candidate per grid row; the level is an
+    # integer and the multipliers are floats, as the yamls write them
+    settings = {}
+    for label, row in [('reference', NATIVE_REFERENCE), ('finer_reference', NATIVE_FINER)]:
+        setting = deepcopy(mcmc)
+        for key in NATIVE_NUMERICAL:
+            setting['likelihood'][key] = finer['likelihood'][key]
+        # the same CAMB request as the candidates under the raised boost
+        kmax = k_range / setting['likelihood']['accuracyboost']
+        if kmax * setting['likelihood']['accuracyboost'] != k_range:
+            raise ValueError(f'kmax_boltzmann {kmax} does not reproduce the MCMC k range')
+        setting['likelihood']['kmax_boltzmann'] = kmax
+        # a reference never loosens a control of the candidates: a larger
+        # value is stricter, except for the early-exit tolerances
+        for key in ('lmax', 'accuracyboost', 'internal_accuracyboost',
+                    'nonlimber_accuracyboost', 'pk_z_refinement', 'nonlimber_zmax',
+                    'lmax_nonlimber', 'nonlimber_tolerance_gg', 'nonlimber_tolerance_gs'):
+            value = setting['likelihood'][key]
+            loose = value > mcmc['likelihood'][key]
+            if not key.startswith('nonlimber_tolerance'):
+                loose = value < mcmc['likelihood'][key]
+            if loose:
+                raise ValueError(f'{label}: {key} = {value} is looser than the MCMC value '
+                                 f'{mcmc["likelihood"][key]}; raise it in finer')
+        setting['likelihood'][keys[0]] = int(row[0])
+        for index in range(1, len(keys)):
+            setting['likelihood'][keys[index]] = float(row[index])
+        settings[label] = setting
+    grid = []
+    candidates = []
+    for row in suites.NATIVE_EXTENDED_CANDIDATES:
+        grid.append(tuple(row))
+        setting = deepcopy(mcmc)
+        setting['likelihood'][keys[0]] = int(row[0])
+        for index in range(1, len(keys)):
+            setting['likelihood'][keys[index]] = float(row[index])
+        candidates.append(setting)
+    floor = [abs(int(mcmc['likelihood'][keys[0]]))]
+    for key in keys[1:]:
+        floor.append(float(mcmc['likelihood'][key]))
+    return {'keys': list(keys), 'grid': grid, 'candidates': candidates, 'mcmc': mcmc,
+            'reference': settings['reference'],
+            'finer_reference': settings['finer_reference'], 'floor': tuple(floor)}
+
+
+def cosmolike_post_choice(scores, grid, floor):
+    """Choose the CosmoLike postprocessing setting from the broad distances.
+
+    The rule of the native scan, for one likelihood:
+      1. A candidate is eligible when no control is below the MCMC floor
+         (the level compared as an absolute value).
+      2. The candidates are walked in the fixed order of the native scan:
+         fewest galaxy-rule, then shear-rule Gauss-Legendre nodes first
+         (projection_suites._native_selection_order). The choice is the
+         first eligible candidate with delta chi2 < LIMIT at every broad
+         row.
+      3. When none passes, the choice is the eligible candidate with the
+         smallest median delta chi2 (the earlier in the order on ties),
+         and a warning lists its failing rows. No integration setting of
+         the grid fixes those rows: another control limits them.
+    Timings never enter, so the same distances give the same choice.
+
+    Arguments:
+      scores = array (candidates, broad rows) of delta chi2, one row per
+               grid entry.
+      grid = list of (level, m_ss, m_gs, m_gg), one per candidate.
+      floor = the MCMC controls in the same order.
+
+    Returns:
+      (order, eligible, passes, chosen, warning): order = grid rows,
+      cheapest first; eligible and passes = one bool per grid row (steps
+      1 and 2); chosen = the chosen grid row; warning = '' when the
+      choice passes at every broad row.
+
+    Raises:
+      ValueError when no candidate reaches the floor or the shapes differ.
+    """
+    import numpy as np
+    suites = native_helpers()
+    scores = np.asarray(scores)
+    if scores.ndim != 2 or scores.shape[0] != len(grid):
+        raise ValueError('Require one row of distances per grid candidate')
+    order = suites._native_selection_order(candidates=grid)
+    eligible = []
+    passes = []
+    for row in range(len(grid)):
+        eligible.append(bool(suites._native_at_least_floor(setting=grid[row], floor=floor)))
+        passes.append(eligible[row] and bool(np.all(scores[row] < LIMIT)))
+    if not any(eligible):
+        raise ValueError(f'No candidate reaches the MCMC floor {floor}')
+    for row in order:
+        if passes[row]:
+            return order, eligible, passes, row, ''
+    chosen = None
+    for row in order:
+        if eligible[row] and (chosen is None
+                              or np.median(scores[row]) < np.median(scores[chosen])):
+            chosen = row
+    failing = []
+    for column in np.flatnonzero(scores[chosen] >= LIMIT):
+        failing.append(f'{int(column)}: {float(scores[chosen][column]):.3g}')
+    warning = (f'WARNING: no integration setting brings every broad row below '
+               f'{LIMIT:g}; postprocessing uses '
+               f'{suites._native_setting_text(setting=grid[chosen])} (smallest median), '
+               f'which still fails at broad rows (counted from 0, with delta chi2) '
+               f'{", ".join(failing)}; a control outside the integration grid limits them')
+    return order, eligible, passes, chosen, warning
+
+
+def cosmolike_post_scan(probe, like, scan, rows, store, work, mpi_comm=None, root=True):
+    """Evaluate the CosmoLike postprocessing scan at the broad rows.
+
+    The two references come from the project's reference store when an
+    entry with the same key exists (names test_w0wa_accuracy/<probe>/
+    <like>/post_reference and post_finer); otherwise they are evaluated
+    with the candidates and written into the store by rank 0.
+
+    Arguments:
+      probe = 'shear' or '3x2pt'.
+      like = likelihood name, from configuration().
+      scan = cosmolike_post_settings().
+      rows = the broad points (bank()['broad']).
+      store = the store context (reference_store.open_store).
+      work = folder of the evaluation files.
+      mpi_comm = MPI communicator, or None for serial execution.
+      root = True on MPI rank 0 (the only rank that prints and writes).
+
+    Returns:
+      the record (see main): per candidate the distances, their maximum,
+      median and count at or above LIMIT and the mean CosmoLike seconds
+      per evaluation; the choice of cosmolike_post_choice; the reference
+      stability (reference against the finer reference, no limit).
+    """
+    import numpy as np
+    from shared_test_units import reference_store
+    physics = provenance_support(probe)
+    references = {}
+    jobs = []
+    for label, setting in [('post_reference', scan['reference']),
+                           ('post_finer', scan['finer_reference'])]:
+        key = reference_store.reference_key(
+            context=store,
+            name=f'test_w0wa_accuracy/{probe}/{like}/{label}',
+            setting=setting,
+            points=rows,
+            physics_sha256=physics,
+        )
+        entry = reference_store.lookup(context=store, key=key)
+        references[label] = {'key': key, 'entry': entry}
+        if root:
+            print(f'reference {label} (broad rows): {key["reason"]}', flush=True)
+        if entry is None:
+            jobs.append({'probe': probe, 'setting': setting, 'rows': rows,
+                         'target': work / (label + '.npz')})
+    names = []
+    for row in range(len(scan['grid'])):
+        names.append(f'candidate_{row:02d}.npz')
+        jobs.append({'probe': probe, 'setting': scan['candidates'][row], 'rows': rows,
+                     'target': work / names[row]})
+    measured = evaluate_all(jobs, mpi_comm)
+    # output file name -> result, so each reference finds its job
+    results = {}
+    for index in range(len(jobs)):
+        results[jobs[index]['target'].name] = measured[index]
+    # the first candidate lends a stored reference its precision and mask
+    anchor = results[names[0]]
+    reference = reference_result(references['post_reference'],
+                                 results.get('post_reference.npz'), anchor, store, root)
+    refined = reference_result(references['post_finer'],
+                               results.get('post_finer.npz'), anchor, store, root)
+    stability = distances(reference, refined)
+    scores = []
+    seconds = []
+    for name in names:
+        scores.append(distances(results[name], reference))
+        # column 0 of costs is the CosmoLike time of each row
+        seconds.append(float(np.mean(results[name]['costs'][:, 0])))
+    scores = np.asarray(scores)
+    order, eligible, passes, chosen, warning = cosmolike_post_choice(
+        scores, scan['grid'], scan['floor'])
+    table = []
+    for row in range(len(scan['grid'])):
+        table.append({'integration': list(scan['grid'][row]),
+                      'max_delta_chi2': float(np.max(scores[row])),
+                      'median_delta_chi2': float(np.median(scores[row])),
+                      'failures': int(np.count_nonzero(scores[row] >= LIMIT)),
+                      'cosmolike_seconds': seconds[row],
+                      'eligible': eligible[row], 'passes': passes[row],
+                      'delta_chi2': scores[row].tolist()})
+    return {'probe': probe, 'keys': scan['keys'], 'threshold': LIMIT,
+            'points': rows, 'floor': list(scan['floor']), 'order': order,
+            'candidates': table, 'post': chosen,
+            'post_integration': list(scan['grid'][chosen]),
+            'post_controls': scan['candidates'][chosen], 'post_warning': warning,
+            'mcmc_controls': scan['mcmc'], 'reference_controls': scan['reference'],
+            'finer_controls': scan['finer_reference'],
+            'reference_integration': list(NATIVE_REFERENCE),
+            'finer_integration': list(NATIVE_FINER),
+            'reference_stability': stability.tolist(),
+            'omp_threads': int(os.environ['OMP_NUM_THREADS']),
+            'reference_store': store['used']}
+
+
+def cosmolike_post_lines(record):
+    """Return the text record of the CosmoLike postprocessing scan.
+
+    Arguments:
+      record = the record of cosmolike_post_scan().
+
+    Returns:
+      list of lines: '#' header lines (what was compared, the reference
+      and its stability, the store entries, the order, the floor and the
+      rule), one table row per candidate in the native row order, and the
+      choice with its warning.
+    """
+    import numpy as np
+    from shared_test_units import reference_store
+    suites = native_helpers()
+    keys = record['keys']
+    text = suites._native_setting_text
+
+    def changed(setting):
+        # 'key value' of every control that differs from the MCMC setting
+        words = []
+        for block in ('likelihood', 'camb'):
+            for key in sorted(setting[block]):
+                if setting[block][key] != record['mcmc_controls'][block].get(key):
+                    words.append(f'{key} {setting[block][key]}')
+        return ', '.join(words)
+
+    stability = np.asarray(record['reference_stability'])
+    k_range = (record['mcmc_controls']['likelihood']['kmax_boltzmann']
+               * record['mcmc_controls']['likelihood']['accuracyboost'])
+    lines = [
+        f'# {PROJECT.name} w0wa CosmoLike postprocessing scan, {record["probe"]}: the '
+        f'native integration candidates at the {len(record["points"])} broad w0wa points, '
+        'scored against the reference',
+        f'# reference: {changed(record["reference_controls"])}; every other control '
+        'and CAMB at the MCMC setting of the w0wa example (in every candidate too)',
+        '# the k range asked of CAMB, kmax_boltzmann x accuracyboost, is '
+        f'{k_range:g} in every candidate and in both references (kmax_boltzmann is '
+        'lowered where accuracyboost is raised), so CAMB computes the same in all',
+        '# reference stability (report only, no limit): the reference against '
+        f'{text(setting=record["finer_integration"])}: maximum delta chi2 '
+        f'{float(np.max(stability)):.6g}, median {float(np.median(stability)):.6g}',
+        '# reference stability per broad row: '
+        + ' '.join(f'{value:.6g}' for value in stability),
+    ]
+    for line in reference_store.usage_lines(context={'used': record['reference_store']}):
+        lines.append('# ' + line)
+    grid = [row['integration'] for row in record['candidates']]
+    lines += [
+        '# selection order, fewest galaxy-rule then shear-rule Gauss-Legendre nodes '
+        'first: ' + ' '.join(text(setting=grid[row]) for row in record['order']),
+        f'# MCMC floor, the integration controls of the w0wa example (level as absolute '
+        f'value): {text(setting=record["floor"])}; a candidate below it in any control '
+        'is not eligible',
+        f'# rule: the first eligible candidate of the selection order with delta chi2 < '
+        f'{record["threshold"]:g} at every broad point; if none passes, the eligible '
+        'candidate with the smallest median delta chi2, with a warning',
+        '# time_s = mean CosmoLike time per evaluation over the broad points '
+        f'({record["omp_threads"]} OpenMP threads; MPI ranks share the machine); '
+        'for information only, the rule never reads it',
+        '# ' + ' '.join(keys) + ' max_delta_chi2 median_delta_chi2 '
+        f'points_ge_{record["threshold"]:g} time_s eligible passes selected',
+    ]
+    for index, row in enumerate(record['candidates']):
+        values = [f'{float(value):g}' for value in row['integration']]
+        values += [f'{row["max_delta_chi2"]:.6g}', f'{row["median_delta_chi2"]:.6g}',
+                   str(row['failures']), f'{row["cosmolike_seconds"]:.6g}',
+                   str(int(row['eligible'])), str(int(row['passes'])),
+                   str(int(index == record['post']))]
+        lines.append(' '.join(values))
+    lines.append(f'# selected: {text(setting=record["post_integration"])}')
+    if record['post_warning']:
+        lines.append('# ' + record['post_warning'])
+    return lines
+
+
+def test_cosmolike_post_choice():
+    """The postprocessing choice: node order, MCMC floor, smallest-median fallback."""
+    import numpy as np
+    import pytest
+    # level 1; MCMC (0,1,1,1); shear multiplier 4; shear multiplier 0.5
+    grid = [(1, 1.0, 1.0, 1.0), (0, 1.0, 1.0, 1.0), (0, 4.0, 1.0, 1.0),
+            (0, 0.5, 1.0, 1.0)]
+    floor = (0, 1.0, 1.0, 1.0)
+    scores = np.array([[0.01, 0.01, 0.01],
+                       [0.5, 0.01, 0.01],
+                       [0.1, 0.1, 0.1],
+                       [0.0, 0.0, 0.0]])
+    order, eligible, passes, chosen, warning = cosmolike_post_choice(scores, grid, floor)
+    # equal galaxy-rule nodes at level 0, so the shear nodes order them;
+    # level 1 doubles the galaxy-rule nodes and comes last
+    assert [3, 1, 2, 0] == order
+    # the shear multiplier 0.5 is below the floor: never chosen
+    assert [True, True, True, False] == eligible
+    assert [True, False, True, False] == passes
+    assert 2 == chosen and '' == warning
+    # no candidate passes: the smallest median, the earlier on a tie (rows
+    # 1 and 2 have the median 0.05; row 1 comes first in the order)
+    scores[0] = [0.3, 0.3, 0.01]
+    scores[1] = [0.5, 0.05, 0.05]
+    scores[2] = [0.3, 0.05, 0.05]
+    order, eligible, passes, chosen, warning = cosmolike_post_choice(scores, grid, floor)
+    assert 1 == chosen and not any(passes)
+    assert warning.startswith('WARNING') and '0: 0.5' in warning
+    with pytest.raises(ValueError):
+        cosmolike_post_choice(scores, grid, (8, 1.0, 1.0, 1.0))
+
+
 def lcdm_record():
     """Build a plot record of the saved LCDM 3x2pt accuracy scores.
 
@@ -1959,10 +2336,11 @@ def main():
     Order of the work: the worker mode returns at once; then the MPI and
     thread checks; --plot, --points and --validate-production return early;
     otherwise the configuration, the ladder, the LCDM start check, the point
-    banks and the provenance are prepared, and --preflight, --retime or
-    --run follows. --run requires the preflight receipt and timing.json of
-    the same computation identity (committed or not; a warning names a
-    file that differs from the last commit). --check-receipts prints
+    banks and the provenance are prepared, and --cosmolike-postprocessing
+    (no receipt needed), --preflight, --retime or --run follows. --run
+    requires the preflight receipt and timing.json of the same computation
+    identity (committed or not; a warning names a file that differs from
+    the last commit). --check-receipts prints
     whether each receipt matches the current computation and returns.
 
     Returns:
@@ -1978,13 +2356,14 @@ def main():
     modes = parser.add_mutually_exclusive_group(required=True)
     for option in ('dry-run', 'preflight', 'points', 'retime', 'run', 'plot',
                    'validate-production', 'apply-selection', 'replay',
-                   'check-receipts'):
+                   'check-receipts', 'cosmolike-postprocessing'):
         modes.add_argument('--' + option, action='store_true')
     modes.add_argument('--worker', type=Path)
     parser.add_argument('--output', type=Path, default=OUTPUT)
     parser.add_argument('--work', type=Path, default=WORK,
-                        help='Folder of the evaluation files of --preflight, --retime '
-                             'and --run (default chains/w0wa_accuracy, outside git)')
+                        help='Folder of the evaluation files of --preflight, --retime, '
+                             '--run and --cosmolike-postprocessing (default '
+                             'chains/w0wa_accuracy, outside git)')
     parser.add_argument('--fisher-input', type=Path)
     parser.add_argument('--lcdm-record', type=Path)
     parser.add_argument('--lcdm-example', type=Path, default=None,
@@ -2006,11 +2385,13 @@ def main():
                         help='--apply-selection: write the yaml (default: report '
                              'the changes only)')
     parser.add_argument('--recompute-references', action='store_true',
-                        help='--run: compute the high and finer references again '
-                             'and rewrite their entries of the reference store')
+                        help='--run and --cosmolike-postprocessing: compute their '
+                             'references again and rewrite their entries of the '
+                             'reference store')
     args = parser.parse_args()
-    if args.recompute_references and not args.run:
-        parser.error('--recompute-references belongs to --run')
+    if args.recompute_references and not (args.run or args.cosmolike_postprocessing):
+        parser.error('--recompute-references belongs to --run and '
+                     '--cosmolike-postprocessing')
     if args.write_yamls and not args.apply_selection:
         parser.error('--write-yamls belongs to --apply-selection')
     # A worker process evaluates one request and never touches MPI; it can
@@ -2028,8 +2409,9 @@ def main():
         launched = max(launched, int(os.environ.get(key, '1')))
     if mpi_comm is None and 1 < launched:
         parser.error('Use --mpi when the script runs under mpirun')
-    if args.mpi and not (args.preflight or args.run):
-        parser.error('--mpi splits only --preflight and --run; --retime runs in one '
+    if args.mpi and not (args.preflight or args.run or args.cosmolike_postprocessing):
+        parser.error('--mpi splits only --preflight, --run and '
+                     '--cosmolike-postprocessing; --retime runs in one '
                      'process so no other rank shares the machine while the '
                      'times are measured')
     if args.plot:
@@ -2117,11 +2499,34 @@ def main():
     lcdm_start = verify_lcdm_start(args.probe, args.lcdm_example)
     if args.dry_run:
         print(json.dumps({'configuration': info, 'candidates': ladder, 'finer': finer,
-                          'frozen_lcdm_start': lcdm_start},
+                          'frozen_lcdm_start': lcdm_start,
+                          'cosmolike_postprocessing': cosmolike_post_settings(
+                              info, like, args.probe, finer)},
                          indent=2, default=str))
         return
     points = bank(args.probe, info)
     source = provenance(args.probe, info, ladder, finer)
+    if args.cosmolike_postprocessing:
+        # The scan reports a postprocessing setting and never writes a yaml.
+        # Its references are reused from the store when their key matches.
+        from shared_test_units import reference_store
+        store = reference_store.open_store(tests_dir=TESTS, producer=SCRIPT,
+                                           recompute=args.recompute_references)
+        work = args.work.resolve() / args.probe / 'cosmolike_postprocessing'
+        work.mkdir(parents=True, exist_ok=True)
+        record = cosmolike_post_scan(args.probe, like,
+                                     cosmolike_post_settings(info, like, args.probe, finer),
+                                     points['broad'], store, work, mpi_comm, root)
+        record['provenance'] = source
+        if root:
+            out = args.output.resolve() / args.probe
+            out.mkdir(parents=True, exist_ok=True)
+            (out / 'cosmolike_postprocessing.json').write_text(
+                json.dumps(record, indent=2) + '\n')
+            text = '\n'.join(cosmolike_post_lines(record)) + '\n'
+            (out / 'cosmolike_postprocessing.txt').write_text(text)
+            print(text, flush=True)
+        return
     if args.preflight:
         runtime = runtime_preflight(args.probe, ladder, finer, points,
                                     args.work.resolve() / args.probe / 'preflight',
