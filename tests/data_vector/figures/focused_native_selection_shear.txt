@@ -1,0 +1,16 @@
+# focused native selection: shear; keys integration_accuracy, integration_accuracy_ss, integration_accuracy_gs, integration_accuracy_gg
+# rule: walk the candidates in the node-count order (_native_selection_order) and select the first with delta chi2 < 0.2 at every focused point of every family, against the reference and against the finer reference
+# reference (7,4,4,4); finer (7,8,8,8)
+# focused_nuisance_25.npz pin ab80689b89dca30e093613c1ff8c45c74fd7141e2724e33ccf05066592d4d3f0
+# MCMC setting before the selection: (0,1,1,1)
+# node-count order: (0,1,1,1) (0,2,1,1) (0,4,1,1) (0,8,1,1) (0,1,2,2) (1,1,1,1) (0,4,2,2) (0,8,2,2) (0,16,2,2) (0,1,4,2) (0,2,4,2) (0,1,4,4) (1,1,2,2) (2,1,1,1) (3,1,1,1) (4,1,1,1) (5,1,1,1) (6,1,1,1) (7,1,1,1) (7,3,3,3)
+# reference to finer, largest delta chi2: shear_nla 5.92685e-13
+# reference to finer, largest delta chi2: shear_tatt 5.92883e-13
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_4_4_4_-fcf685f75b0465b1.npz recomputed key fcf685f75b0465b1c0a4d48caca49a6ac885acb53afc566f33f79bcb543ed85a (setting f593f9ff5e29c0db, points 210bc6f76af55342, identity 121d031252882c56; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_8_8_8_-17d8118ff7e534fa.npz recomputed key 17d8118ff7e534fa6f685afeabdb60a83e53c982c1beded95190210599e9abcb (setting 9d1283fd16dcb7be, points 210bc6f76af55342, identity 121d031252882c56; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_4_4_4_-82f1b3f7bf26cc27.npz recomputed key 82f1b3f7bf26cc27ad6135fc46b9dcb2b9120cd6666cd5063f4ff502db16395d (setting 89166a31f36b4eef, points 1591cda84d89f0a0, identity 121d031252882c56; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_8_8_8_-f8f63309f5712194.npz recomputed key f8f63309f571219414afdb109f10b909e63a337763d243f7e14d5197f00a17de (setting b3b46011e86a1743, points 1591cda84d89f0a0, identity 121d031252882c56; no stored entry with this key)
+# level m_ss m_gs m_gg family max_to_reference max_to_finer worst_fisher_row passes
+0 1 1 1 shear_nla 0.000230626 0.000230627 8 yes
+0 1 1 1 shear_tatt 0.000230619 0.000230621 8 yes
+# selected MCMC setting: (0,1,1,1)

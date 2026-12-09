@@ -1,0 +1,17 @@
+# physics={'halofit_version': 'mead2020', 'HMCode_logT_AGN': None, 'nnu': 3.046, 'standard_neutrino_neff': 3.046}
+# Same selected stencil columns and full ordinary Fisher at every setting.
+# Unmeasured higher-accuracy contributions are unknown.
+# One block per FoM target; the verdict compares the last two settings (relative tolerance 0.01).
+target	pair	setting	stage	likelihood_accuracyboost	integration_accuracy	nonlimber_accuracyboost	CAMB_AccuracyBoost	k_per_logint	estimated_FoM_over_ordinary	estimated_fractional_change_from_previous	verdict	numerical_settings_file
+w0_wa	w,w0pwa	Default	default_accuracy	1.0	0	4.0	1.05	10	1	0	-	numerical_settings.txt
+w0_wa	w,w0pwa	Higher	refined_accuracy	2.0	1	4	2.0	50	0.99957049250716401	-0.00042950749283598988	-	refined_accuracy/numerical_settings.txt
+w0_wa	w,w0pwa	Highest	confirmation_accuracy	3.0	2	4	3.0	75	0.99949396161616888	-7.6563775710525306e-05	-	confirmation_accuracy/numerical_settings.txt
+w0_wa	w,w0pwa	Highest+1	top_accuracy	4.0	3	4	4.0	100	0.9994937171181808	-2.44621776057663e-07	passed	top_accuracy/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Default	default_accuracy	1.0	0	4.0	1.05	10	1	0	-	numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Higher	refined_accuracy	2.0	1	4	2.0	50	0.99968424326588279	-0.00031575673411721183	-	refined_accuracy/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Highest	confirmation_accuracy	3.0	2	4	3.0	75	0.99964592923202245	-3.8326135595734279e-05	-	confirmation_accuracy/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Highest+1	top_accuracy	4.0	3	4	4.0	100	0.99964181756536752	-4.1131229915336576e-06	passed	top_accuracy/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Default	default_accuracy	1.0	0	4.0	1.05	10	1	0	-	numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Higher	refined_accuracy	2.0	1	4	2.0	50	0.99982074107915342	-0.00017925892084658113	-	refined_accuracy/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Highest	confirmation_accuracy	3.0	2	4	3.0	75	0.99979577348964199	-2.4972065977069136e-05	-	confirmation_accuracy/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Highest+1	top_accuracy	4.0	3	4	4.0	100	0.99979457524571236	-1.1984886928440019e-06	passed	top_accuracy/numerical_settings.txt

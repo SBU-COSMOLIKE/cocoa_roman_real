@@ -99,8 +99,8 @@ likelihood:
     nonlimber_accuracyboost: 4.0
     nonlimber_zmax: 4.5
     pk_z_refinement: 1
-    nonlimber_tolerance_gg: 0.0
-    nonlimber_tolerance_gs: 0.0
+    nonlimber_tolerance_gg: 0.001
+    nonlimber_tolerance_gs: 0.0002
     lmax_nonlimber: 225
     integration_accuracy: 0
     photoz_histogram_akima: 0

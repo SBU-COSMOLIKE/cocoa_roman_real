@@ -84,7 +84,7 @@
   },
   "focused": {
     "source": "focused_nuisance_25.npz",
-    "source_sha256": "31913380cd548925083c2d4382622ca102d99b2612a0d61cee190ee5e24e8338",
+    "source_sha256": "fc4c2aaa325100f166069e668b4e1a52ee529c82d82be6e4ed43b6d400422b1b",
     "original_cosmology_table": "focused_25.txt",
     "original_cosmology_table_sha256": "f74e862ccf84a1efdb1515be2ea226792031523ffce2d0bad0a1745d6c9f95bf",
     "region": "reference.json center and bounded_covariance.txt",

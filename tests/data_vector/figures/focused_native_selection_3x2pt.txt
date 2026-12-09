@@ -1,0 +1,16 @@
+# focused native selection: 3x2pt; keys integration_accuracy, integration_accuracy_ss, integration_accuracy_gs, integration_accuracy_gg
+# rule: walk the candidates in the node-count order (_native_selection_order) and select the first with delta chi2 < 0.2 at every focused point of every family, against the reference and against the finer reference
+# reference (7,4,4,4); finer (7,8,8,8)
+# focused_nuisance_25.npz pin 92f20c353c175e65e691290384e87047333e1e3614798d3e48b7b967aecccdb4
+# MCMC setting before the selection: (0,1,1,1)
+# node-count order: (0,1,1,1) (0,2,1,1) (0,4,1,1) (0,8,1,1) (0,1,2,2) (1,1,1,1) (0,4,2,2) (0,8,2,2) (0,16,2,2) (0,1,4,2) (0,2,4,2) (0,1,4,4) (1,1,2,2) (2,1,1,1) (3,1,1,1) (4,1,1,1) (5,1,1,1) (6,1,1,1) (7,1,1,1) (7,3,3,3)
+# reference to finer, largest delta chi2: 3x2pt_nla 1.09634e-11
+# reference to finer, largest delta chi2: 3x2pt_tatt 1.09638e-11
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_4_4_4_-d4933bd263f29df4.npz recomputed key d4933bd263f29df423cc23b43b4ff0035d7d9fab7f9c18cf9167934f029456e6 (setting abc7dd71a1283fa0, points 741c609807d8ef51, identity 9b0a4cc6cdc38c0a; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_8_8_8_-41e50b4a950900d7.npz recomputed key 41e50b4a950900d7547c73fb3fa773120045ff17fe743bd4d1f7bf613a94c37d (setting b01a6b3029693380, points 741c609807d8ef51, identity 9b0a4cc6cdc38c0a; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_4_4_4_-a9ad76c6e2a12463.npz recomputed key a9ad76c6e2a124638a1e96ac5bcb21112bdbb46aa157f17f513f68e9b59e613e (setting 9ddff0e2f1e92d81, points 5a012e5ae4014f8c, identity 9b0a4cc6cdc38c0a; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_8_8_8_-6012862c2e359d75.npz recomputed key 6012862c2e359d75448780f1c28584a2a1ae9fbca54435850c411ced6041e292 (setting b0fb9dc9c8171b0d, points 5a012e5ae4014f8c, identity 9b0a4cc6cdc38c0a; no stored entry with this key)
+# level m_ss m_gs m_gg family max_to_reference max_to_finer worst_fisher_row passes
+0 1 1 1 3x2pt_nla 0.00415386 0.00415385 10 yes
+0 1 1 1 3x2pt_tatt 0.00415371 0.0041537 10 yes
+# selected MCMC setting: (0,1,1,1)

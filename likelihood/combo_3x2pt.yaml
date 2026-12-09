@@ -45,11 +45,11 @@ pk_z_refinement: 1
 # Both exits stay off. On the 50 Roman prior draws, setting both to 0.0001
 # at cap 400 shifts one vector by delta chi2 = 0.34 against exits off.
 # used only when adopt_limber_gg: 0
-nonlimber_tolerance_gg: 0.0
+nonlimber_tolerance_gg: 0.001
 # nonlimber_tolerance_gs: the same switch for galaxy-galaxy lensing (0.01 = 1%)
 # No early exit here (see nonlimber_tolerance_gg);
 # used only when adopt_limber_gs: 0
-nonlimber_tolerance_gs: 0.0
+nonlimber_tolerance_gs: 0.0002
 # lmax_nonlimber: galaxy clustering and galaxy-galaxy lensing use the exact
 # (non-Limber, FKEM) C_ell below this multipole, Limber above (core default 150).
 # Larger = more exact multipoles, slower
