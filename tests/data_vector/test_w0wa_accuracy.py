@@ -1591,22 +1591,68 @@ def native_helpers():
     return projection_suites
 
 
+def post_rung(mcmc, changes):
+    """Return the MCMC setting with some CosmoLike controls changed.
+
+    The likelihood asks CAMB for k up to kmax_boltzmann x accuracyboost.
+    kmax_boltzmann is set to the MCMC k range divided by the new
+    accuracyboost, so a raised boost leaves the CAMB request, and what
+    CAMB computes, the same as in the MCMC setting.
+
+    Arguments:
+      mcmc = the MCMC setting {'likelihood': dict, 'camb': dict}.
+      changes = {likelihood key: value} to apply.
+
+    Returns:
+      a new setting.
+
+    Raises:
+      ValueError when the new kmax_boltzmann does not give back the MCMC
+      k range exactly.
+    """
+    setting = deepcopy(mcmc)
+    setting['likelihood'].update(changes)
+    k_range = mcmc['likelihood']['kmax_boltzmann'] * mcmc['likelihood']['accuracyboost']
+    kmax = k_range / setting['likelihood']['accuracyboost']
+    if kmax * setting['likelihood']['accuracyboost'] != k_range:
+        raise ValueError(f'kmax_boltzmann {kmax} does not reproduce the MCMC k range')
+    setting['likelihood']['kmax_boltzmann'] = kmax
+    return setting
+
+
+def set_integration(setting, row):
+    """Write one integration setting (level, m_ss, m_gs, m_gg) into a setting.
+
+    The level is an integer and the multipliers are floats, as the yamls
+    write them. The setting is changed in place.
+    """
+    keys = native_helpers().NATIVE_KEYS
+    setting['likelihood'][keys[0]] = int(row[0])
+    for index in range(1, len(keys)):
+        setting['likelihood'][keys[index]] = float(row[index])
+
+
 def cosmolike_post_settings(info, like, probe, finer):
     """Build the settings of the CosmoLike postprocessing scan.
 
     The scan repeats the native integration study of test_accuracy.py at
     the broad w0wa points. Every setting starts from the MCMC setting of
     the w0wa example (its resolved likelihood block and CAMB extra_args),
-    and CAMB computes the same thing in every candidate and in both
-    references.
-      - Candidates: the 20 settings of the native scan
+    and CAMB computes the same thing in every row and in both references
+    (post_rung keeps kmax_boltzmann x accuracyboost).
+      - Grid rows: the 20 settings of the native scan
         (NATIVE_EXTENDED_CANDIDATES). Each changes only the integration
         level and the ss, gs and gg multipliers of the MCMC setting.
+      - Rungs, after the grid rows in this fixed order: accuracyboost 2,
+        accuracyboost of finer (3), internal_accuracyboost of finer (2),
+        lmax of finer (200000), then the three of finer together. Each
+        rung keeps the MCMC integration setting and, for 3x2pt, the MCMC
+        non-Limber cap and early exits. cosmolike_post_scan adds one last
+        rung: the three together with the grid setting the grid rows
+        choose.
       - Reference: every CosmoLike control of NATIVE_NUMERICAL at its
         value in finer (boosts, lmax and, for 3x2pt, the non-Limber cap
-        and early exits), the integration setting NATIVE_REFERENCE, and
-        kmax_boltzmann lowered so that the k range asked of CAMB,
-        kmax_boltzmann x accuracyboost, equals the MCMC one.
+        and early exits) and the integration setting NATIVE_REFERENCE.
       - Finer reference: the reference with NATIVE_FINER, for the
         stability report only.
 
@@ -1619,28 +1665,22 @@ def cosmolike_post_settings(info, like, probe, finer):
     Returns:
       {'keys': the four integration keys, 'grid': list of (level, m_ss,
        m_gs, m_gg) in the native row order, 'candidates': one setting per
-       grid row, 'mcmc', 'reference', 'finer_reference': settings
-       {'likelihood': dict, 'camb': dict}, 'floor': the MCMC integration
-       controls, level as absolute value}.
+       grid row, 'rungs': list of (label, setting) in the rung order,
+       'combined': (label, setting) of the three controls together, the
+       base of the last rung, 'mcmc', 'reference', 'finer_reference':
+       settings {'likelihood': dict, 'camb': dict}, 'floor': the MCMC
+       integration controls, level as absolute value}.
     """
     suites = native_helpers()
     keys = suites.NATIVE_KEYS
     mcmc = {'likelihood': deepcopy(info['likelihood'][like]),
             'camb': deepcopy(info['theory']['camb']['extra_args'])}
-    # the likelihood asks CAMB for k up to kmax_boltzmann x accuracyboost
-    k_range = mcmc['likelihood']['kmax_boltzmann'] * mcmc['likelihood']['accuracyboost']
-    # the two references, then one candidate per grid row; the level is an
-    # integer and the multipliers are floats, as the yamls write them
+    raised = {}
+    for key in NATIVE_NUMERICAL:
+        raised[key] = finer['likelihood'][key]
     settings = {}
     for label, row in [('reference', NATIVE_REFERENCE), ('finer_reference', NATIVE_FINER)]:
-        setting = deepcopy(mcmc)
-        for key in NATIVE_NUMERICAL:
-            setting['likelihood'][key] = finer['likelihood'][key]
-        # the same CAMB request as the candidates under the raised boost
-        kmax = k_range / setting['likelihood']['accuracyboost']
-        if kmax * setting['likelihood']['accuracyboost'] != k_range:
-            raise ValueError(f'kmax_boltzmann {kmax} does not reproduce the MCMC k range')
-        setting['likelihood']['kmax_boltzmann'] = kmax
+        setting = post_rung(mcmc, raised)
         # a reference never loosens a control of the candidates: a larger
         # value is stricter, except for the early-exit tolerances
         for key in ('lmax', 'accuracyboost', 'internal_accuracyboost',
@@ -1653,72 +1693,109 @@ def cosmolike_post_settings(info, like, probe, finer):
             if loose:
                 raise ValueError(f'{label}: {key} = {value} is looser than the MCMC value '
                                  f'{mcmc["likelihood"][key]}; raise it in finer')
-        setting['likelihood'][keys[0]] = int(row[0])
-        for index in range(1, len(keys)):
-            setting['likelihood'][keys[index]] = float(row[index])
+        set_integration(setting, row)
         settings[label] = setting
     grid = []
     candidates = []
     for row in suites.NATIVE_EXTENDED_CANDIDATES:
         grid.append(tuple(row))
         setting = deepcopy(mcmc)
-        setting['likelihood'][keys[0]] = int(row[0])
-        for index in range(1, len(keys)):
-            setting['likelihood'][keys[index]] = float(row[index])
+        set_integration(setting, row)
         candidates.append(setting)
+    # the single-control rungs, then the three controls of finer together;
+    # a label lists the changed controls as key=value joined by '+'
+    combined = {}
+    for key in ('accuracyboost', 'internal_accuracyboost', 'lmax'):
+        combined[key] = finer['likelihood'][key]
+    rungs = []
+    for changes in [{'accuracyboost': 2},
+                    {'accuracyboost': combined['accuracyboost']},
+                    {'internal_accuracyboost': combined['internal_accuracyboost']},
+                    {'lmax': combined['lmax']},
+                    combined]:
+        label = '+'.join(f'{key}={value}' for key, value in changes.items())
+        rungs.append((label, post_rung(mcmc, changes)))
+    # no rung is stricter than the reference it is scored against: a larger
+    # value is stricter, except for the early-exit tolerances
+    for label, setting in rungs:
+        for key in ('lmax', 'accuracyboost', 'internal_accuracyboost',
+                    'nonlimber_accuracyboost', 'pk_z_refinement', 'nonlimber_zmax',
+                    'lmax_nonlimber', 'nonlimber_tolerance_gg', 'nonlimber_tolerance_gs'):
+            value = setting['likelihood'][key]
+            limit = settings['reference']['likelihood'][key]
+            strict = value < limit
+            if not key.startswith('nonlimber_tolerance'):
+                strict = value > limit
+            if strict:
+                raise ValueError(f'rung {label}: {key} = {value} is stricter than the '
+                                 f'reference value {limit}; raise it in finer')
     floor = [abs(int(mcmc['likelihood'][keys[0]]))]
     for key in keys[1:]:
         floor.append(float(mcmc['likelihood'][key]))
-    return {'keys': list(keys), 'grid': grid, 'candidates': candidates, 'mcmc': mcmc,
+    return {'keys': list(keys), 'grid': grid, 'candidates': candidates,
+            'rungs': rungs, 'combined': rungs[-1], 'mcmc': mcmc,
             'reference': settings['reference'],
             'finer_reference': settings['finer_reference'], 'floor': tuple(floor)}
 
 
-def cosmolike_post_choice(scores, grid, floor):
+def cosmolike_post_choice(scores, grid, floor, rungs=()):
     """Choose the CosmoLike postprocessing setting from the broad distances.
 
     The rule of the native scan, for one likelihood:
-      1. A candidate is eligible when no control is below the MCMC floor
-         (the level compared as an absolute value).
-      2. The candidates are walked in the fixed order of the native scan:
-         fewest galaxy-rule, then shear-rule Gauss-Legendre nodes first
-         (projection_suites._native_selection_order). The choice is the
-         first eligible candidate with delta chi2 < LIMIT at every broad
-         row.
-      3. When none passes, the choice is the eligible candidate with the
+      1. A row is eligible when no integration control is below the MCMC
+         floor (the level compared as an absolute value).
+      2. The rows are walked in a fixed order: the grid rows in the order
+         of the native scan, fewest galaxy-rule, then shear-rule
+         Gauss-Legendre nodes first (projection_suites
+         ._native_selection_order), then the rungs in their own order.
+         The choice is the first eligible row with delta chi2 < LIMIT at
+         every broad row.
+      3. When none passes, the choice is the eligible row with the
          smallest median delta chi2 (the earlier in the order on ties),
-         and a warning lists its failing rows. No integration setting of
-         the grid fixes those rows: another control limits them.
+         and a warning names the rows tried and the failing broad rows:
+         another control limits them.
     Timings never enter, so the same distances give the same choice.
 
     Arguments:
-      scores = array (candidates, broad rows) of delta chi2, one row per
-               grid entry.
-      grid = list of (level, m_ss, m_gs, m_gg), one per candidate.
-      floor = the MCMC controls in the same order.
+      scores = array (rows, broad rows) of delta chi2: one row per grid
+               entry, then one per rung.
+      grid = list of (level, m_ss, m_gs, m_gg), one per grid row.
+      floor = the MCMC integration controls in the same order.
+      rungs = list of (label, (level, m_ss, m_gs, m_gg)) of the rungs, in
+              their order; empty for the grid rows alone.
 
     Returns:
-      (order, eligible, passes, chosen, warning): order = grid rows,
-      cheapest first; eligible and passes = one bool per grid row (steps
-      1 and 2); chosen = the chosen grid row; warning = '' when the
-      choice passes at every broad row.
+      (order, eligible, passes, chosen, warning): order = row indices in
+      the walk order; eligible and passes = one bool per row (steps 1 and
+      2); chosen = the chosen row; warning = '' when the choice passes at
+      every broad row.
 
     Raises:
-      ValueError when no candidate reaches the floor or the shapes differ.
+      ValueError when no row reaches the floor or the shapes differ.
     """
     import numpy as np
     suites = native_helpers()
     scores = np.asarray(scores)
-    if scores.ndim != 2 or scores.shape[0] != len(grid):
-        raise ValueError('Require one row of distances per grid candidate')
+    if scores.ndim != 2 or scores.shape[0] != len(grid) + len(rungs):
+        raise ValueError('Require one row of distances per grid row and per rung')
     order = suites._native_selection_order(candidates=grid)
+    labels = []
+    integrations = []
+    for row in grid:
+        labels.append(suites._native_setting_text(setting=row))
+        integrations.append(row)
+    for index in range(len(rungs)):
+        order.append(len(grid) + index)
+        labels.append(rungs[index][0])
+        integrations.append(rungs[index][1])
     eligible = []
     passes = []
-    for row in range(len(grid)):
-        eligible.append(bool(suites._native_at_least_floor(setting=grid[row], floor=floor)))
+    for row in range(len(labels)):
+        eligible.append(bool(suites._native_at_least_floor(setting=integrations[row],
+                                                           floor=floor)))
         passes.append(eligible[row] and bool(np.all(scores[row] < LIMIT)))
     if not any(eligible):
-        raise ValueError(f'No candidate reaches the MCMC floor {floor}')
+        raise ValueError(f'No row reaches the MCMC floor {floor}')
     for row in order:
         if passes[row]:
             return order, eligible, passes, row, ''
@@ -1730,11 +1807,13 @@ def cosmolike_post_choice(scores, grid, floor):
     failing = []
     for column in np.flatnonzero(scores[chosen] >= LIMIT):
         failing.append(f'{int(column)}: {float(scores[chosen][column]):.3g}')
-    warning = (f'WARNING: no integration setting brings every broad row below '
-               f'{LIMIT:g}; postprocessing uses '
-               f'{suites._native_setting_text(setting=grid[chosen])} (smallest median), '
+    tried = f'the {len(grid)} integration settings of the grid'
+    if rungs:
+        tried += ' and the rungs ' + ', '.join(label for label, _ in rungs)
+    warning = (f'WARNING: no row tried ({tried}) brings every broad row below '
+               f'{LIMIT:g}; postprocessing uses {labels[chosen]} (smallest median), '
                f'which still fails at broad rows (counted from 0, with delta chi2) '
-               f'{", ".join(failing)}; a control outside the integration grid limits them')
+               f'{", ".join(failing)}; a control outside the rows tried limits them')
     return order, eligible, passes, chosen, warning
 
 
@@ -1744,7 +1823,11 @@ def cosmolike_post_scan(probe, like, scan, rows, store, work, mpi_comm=None, roo
     The two references come from the project's reference store when an
     entry with the same key exists (names test_w0wa_accuracy/<probe>/
     <like>/post_reference and post_finer); otherwise they are evaluated
-    with the candidates and written into the store by rank 0.
+    with the rows and written into the store by rank 0. The grid rows and
+    the rungs of scan run first; the grid rows alone then choose a grid
+    setting (cosmolike_post_choice; the MCMC integration setting when none
+    passes), and the last rung, scan['combined'] with that grid setting,
+    runs after them (none when scan['combined'] is None).
 
     Arguments:
       probe = 'shear' or '3x2pt'.
@@ -1757,14 +1840,16 @@ def cosmolike_post_scan(probe, like, scan, rows, store, work, mpi_comm=None, roo
       root = True on MPI rank 0 (the only rank that prints and writes).
 
     Returns:
-      the record (see main): per candidate the distances, their maximum,
-      median and count at or above LIMIT and the mean CosmoLike seconds
-      per evaluation; the choice of cosmolike_post_choice; the reference
-      stability (reference against the finer reference, no limit).
+      the record (see main): per grid row and per rung the distances,
+      their maximum, median and count at or above LIMIT and the mean
+      CosmoLike seconds per evaluation; the choice of
+      cosmolike_post_choice over all rows; the reference stability
+      (reference against the finer reference, no limit).
     """
     import numpy as np
     from shared_test_units import reference_store
     physics = provenance_support(probe)
+    keys = scan['keys']
     references = {}
     jobs = []
     for label, setting in [('post_reference', scan['reference']),
@@ -1783,46 +1868,85 @@ def cosmolike_post_scan(probe, like, scan, rows, store, work, mpi_comm=None, roo
         if entry is None:
             jobs.append({'probe': probe, 'setting': setting, 'rows': rows,
                          'target': work / (label + '.npz')})
+    # the grid rows, then the rungs: (file name, label, setting)
     names = []
     for row in range(len(scan['grid'])):
         names.append(f'candidate_{row:02d}.npz')
         jobs.append({'probe': probe, 'setting': scan['candidates'][row], 'rows': rows,
                      'target': work / names[row]})
+    rungs = list(scan['rungs'])
+    for index in range(len(rungs)):
+        jobs.append({'probe': probe, 'setting': rungs[index][1], 'rows': rows,
+                     'target': work / f'rung_{index + 1}.npz'})
     measured = evaluate_all(jobs, mpi_comm)
     # output file name -> result, so each reference finds its job
     results = {}
     for index in range(len(jobs)):
         results[jobs[index]['target'].name] = measured[index]
-    # the first candidate lends a stored reference its precision and mask
+    # the first grid row lends a stored reference its precision and mask
     anchor = results[names[0]]
     reference = reference_result(references['post_reference'],
                                  results.get('post_reference.npz'), anchor, store, root)
     refined = reference_result(references['post_finer'],
                                results.get('post_finer.npz'), anchor, store, root)
     stability = distances(reference, refined)
+    grid_scores = []
+    for name in names:
+        grid_scores.append(distances(results[name], reference))
+    # the grid setting of the last rung: the choice of the grid rows alone,
+    # or the MCMC integration setting when no grid row passes
+    _, _, _, grid_choice, grid_warning = cosmolike_post_choice(
+        grid_scores, scan['grid'], scan['floor'])
+    integration = scan['grid'][grid_choice]
+    if grid_warning:
+        grid_choice = None
+        integration = tuple(scan['mcmc']['likelihood'][key] for key in keys)
+    if scan['combined'] is not None:
+        label = (scan['combined'][0] + '+integration='
+                 + native_helpers()._native_setting_text(setting=integration))
+        setting = deepcopy(scan['combined'][1])
+        set_integration(setting, integration)
+        rungs.append((label, setting))
+        target = work / f'rung_{len(rungs)}.npz'
+        results[target.name] = evaluate_all(
+            [{'probe': probe, 'setting': setting, 'rows': rows, 'target': target}],
+            mpi_comm)[0]
     scores = []
     seconds = []
-    for name in names:
+    for index in range(len(names) + len(rungs)):
+        name = names[index] if index < len(names) else f'rung_{index - len(names) + 1}.npz'
         scores.append(distances(results[name], reference))
         # column 0 of costs is the CosmoLike time of each row
         seconds.append(float(np.mean(results[name]['costs'][:, 0])))
     scores = np.asarray(scores)
+    rung_rows = []
+    for label, setting in rungs:
+        rung_rows.append((label, tuple(setting['likelihood'][key] for key in keys)))
     order, eligible, passes, chosen, warning = cosmolike_post_choice(
-        scores, scan['grid'], scan['floor'])
+        scores, scan['grid'], scan['floor'], rung_rows)
     table = []
-    for row in range(len(scan['grid'])):
-        table.append({'integration': list(scan['grid'][row]),
-                      'max_delta_chi2': float(np.max(scores[row])),
-                      'median_delta_chi2': float(np.median(scores[row])),
-                      'failures': int(np.count_nonzero(scores[row] >= LIMIT)),
-                      'cosmolike_seconds': seconds[row],
-                      'eligible': eligible[row], 'passes': passes[row],
-                      'delta_chi2': scores[row].tolist()})
-    return {'probe': probe, 'keys': scan['keys'], 'threshold': LIMIT,
+    for row in range(len(scores)):
+        entry = {'max_delta_chi2': float(np.max(scores[row])),
+                 'median_delta_chi2': float(np.median(scores[row])),
+                 'failures': int(np.count_nonzero(scores[row] >= LIMIT)),
+                 'cosmolike_seconds': seconds[row],
+                 'eligible': eligible[row], 'passes': passes[row],
+                 'delta_chi2': scores[row].tolist()}
+        if row < len(names):
+            entry['integration'] = list(scan['grid'][row])
+        else:
+            entry['control'] = rung_rows[row - len(names)][0]
+            entry['integration'] = list(rung_rows[row - len(names)][1])
+        table.append(entry)
+    settings = scan['candidates'] + [setting for _, setting in rungs]
+    labels = [native_helpers()._native_setting_text(setting=row) for row in scan['grid']]
+    labels += [label for label, _ in rungs]
+    return {'probe': probe, 'keys': keys, 'threshold': LIMIT,
             'points': rows, 'floor': list(scan['floor']), 'order': order,
-            'candidates': table, 'post': chosen,
-            'post_integration': list(scan['grid'][chosen]),
-            'post_controls': scan['candidates'][chosen], 'post_warning': warning,
+            'candidates': table[:len(names)], 'rungs': table[len(names):],
+            'grid_choice': grid_choice, 'post': chosen, 'post_label': labels[chosen],
+            'post_integration': table[chosen]['integration'],
+            'post_controls': settings[chosen], 'post_warning': warning,
             'mcmc_controls': scan['mcmc'], 'reference_controls': scan['reference'],
             'finer_controls': scan['finer_reference'],
             'reference_integration': list(NATIVE_REFERENCE),
@@ -1841,8 +1965,8 @@ def cosmolike_post_lines(record):
     Returns:
       list of lines: '#' header lines (what was compared, the reference
       and its stability, the store entries, the order, the floor and the
-      rule), one table row per candidate in the native row order, and the
-      choice with its warning.
+      rule), one table row per grid row in the native row order, a second
+      block with one row per rung, and the choice with its warning.
     """
     import numpy as np
     from shared_test_units import reference_store
@@ -1859,17 +1983,24 @@ def cosmolike_post_lines(record):
                     words.append(f'{key} {setting[block][key]}')
         return ', '.join(words)
 
+    def numbers(row):
+        # the columns after the controls, shared by both blocks
+        return [f'{row["max_delta_chi2"]:.6g}', f'{row["median_delta_chi2"]:.6g}',
+                str(row['failures']), f'{row["cosmolike_seconds"]:.6g}',
+                str(int(row['eligible'])), str(int(row['passes']))]
+
     stability = np.asarray(record['reference_stability'])
     k_range = (record['mcmc_controls']['likelihood']['kmax_boltzmann']
                * record['mcmc_controls']['likelihood']['accuracyboost'])
+    limit = f'{record["threshold"]:g}'
     lines = [
         f'# {PROJECT.name} w0wa CosmoLike postprocessing scan, {record["probe"]}: the '
-        f'native integration candidates at the {len(record["points"])} broad w0wa points, '
-        'scored against the reference',
+        f'native integration grid and single-control rungs at the '
+        f'{len(record["points"])} broad w0wa points, scored against the reference',
         f'# reference: {changed(record["reference_controls"])}; every other control '
-        'and CAMB at the MCMC setting of the w0wa example (in every candidate too)',
+        'and CAMB at the MCMC setting of the w0wa example (in every row too)',
         '# the k range asked of CAMB, kmax_boltzmann x accuracyboost, is '
-        f'{k_range:g} in every candidate and in both references (kmax_boltzmann is '
+        f'{k_range:g} in every row and in both references (kmax_boltzmann is '
         'lowered where accuracyboost is raised), so CAMB computes the same in all',
         '# reference stability (report only, no limit): the reference against '
         f'{text(setting=record["finer_integration"])}: maximum delta chi2 '
@@ -1879,37 +2010,55 @@ def cosmolike_post_lines(record):
     ]
     for line in reference_store.usage_lines(context={'used': record['reference_store']}):
         lines.append('# ' + line)
-    grid = [row['integration'] for row in record['candidates']]
+    rows = record['candidates'] + record['rungs']
+    labels = []
+    for row in rows:
+        labels.append(row.get('control', text(setting=row['integration'])))
     lines += [
-        '# selection order, fewest galaxy-rule then shear-rule Gauss-Legendre nodes '
-        'first: ' + ' '.join(text(setting=grid[row]) for row in record['order']),
+        '# selection order: the grid rows with the fewest galaxy-rule then shear-rule '
+        'Gauss-Legendre nodes first, then the rungs: '
+        + ' '.join(labels[row] for row in record['order']),
         f'# MCMC floor, the integration controls of the w0wa example (level as absolute '
-        f'value): {text(setting=record["floor"])}; a candidate below it in any control '
+        f'value): {text(setting=record["floor"])}; a row below it in any control '
         'is not eligible',
-        f'# rule: the first eligible candidate of the selection order with delta chi2 < '
-        f'{record["threshold"]:g} at every broad point; if none passes, the eligible '
-        'candidate with the smallest median delta chi2, with a warning',
+        f'# rule: the first eligible row of the selection order with delta chi2 < '
+        f'{limit} at every broad point; if none passes, the eligible row with the '
+        'smallest median delta chi2, with a warning',
         '# time_s = mean CosmoLike time per evaluation over the broad points '
         f'({record["omp_threads"]} OpenMP threads; MPI ranks share the machine); '
         'for information only, the rule never reads it',
+        '# grid rows: the integration setting on the MCMC setting',
         '# ' + ' '.join(keys) + ' max_delta_chi2 median_delta_chi2 '
-        f'points_ge_{record["threshold"]:g} time_s eligible passes selected',
+        f'points_ge_{limit} time_s eligible passes selected',
     ]
     for index, row in enumerate(record['candidates']):
         values = [f'{float(value):g}' for value in row['integration']]
-        values += [f'{row["max_delta_chi2"]:.6g}', f'{row["median_delta_chi2"]:.6g}',
-                   str(row['failures']), f'{row["cosmolike_seconds"]:.6g}',
-                   str(int(row['eligible'])), str(int(row['passes'])),
-                   str(int(index == record['post']))]
+        values += numbers(row) + [str(int(index == record['post']))]
         lines.append(' '.join(values))
-    lines.append(f'# selected: {text(setting=record["post_integration"])}')
+    grid_choice = 'the MCMC integration setting (no grid row passes)'
+    if record['grid_choice'] is not None:
+        grid_choice = 'the choice of the grid rows alone'
+    lines += [
+        '# rungs: single CosmoLike controls changed on the MCMC setting, in this '
+        'order; accuracyboost lowers kmax_boltzmann as above; for 3x2pt the MCMC '
+        'non-Limber cap and early exits stay; the last rung adds to the three '
+        f'controls together {grid_choice}',
+        '# control integration max_delta_chi2 median_delta_chi2 '
+        f'points_ge_{limit} time_s eligible passes selected',
+    ]
+    for index, row in enumerate(record['rungs']):
+        values = [row['control'], text(setting=row['integration'])]
+        values += numbers(row)
+        values.append(str(int(len(record['candidates']) + index == record['post'])))
+        lines.append(' '.join(values))
+    lines.append(f'# selected: {record["post_label"]}')
     if record['post_warning']:
         lines.append('# ' + record['post_warning'])
     return lines
 
 
 def test_cosmolike_post_choice():
-    """The postprocessing choice: node order, MCMC floor, smallest-median fallback."""
+    """The postprocessing choice: walk order, MCMC floor, smallest-median fallback."""
     import numpy as np
     import pytest
     # level 1; MCMC (0,1,1,1); shear multiplier 4; shear multiplier 0.5
@@ -1928,16 +2077,32 @@ def test_cosmolike_post_choice():
     assert [True, True, True, False] == eligible
     assert [True, False, True, False] == passes
     assert 2 == chosen and '' == warning
-    # no candidate passes: the smallest median, the earlier on a tie (rows
-    # 1 and 2 have the median 0.05; row 1 comes first in the order)
-    scores[0] = [0.3, 0.3, 0.01]
-    scores[1] = [0.5, 0.05, 0.05]
-    scores[2] = [0.3, 0.05, 0.05]
-    order, eligible, passes, chosen, warning = cosmolike_post_choice(scores, grid, floor)
+    # two rungs after the grid rows: a passing grid row wins over them
+    rungs = [('accuracyboost=2', floor), ('lmax=200000', floor)]
+    with_rungs = np.vstack([scores, [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]])
+    order, eligible, passes, chosen, warning = cosmolike_post_choice(
+        with_rungs, grid, floor, rungs)
+    assert [3, 1, 2, 0, 4, 5] == order and 2 == chosen and '' == warning
+    # no grid row passes: the first passing rung in rung order
+    with_rungs[0] = [0.3, 0.3, 0.01]
+    with_rungs[2] = [0.3, 0.05, 0.05]
+    with_rungs[4] = [0.25, 0.0, 0.0]
+    order, eligible, passes, chosen, warning = cosmolike_post_choice(
+        with_rungs, grid, floor, rungs)
+    assert 5 == chosen and '' == warning
+    # no row passes: the smallest median, the earlier on a tie (rows 1 and
+    # 2 have the median 0.05; row 1 comes first), and the warning names
+    # the rows tried
+    with_rungs[1] = [0.5, 0.05, 0.05]
+    with_rungs[4] = [0.25, 0.25, 0.25]
+    with_rungs[5] = [0.3, 0.06, 0.06]
+    order, eligible, passes, chosen, warning = cosmolike_post_choice(
+        with_rungs, grid, floor, rungs)
     assert 1 == chosen and not any(passes)
     assert warning.startswith('WARNING') and '0: 0.5' in warning
+    assert 'the rungs accuracyboost=2, lmax=200000' in warning
     with pytest.raises(ValueError):
-        cosmolike_post_choice(scores, grid, (8, 1.0, 1.0, 1.0))
+        cosmolike_post_choice(with_rungs, grid, (8, 1.0, 1.0, 1.0), rungs)
 
 
 def lcdm_record():
