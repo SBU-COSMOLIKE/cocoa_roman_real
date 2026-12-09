@@ -974,21 +974,28 @@ if begin_stage 2 "selections"; then
   # record goes to the run folder, then to
   # tests/data_vector/nonlimber_settings_scan.txt.
   scan_record="$D/nonlimber_settings_scan.txt"
-  inputs "$scan_record" "$T/nmodels_points_example2.npz"
-  if dry_only; then
-    # a synthetic record whose choice differs from the committed one
-    cp "$scan_record" "$dry/nonlimber_published.txt"
-    cp "$scan_record" "$dry/nonlimber_settings_scan.txt"
-    # the record may already name its choice: replace that line
-    sed --in-place --regexp-extended '/^# selected postprocessing setting:/d' \
-      "$dry/nonlimber_settings_scan.txt"
-    printf '%s\n' "# selected postprocessing setting: lmax_nonlimber 999, nonlimber_tolerance_gs 0, nonlimber_tolerance_gg 0" \
-      >> "$dry/nonlimber_settings_scan.txt"
+  inputs "$T/nmodels_points_example2.npz"
+  # the installer checks run on copies of the published record; a project
+  # without one (step nonlimber_install writes the first) skips them, and
+  # the installer reads a missing published record as "no selection yet"
+  if [ -f "$scan_record" ]; then
+    if dry_only; then
+      # a synthetic record whose choice differs from the committed one
+      cp "$scan_record" "$dry/nonlimber_published.txt"
+      cp "$scan_record" "$dry/nonlimber_settings_scan.txt"
+      # the record may already name its choice: replace that line
+      sed --in-place --regexp-extended '/^# selected postprocessing setting:/d' \
+        "$dry/nonlimber_settings_scan.txt"
+      printf '%s\n' "# selected postprocessing setting: lmax_nonlimber 999, nonlimber_tolerance_gs 0, nonlimber_tolerance_gg 0" \
+        >> "$dry/nonlimber_settings_scan.txt"
+    fi
+    check --expect "CHANGED" "$python" "$D/nonlimber_settings_scan.py" \
+      --install-record "$dry/nonlimber_settings_scan.txt" --record "$dry/nonlimber_published.txt"
+    check --expect "unchanged" "$python" "$D/nonlimber_settings_scan.py" \
+      --install-record "$dry/nonlimber_settings_scan.txt" --record "$dry/nonlimber_published.txt"
+  elif dry_only; then
+    echo "   no committed $scan_record yet (step nonlimber_install writes it): the installer checks are skipped"
   fi
-  check --expect "CHANGED" "$python" "$D/nonlimber_settings_scan.py" \
-    --install-record "$dry/nonlimber_settings_scan.txt" --record "$dry/nonlimber_published.txt"
-  check --expect "unchanged" "$python" "$D/nonlimber_settings_scan.py" \
-    --install-record "$dry/nonlimber_settings_scan.txt" --record "$dry/nonlimber_published.txt"
   run_step test nonlimber_scan run_mpi "$ranks" "$D/nonlimber_settings_scan.py" --mpi \
     --bank broad --record "$run_dir/nonlimber_settings_scan.txt" $recompute_option
   writes nonlimber_scan "$run_dir/nonlimber_settings_scan.txt"
