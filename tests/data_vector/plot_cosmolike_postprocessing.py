@@ -71,7 +71,7 @@ def tick_label(row):
     A grid row reads "(level,ss,gs,gg)". A rung reads its changed controls
     ("boost 2", "lmax 200000"); the rung that changes accuracyboost,
     internal_accuracyboost and lmax together reads "all three", followed
-    by its grid setting when it has one.
+    by "grid best" and the grid setting of the grid walk when it has one.
     """
     if "control" not in row:
         return "(" + ",".join(f"{float(value):g}" for value in row["integration"]) + ")"
@@ -79,7 +79,9 @@ def tick_label(row):
     grid = ""
     for part in row["control"].split("+"):
         key, value = part.split("=", 1)
-        if "integration" == key:
+        if "grid_best" == key:
+            grid = " + grid best " + value
+        elif "integration" == key:
             grid = " + " + value
         else:
             words.append(f"{SHORT.get(key, key)} {value}")

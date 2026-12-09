@@ -1824,10 +1824,10 @@ def cosmolike_post_scan(probe, like, scan, rows, store, work, mpi_comm=None, roo
     entry with the same key exists (names test_w0wa_accuracy/<probe>/
     <like>/post_reference and post_finer); otherwise they are evaluated
     with the rows and written into the store by rank 0. The grid rows and
-    the rungs of scan run first; the grid rows alone then choose a grid
-    setting (cosmolike_post_choice; the MCMC integration setting when none
-    passes), and the last rung, scan['combined'] with that grid setting,
-    runs after them (none when scan['combined'] is None).
+    the rungs of scan run first; the grid walk alone then picks a grid row
+    (cosmolike_post_choice: the first passing grid row, else the one with
+    the smallest median), and the last rung, scan['combined'] with that
+    grid setting, runs after them (none when scan['combined'] is None).
 
     Arguments:
       probe = 'shear' or '3x2pt'.
@@ -1893,16 +1893,13 @@ def cosmolike_post_scan(probe, like, scan, rows, store, work, mpi_comm=None, roo
     grid_scores = []
     for name in names:
         grid_scores.append(distances(results[name], reference))
-    # the grid setting of the last rung: the choice of the grid rows alone,
-    # or the MCMC integration setting when no grid row passes
+    # the grid setting of the last rung: the row the grid walk alone picks,
+    # the first passing grid row or, when none passes, the smallest median
     _, _, _, grid_choice, grid_warning = cosmolike_post_choice(
         grid_scores, scan['grid'], scan['floor'])
     integration = scan['grid'][grid_choice]
-    if grid_warning:
-        grid_choice = None
-        integration = tuple(scan['mcmc']['likelihood'][key] for key in keys)
     if scan['combined'] is not None:
-        label = (scan['combined'][0] + '+integration='
+        label = (scan['combined'][0] + '+grid_best='
                  + native_helpers()._native_setting_text(setting=integration))
         setting = deepcopy(scan['combined'][1])
         set_integration(setting, integration)
@@ -1944,7 +1941,8 @@ def cosmolike_post_scan(probe, like, scan, rows, store, work, mpi_comm=None, roo
     return {'probe': probe, 'keys': keys, 'threshold': LIMIT,
             'points': rows, 'floor': list(scan['floor']), 'order': order,
             'candidates': table[:len(names)], 'rungs': table[len(names):],
-            'grid_choice': grid_choice, 'post': chosen, 'post_label': labels[chosen],
+            'grid_choice': grid_choice, 'grid_choice_passes': not grid_warning,
+            'post': chosen, 'post_label': labels[chosen],
             'post_integration': table[chosen]['integration'],
             'post_controls': settings[chosen], 'post_warning': warning,
             'mcmc_controls': scan['mcmc'], 'reference_controls': scan['reference'],
@@ -2035,14 +2033,16 @@ def cosmolike_post_lines(record):
         values = [f'{float(value):g}' for value in row['integration']]
         values += numbers(row) + [str(int(index == record['post']))]
         lines.append(' '.join(values))
-    grid_choice = 'the MCMC integration setting (no grid row passes)'
-    if record['grid_choice'] is not None:
-        grid_choice = 'the choice of the grid rows alone'
+    pick = 'the first grid row that passes'
+    if not record['grid_choice_passes']:
+        pick = 'no grid row passes, so the grid row with the smallest median'
     lines += [
         '# rungs: single CosmoLike controls changed on the MCMC setting, in this '
         'order; accuracyboost lowers kmax_boltzmann as above; for 3x2pt the MCMC '
         'non-Limber cap and early exits stay; the last rung adds to the three '
-        f'controls together {grid_choice}',
+        'controls together the grid row the grid walk picks '
+        f'({text(setting=record["candidates"][record["grid_choice"]]["integration"])}: '
+        f'{pick})',
         '# control integration max_delta_chi2 median_delta_chi2 '
         f'points_ge_{limit} time_s eligible passes selected',
     ]
@@ -2101,6 +2101,11 @@ def test_cosmolike_post_choice():
     assert 1 == chosen and not any(passes)
     assert warning.startswith('WARNING') and '0: 0.5' in warning
     assert 'the rungs accuracyboost=2, lmax=200000' in warning
+    # the grid walk alone (the grid setting of the last rung) picks the
+    # same smallest-median grid row when no grid row passes
+    order, eligible, passes, chosen, warning = cosmolike_post_choice(
+        with_rungs[:4], grid, floor)
+    assert 1 == chosen and warning.startswith('WARNING')
     with pytest.raises(ValueError):
         cosmolike_post_choice(with_rungs, grid, (8, 1.0, 1.0, 1.0), rungs)
 
