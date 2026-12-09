@@ -809,6 +809,19 @@ if begin_stage 1 "samples"; then
         --launcher "$launcher_text" --install
     done
   fi
+  # An E5 folder without joint_points.json (the provenance file of its
+  # point tables, which the focused redraw updates) gets one from its
+  # committed broad table and benchmark (no model); an existing file is
+  # never replaced, so a project that has both files runs no step here.
+  if [ ! -f "$T/fisher_reference/joint_points.json" ] \
+      || [ ! -f "$T/fisher_reference/3x2pt/joint_points.json" ]; then
+    inputs "$T/fisher_reference/prior_25_joint.txt" "$T/fisher_reference/benchmark.yaml" \
+      "$T/fisher_reference/3x2pt/prior_25_joint.txt" "$T/fisher_reference/3x2pt/benchmark.yaml"
+    check "$python" "$T/fisher_region.py" joint-points --output "$dry/joint_points"
+    run_step setup joint_points "$python" "$T/fisher_region.py" joint-points
+    writes joint_points "$T/fisher_reference/joint_points.json" \
+      "$T/fisher_reference/3x2pt/joint_points.json"
+  fi
   # The focused redraws: E5 builds one CAMB model per probe (sigma8
   # window); N-models runs no model. The new digests go to the pin file.
   inputs "$T/fisher_reference/reference.json" "$T/fisher_reference/bounded_covariance.txt" \

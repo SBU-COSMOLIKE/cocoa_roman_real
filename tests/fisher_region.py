@@ -72,6 +72,18 @@ Modes (run from the activated Cocoa/ folder):
                      matched-benchmark --probe 3x2pt
              compute --kind w0wa --install writes it first (matched_benchmark).
 
+  joint-points
+             write joint_points.json, the provenance file of the two point
+             tables of an E5 folder, for each E5 folder that has none
+             (seconds, no model):
+                 python projects/roman_real/tests/fisher_region.py joint-points
+             It records the columns and the digest of the committed broad
+             table prior_25_joint.txt (whose header must name the sampled
+             parameters of the folder's benchmark.yaml) and the digest of
+             benchmark.yaml; draw then adds the focused table. An existing
+             file is never replaced. --output DIR writes DIR/<probe>/
+             joint_points.json instead (dry runs).
+
   publish    copy the small text records of a finished E5 comparison or
              FoM screen (compare_emulator_camb.py / check_fom_convergence.py
              --output RUN) into the project, where the README links them:
@@ -308,6 +320,102 @@ def draw(tables, output=None):
             bank = str(REFERENCE / "mcmc_w0wa" / probe)
             run_existing(["--mcmc-w0wa", "--probe", probe,
                           "--bank-reference", bank, "--output", bank], None)
+
+
+# The point tables of an E5 folder that joint_points.json records: the
+# 25 broad points (drawn from the benchmark prior) and the 25 focused
+# points (drawn from the Fisher region by draw).
+JOINT_TABLES = ("prior_25_joint.txt", "focused_25_joint.txt")
+
+
+def write_joint_points(output=None):
+    """Write joint_points.json for every E5 folder that has none.
+
+    joint_points.json is the provenance file of the point tables of an E5
+    folder: their columns, row count and SHA-256 digests. draw
+    (shared_test_units.focused_tables.redraw_e5_focused_tables) reads it,
+    checks its columns against the new focused table and adds the focused
+    part, so a project needs one before its first draw. This function
+    writes that first file from the committed broad table and benchmark,
+    without a model:
+      1. the columns are the header of prior_25_joint.txt, which must be
+         the sorted names of the sampled parameters (those with a prior)
+         of the folder's benchmark.yaml, the columns draw writes;
+      2. the digests of the tables present (prior_25_joint.txt always,
+         focused_25_joint.txt when the folder has one) and of
+         benchmark.yaml are recorded.
+    An existing file is kept as it is.
+
+    Arguments:
+      output = None writes into each E5 folder; a folder receives
+               <probe>/joint_points.json instead (dry runs).
+
+    Returns:
+      nothing; prints the path of every file written or kept.
+
+    Raises:
+      ValueError when the broad table is missing, its header differs
+      from the benchmark's sampled names, or its row count is not 25.
+    """
+    import json
+
+    import numpy as np
+    from cobaya.yaml import yaml_load_file
+
+    for probe, folder in E5_FOLDERS.items():
+        destination = folder
+        if output is not None:
+            destination = output / probe
+        path = destination / "joint_points.json"
+        if path.exists():
+            print(f"Kept {path}", flush=True)
+            continue
+        broad = folder / JOINT_TABLES[0]
+        if not broad.is_file():
+            raise ValueError(f"{broad} is missing; joint_points.json records it.")
+        # the header line "# name name ..." gives the columns
+        with broad.open() as stream:
+            columns = stream.readline().removeprefix("#").split()
+        benchmark = folder / "benchmark.yaml"
+        params = yaml_load_file(str(benchmark))["params"]
+        sampled = []
+        for name, specification in params.items():
+            if isinstance(specification, dict) and "prior" in specification:
+                sampled.append(name)
+        if sorted(sampled) != columns:
+            raise ValueError(
+                f"The columns of {broad} {columns} must be the sorted sampled "
+                f"parameters of {benchmark} {sorted(sampled)}.",
+            )
+        rows = np.loadtxt(broad, ndmin=2)
+        if (25, len(columns)) != rows.shape:
+            raise ValueError(f"{broad} holds {rows.shape} values; 25 rows of "
+                             f"{len(columns)} columns are required.")
+        digests = {}
+        for name in JOINT_TABLES:
+            if (folder / name).is_file():
+                digests[name] = u.sha256_of(str(folder / name))
+        record = {
+            "probe": probe,
+            "rows_per_table": len(rows),
+            "columns": columns,
+            "sha256": digests,
+            "benchmark_at_generation": {
+                "file": benchmark.name,
+                "sha256": u.sha256_of(str(benchmark)),
+            },
+            "broad": {
+                "source": JOINT_TABLES[0],
+                "method": (
+                    "The committed broad table, recorded by fisher_region.py "
+                    "joint-points; the draw that wrote it is not part of "
+                    "this record."
+                ),
+            },
+        }
+        destination.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(record, indent=2) + "\n")
+        print(f"Wrote {path}", flush=True)
 
 
 # The w0wa MCMC example each probe's matched benchmark copies, and the
@@ -728,7 +836,8 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("mode", choices=("draw", "compute", "summarize", "dry-run",
-                                         "publish", "check-receipt", "matched-benchmark"))
+                                         "publish", "check-receipt", "matched-benchmark",
+                                         "joint-points"))
     parser.add_argument("--tables", default="e5,nmodels",
                         help="draw: comma list of e5, nmodels, w0wa")
     parser.add_argument("--kind", choices=("e5", "nmodels", "w0wa", "fom"))
@@ -738,7 +847,8 @@ def main():
     parser.add_argument("--output", type=Path,
                         help="compute: new folder below chains/; draw: folder "
                              "for the e5/nmodels tables and pins.json instead "
-                             "of the committed ones; dry-run: new folder")
+                             "of the committed ones; dry-run: new folder; "
+                             "joint-points: folder instead of the E5 folders")
     parser.add_argument("--fisher", type=Path,
                         help="summarize: Fisher archive fisher.npz")
     parser.add_argument("--launcher", default=None,
@@ -754,6 +864,12 @@ def main():
 
     if "matched-benchmark" == args.mode:
         matched_benchmark(args.probe, output=args.output)
+        return
+    if "joint-points" == args.mode:
+        output = None
+        if args.output is not None:
+            output = args.output.resolve()
+        write_joint_points(output=output)
         return
     if "draw" == args.mode:
         tables = args.tables.split(",")
