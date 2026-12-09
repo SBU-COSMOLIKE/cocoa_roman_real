@@ -159,6 +159,9 @@ NMODELS_HOLD = (
 # every drawn lens bin keeps (A_s/A_s,fid)(b_i/b_i,fid)^2 <= 8, the
 # amplitude cut of the examples' prior and of every project
 NMODELS_AMPLITUDE_CUT = 8.0
+# the intrinsic-alignment plane of the N-models figure: the NLA amplitude
+# and redshift slope of the source bins
+NMODELS_IA_PAIR = ("roman_A1_1", "roman_A1_2")
 
 # AX99 and its reference generator read the same 50 cosmologies. The input
 # table records which prior-compatible rows were retained and both seeds
