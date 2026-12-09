@@ -112,11 +112,15 @@ The selection rule, the same on both samples except step 1:
      every point of the sample;
   4. the selected setting is the first passing setting of the selection
      order;
-  5. when no eligible setting passes, the selected setting is the eligible
-     one with the smallest median delta chi2 over the points (a tie goes
-     to the earlier setting of the order), and a warning that lists every
-     point at or above DELTA_CHI2_LIMIT for that setting is printed and
-     written to the record. The script still selects; it does not fail.
+  5. when no eligible setting passes, the selected setting is, on the
+     broad sample (postprocessing), the eligible one with the smallest
+     largest delta chi2 over the points (a tie goes to the smaller median,
+     then to the earlier setting of the order): postprocessing must bring
+     down the largest error. On the focused sample (MCMC) it is the
+     eligible one with the smallest median (a tie goes to the earlier
+     setting). A warning that lists every point at or above
+     DELTA_CHI2_LIMIT for that setting is printed and written to the
+     record. The script still selects; it does not fail.
 The reference (cap REFERENCE_CAP, both exits off) is eligible on the
 focused sample, and on the broad sample whenever the example's cap is at
 most REFERENCE_CAP; it has delta chi2 = 0 at every point, so step 4 then
@@ -1208,11 +1212,13 @@ def choose_setting(
     broad sample), walks them in the cheapest-first order of
     selection_order and selects the first whose delta chi2 is below
     DELTA_CHI2_LIMIT at every point. When none passes, it still selects:
-    the eligible setting with the smallest median delta chi2 over the
-    points, a tie going to the earlier setting of the order, together with
-    a warning that lists every point at or above the limit for the
-    selected setting. The times are not an argument: the selection must
-    not depend on the load of the machine.
+    on the broad sample the eligible setting with the smallest largest
+    delta chi2 over the points (ties: the smaller median, then the earlier
+    setting of the order), on the focused sample the one with the smallest
+    median (ties: the earlier setting), together with a warning that lists
+    every point at or above the limit for the selected setting. The times
+    are not an argument: the selection must not depend on the load of the
+    machine.
 
     Arguments:
       settings = the settings in the declared scan order.
@@ -1267,19 +1273,29 @@ def choose_setting(
 
     warning = []
     if chosen is None:
-        # no setting passes: the smallest median delta chi2 over the points;
-        # the strict < keeps the earlier setting of the order on a tie
-        best_median = None
+        # no setting passes. Broad sample (postprocessing): the smallest
+        # largest delta chi2, the pair (largest, median) compared as a
+        # whole so the median only breaks a tie. Focused sample (MCMC): the
+        # smallest median. The strict < keeps the earlier setting of the
+        # order on a full tie.
+        best = None
         for index in order:
+            largest = float(np.max(deltas[:, index]))
             median = float(np.median(deltas[:, index]))
-            if best_median is None or median < best_median:
+            key = (median,)
+            if "broad" == bank:
+                key = (largest, median)
+            if best is None or key < best:
                 chosen = index
-                best_median = median
+                best = key
         setting = settings[chosen]
+        statistic = f"smallest median delta chi2 over the points, {best[0]:.4g}"
+        if "broad" == bank:
+            statistic = (f"smallest largest delta chi2 over the points, {best[0]:.4g} "
+                         f"(median {best[1]:.4g})")
         warning.append(
             f"WARNING: no eligible setting has delta chi2 < {DELTA_CHI2_LIMIT} "
-            f"at every one of the {n_points} points; selected the smallest median "
-            f"delta chi2 over the points, {best_median:.4g}, at "
+            f"at every one of the {n_points} points; selected the {statistic}, at "
             f"lmax_nonlimber {setting['cap']}, nonlimber_tolerance_gs "
             f"{setting['gs_tol']:g}, nonlimber_tolerance_gg "
             f"{setting['gg_tol']:g}",
@@ -1701,12 +1717,16 @@ def summarize_scan(
         "selection order of the eligible rows, cheapest first, as "
         "(cap, tol gg, tol gs): " + ", ".join(order_text),
     ]
+    fallback = ("the smallest median delta chi2 over the points (a tie goes "
+                "to the earlier row of the order)")
+    if "broad" == bank:
+        fallback = ("the smallest largest delta chi2 over the points (a tie goes "
+                    "to the smaller median, then to the earlier row of the order)")
     footer = [
         "rule: walk the selection order of the eligible rows and select the "
         f"first with delta chi2 < {DELTA_CHI2_LIMIT} at every one of the "
         f"{n_points} points; when none passes, select the eligible row with "
-        "the smallest median delta chi2 over the points (a tie goes to the "
-        "earlier row of the order) and warn",
+        f"{fallback} and warn",
         f"{chosen_label}: lmax_nonlimber "
         f"{chosen['cap']}, nonlimber_tolerance_gs {chosen['gs_tol']:g}, "
         f"nonlimber_tolerance_gg {chosen['gg_tol']:g}",

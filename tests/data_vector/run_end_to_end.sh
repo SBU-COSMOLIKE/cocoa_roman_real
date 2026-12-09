@@ -873,7 +873,7 @@ if begin_stage 2 "selections"; then
   # the unit tests of the reference-stability report, the report mode and the
   # engine comparison at several caps (no model)
   check "$python" -m pytest -q -p no:cacheprovider "$D/test_nonlimber.py" \
-    -k "scan_reference_stability or selected_settings_report or bias_compare_caps or bias_cap_figures"
+    -k "scan_reference_stability or scan_postprocessing_fallback or selected_settings_report or bias_compare_caps or bias_cap_figures"
   # a selection that fails stops the run: every later step reads its default
   run_step setup nonlimber_focused run_mpi "$ranks" "$D/nonlimber_settings_scan.py" --mpi \
     --bank focused --record "$run_dir/nonlimber_settings_scan_focused.txt" $recompute_option
@@ -1194,7 +1194,7 @@ if begin_stage 6 "LCDM vs w0wa"; then
   use_threads 5
   # the unit test of the CosmoLike postprocessing choice (no model)
   check "$python" -m pytest -q -p no:cacheprovider "$D/test_w0wa_accuracy.py" \
-    -k cosmolike_post_choice
+    -k "cosmolike_post_choice or ladder_postprocessing_fallback"
   for probe in shear 3x2pt; do
     record="$D/w0wa_accuracy/$probe/results.json"
     example="projects/roman_real/mcmc/EXAMPLE_MCMC3.yaml"

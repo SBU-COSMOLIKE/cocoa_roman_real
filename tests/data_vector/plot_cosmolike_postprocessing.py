@@ -4,8 +4,10 @@ The scan (test_w0wa_accuracy.py --cosmolike-postprocessing) writes
 w0wa_accuracy/<probe>/cosmolike_postprocessing.json. This script draws
 one column per probe (cosmic shear, 3x2pt) from those records alone; no
 likelihood is evaluated.
-  - Upper panels: the largest delta chi2 over the broad points of each
-    row against the reference (log scale; dashed line = the 0.2 limit).
+  - Upper panels: the largest (large marker) and the median (small
+    triangle) delta chi2 over the broad points of each row against the
+    reference, joined by a thin gray line (log scale; dashed line = the
+    0.2 limit).
   - Lower panels: the mean CosmoLike time per evaluation of each row,
     divided by the time of the MCMC setting (the grid row with the MCMC
     integration controls).
@@ -94,8 +96,9 @@ def load(path):
     """Read one record and return what the figure draws.
 
     Returns:
-      dict with 'labels' (tick texts), 'largest' and 'time' (one value per
-      row: the largest delta chi2 and the time over the MCMC time),
+      dict with 'labels' (tick texts), 'largest', 'median' and 'time' (one
+      value per row: the largest and the median delta chi2 and the time
+      over the MCMC time),
       'rungs' (index of the first rung, or None), 'selected' (row index)
       and 'threshold'.
 
@@ -113,14 +116,16 @@ def load(path):
     if base is None:
         raise ValueError(f"{path}: no grid row has the MCMC integration setting {mcmc}")
     largest = np.array([row["max_delta_chi2"] for row in rows])
+    median = np.array([row["median_delta_chi2"] for row in rows])
     time = np.array([row["cosmolike_seconds"] for row in rows]) / base
-    if not (np.isfinite(largest).all() and np.isfinite(time).all() and (time > 0).all()):
+    if not (np.isfinite(largest).all() and np.isfinite(median).all()
+            and np.isfinite(time).all() and (time > 0).all()):
         raise ValueError(f"{path}: a delta chi2 or a time is not finite and positive")
     rungs = None
     if record.get("rungs"):
         rungs = len(record["candidates"])
     return {"labels": [tick_label(row) for row in rows], "largest": largest,
-            "time": time, "rungs": rungs, "selected": record["post"],
+            "median": median, "time": time, "rungs": rungs, "selected": record["post"],
             "threshold": record["threshold"]}
 
 
@@ -146,7 +151,8 @@ def plot(records, output):
     figure, axes = plt.subplots(2, len(PROBES), sharey="row",
                                 figsize=(1.0 * count, 11.5),
                                 gridspec_kw={"hspace": 0.06, "wspace": 0.04})
-    upper = np.concatenate([entry["largest"] for entry in data.values()])
+    upper = np.concatenate([np.concatenate([entry["largest"], entry["median"]])
+                            for entry in data.values()])
     lower = np.concatenate([entry["time"] for entry in data.values()])
     threshold = data["shear"]["threshold"]
     handles = []
@@ -167,6 +173,18 @@ def plot(records, output):
                 ax.scatter(rungs, values[rungs], s=130, marker=marker,
                            facecolors="white", edgecolors=color, linewidths=2.0,
                            zorder=3)
+            if 0 == row:
+                # the median of each row: a small triangle, joined to the
+                # largest value by a thin gray line, so each row reads as
+                # a range
+                ax.vlines(x, entry["median"], entry["largest"], color="0.6",
+                          linewidth=1.0, zorder=2)
+                ax.scatter(grid, entry["median"][grid], s=60, marker="v", color=color,
+                           edgecolors=color, linewidths=1.5, zorder=3)
+                if len(rungs):
+                    ax.scatter(rungs, entry["median"][rungs], s=60, marker="v",
+                               facecolors="white", edgecolors=color, linewidths=1.5,
+                               zorder=3)
             ax.set_yscale("log")
             ax.set_xlim(-0.6, len(x) - 0.4)
             ax.tick_params(axis="y", labelsize=19)
@@ -191,8 +209,13 @@ def plot(records, output):
                                   label=f"{title}: control rungs"))
     axes[0, 0].set_ylim(*log_range(upper, (threshold,), 2.0))
     axes[1, 0].set_ylim(*log_range(lower, (1.0,), 1.4))
-    axes[0, 0].set_ylabel(r"largest $\Delta\chi^2$", fontsize=24)
+    axes[0, 0].set_ylabel(r"$\Delta\chi^2$ over the broad points", fontsize=24)
     axes[1, 0].set_ylabel("time / MCMC time", fontsize=24)
+    # the two statistics, in neutral gray: they mark the statistic, not the probe
+    handles.append(Line2D([], [], linestyle="none", marker="o", markersize=12,
+                          color="0.4", label="largest"))
+    handles.append(Line2D([], [], linestyle="none", marker="v", markersize=8.5,
+                          color="0.4", label="median"))
     legend = figure.legend(handles=handles, loc="lower center",
                            bbox_to_anchor=(0.5, 0.93), ncol=len(handles),
                            frameon=False, fontsize=20, handletextpad=0.3)

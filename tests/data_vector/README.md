@@ -1818,12 +1818,14 @@ A finer reference, level 7 with local multipliers (8, 8, 8), is
 report-only and measures the stability of the reference. The scan
 keeps the first grid setting with $`\Delta\chi^2 < 0.2`$ at every
 wider-prior point or, when none passes, the setting with the smallest
-median, with a warning. The result shows how much of the wider-prior
+largest $`\Delta\chi^2`$ (ties: smaller median, then the earlier
+setting), with a warning. The result shows how much of the wider-prior
 tail better CosmoLike integration recovers where more accurate CAMB
 settings do not help, as in the intrinsic-alignment tails.
 
 No grid setting passes at every wider-prior point, so the scan keeps
-the smallest median for both probes; the kept settings do not lower
+the setting with the smallest largest $`\Delta\chi^2`$ for both probes;
+the kept settings do not lower
 the largest distances (Table 16).
 
 **Table 16.** The native integration grid at the 25 wider-prior
@@ -2458,9 +2460,9 @@ tolerances and lowest cap first, and never selects by a timing:
   the first row with $`\Delta\chi^2<0.2`$ at every point among the rows
   at least as strict as the shipped setting (cap no lower, tolerances no
   larger). When none passes, it selects the eligible row with the
-  smallest median $`\Delta\chi^2`$ and prints a warning that lists every
-  point at or above 0.2. Broad-point errors never change the MCMC
-  setting.
+  smallest largest $`\Delta\chi^2`$ (ties: smaller median, then the
+  earlier row) and prints a warning that lists every point at or above
+  0.2. Broad-point errors never change the MCMC setting.
 
 The times of the scan are reported in the record and never select a
 setting.

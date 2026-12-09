@@ -483,6 +483,36 @@ def test_scan_reference_stability():
         assert word not in " ".join(lines)
 
 
+def test_scan_postprocessing_fallback():
+    """None passes: broad takes the smallest largest, focused the smallest median."""
+    import numpy as np
+
+    scan = _settings_scan()
+    settings, _ = scan.build_settings(space="real")
+    # the loosest example: every row is eligible on the broad sample too
+    example = {"cap": min(setting["cap"] for setting in settings),
+               "gg_tol": max(setting["gg_tol"] for setting in settings),
+               "gs_tol": max(setting["gs_tol"] for setting in settings)}
+    order = scan.selection_order(settings=settings)
+    held = np.array([False, False, True])
+    deltas = np.ones((3, len(settings)))
+    # the first row of the order has the smallest median but the largest
+    # value 5; the second and third share the largest value 0.3 and the
+    # third has the smaller median
+    deltas[:, order[0]] = [5.0, 0.01, 0.01]
+    deltas[:, order[1]] = [0.3, 0.3, 0.3]
+    deltas[:, order[2]] = [0.3, 0.25, 0.25]
+    broad = scan.choose_setting(settings=settings, deltas=deltas, held=held,
+                                example=example, bank="broad")
+    assert order[2] == broad["chosen"]
+    assert "smallest largest delta chi2" in broad["warning"][0]
+    # the MCMC rule on the focused sample stays the smallest median
+    focused = scan.choose_setting(settings=settings, deltas=deltas, held=held,
+                                  example=example, bank="focused")
+    assert order[0] == focused["chosen"]
+    assert "smallest median delta chi2" in focused["warning"][0]
+
+
 def test_selected_settings_report(tmp_path):
     """Report mode writes no yaml; --from-report applies it or refuses an edited file."""
     from apply_selected_settings import apply_report, apply_settings

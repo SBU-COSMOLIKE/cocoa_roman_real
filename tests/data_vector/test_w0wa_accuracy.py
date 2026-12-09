@@ -42,8 +42,9 @@ The selection rule (golden rule 1).
   2. The postprocessing setting is the first candidate, from the selected
      one toward stricter ones, whose delta chi2 is below LIMIT at every
      broad point. When no candidate passes, it is the candidate with the
-     smallest median broad delta chi2, and a warning lists the broad
-     points still at or above LIMIT.
+     smallest largest broad delta chi2 (ties: the smaller median, then the
+     earlier candidate), and a warning lists the broad points still at or
+     above LIMIT.
 Step 1 reads the recorded times of timing.json, never a measurement made
 during --run, so a rerun selects the same settings.
 
@@ -1522,9 +1523,10 @@ def postprocessing(probe, ladder, selected, points, broad_reference, broad_score
     Returns:
       (name, warning). name is the first ladder candidate whose broad
       distance is below LIMIT at every broad row. When none is, name is the
-      candidate with the smallest median broad distance (ties to the earlier
-      candidate) and warning lists the rows still at or above LIMIT;
-      otherwise warning is empty.
+      candidate with the smallest largest broad distance (ties: the smaller
+      median, then the earlier candidate) and warning lists the rows still
+      at or above LIMIT; otherwise warning is empty. Postprocessing must
+      bring down the largest error, whatever it costs.
 
     The walk evaluates missing candidates in ladder order, as many at once
     as there are MPI ranks, and stops at the first that passes. The choice
@@ -1558,19 +1560,48 @@ def postprocessing(probe, ladder, selected, points, broad_reference, broad_score
                 broad_costs[batch[index]] = measured[index]['costs']
         if np.all(broad_scores[name] < LIMIT):
             return name, ''
-    # No candidate passes: the smallest median broad distance does the best job.
-    best = order[0]
-    for name in order[1:]:
-        if np.median(broad_scores[name]) < np.median(broad_scores[best]):
+    # No candidate passes: the smallest largest broad distance. The pair
+    # (largest, median) is compared as a whole, so the median only breaks a
+    # tie; a strict < keeps the earlier candidate on a full tie.
+    best = None
+    for name in order:
+        key = (float(np.max(broad_scores[name])), float(np.median(broad_scores[name])))
+        if best is None or key < best_key:
             best = name
+            best_key = key
     # list every failing broad row with its distance, as rule 1 asks
     failing = []
     for row in np.flatnonzero(broad_scores[best] >= LIMIT):
         failing.append(f'{int(row)}: {float(broad_scores[best][row]):.3g}')
     warning = (f'WARNING: no candidate brings every broad row below {LIMIT:g}; '
-               f'postprocessing uses {best} (smallest median), which still fails at '
+               f'postprocessing uses {best} (smallest largest delta chi2), which still '
+               f'fails at '
                f'broad rows (counted from 0, with delta chi2) {", ".join(failing)}')
     return best, warning
+
+
+def test_ladder_postprocessing_fallback():
+    """The --run postprocessing walk: first passing candidate, else smallest largest."""
+    import numpy as np
+    ladder = [('base', {}), ('kmax10', {}), ('camb2', {}), ('high', {})]
+    # every candidate already scored, so the walk evaluates nothing
+    scores = {'base': np.array([0.5, 0.01, 0.01]),
+              'kmax10': np.array([0.3, 0.3, 0.3]),
+              'camb2': np.array([0.1, 0.1, 0.1]),
+              'high': np.array([0.0, 0.0, 0.0])}
+    name, warning = postprocessing('shear', ladder, 'kmax10', {'broad': []}, None,
+                                   scores, {}, None)
+    assert 'camb2' == name and '' == warning
+    # none passes: base has the smallest median but the larger largest
+    # value; kmax10 and camb2 share the largest value 0.3 and camb2 has the
+    # smaller median; high comes later with the same pair as camb2
+    scores['camb2'] = np.array([0.3, 0.05, 0.05])
+    scores['high'] = np.array([0.3, 0.05, 0.05])
+    name, warning = postprocessing('shear', ladder, 'base', {'broad': []}, None,
+                                   scores, {}, None)
+    assert 'camb2' == name
+    assert warning.startswith('WARNING') and 'smallest largest' in warning
+    assert '0: 0.3' in warning
 
 
 def native_helpers():
@@ -1751,9 +1782,11 @@ def cosmolike_post_choice(scores, grid, floor, rungs=()):
          The choice is the first eligible row with delta chi2 < LIMIT at
          every broad row.
       3. When none passes, the choice is the eligible row with the
-         smallest median delta chi2 (the earlier in the order on ties),
-         and a warning names the rows tried and the failing broad rows:
-         another control limits them.
+         smallest largest delta chi2 over the broad rows; on a tie the
+         smaller median, then the earlier row in the order. Postprocessing
+         must bring down the largest error, whatever it costs. A warning
+         names the rows tried and the failing broad rows: another control
+         limits them.
     Timings never enter, so the same distances give the same choice.
 
     Arguments:
@@ -1799,11 +1832,14 @@ def cosmolike_post_choice(scores, grid, floor, rungs=()):
     for row in order:
         if passes[row]:
             return order, eligible, passes, row, ''
+    # (largest, median) of each row, compared as a pair: the median only
+    # breaks a tie of the largest values; a strict < keeps the earlier row
     chosen = None
     for row in order:
-        if eligible[row] and (chosen is None
-                              or np.median(scores[row]) < np.median(scores[chosen])):
+        key = (float(np.max(scores[row])), float(np.median(scores[row])))
+        if eligible[row] and (chosen is None or key < best):
             chosen = row
+            best = key
     failing = []
     for column in np.flatnonzero(scores[chosen] >= LIMIT):
         failing.append(f'{int(column)}: {float(scores[chosen][column]):.3g}')
@@ -1811,7 +1847,8 @@ def cosmolike_post_choice(scores, grid, floor, rungs=()):
     if rungs:
         tried += ' and the rungs ' + ', '.join(label for label, _ in rungs)
     warning = (f'WARNING: no row tried ({tried}) brings every broad row below '
-               f'{LIMIT:g}; postprocessing uses {labels[chosen]} (smallest median), '
+               f'{LIMIT:g}; postprocessing uses {labels[chosen]} (smallest largest '
+               f'delta chi2), '
                f'which still fails at broad rows (counted from 0, with delta chi2) '
                f'{", ".join(failing)}; a control outside the rows tried limits them')
     return order, eligible, passes, chosen, warning
@@ -1826,8 +1863,9 @@ def cosmolike_post_scan(probe, like, scan, rows, store, work, mpi_comm=None, roo
     with the rows and written into the store by rank 0. The grid rows and
     the rungs of scan run first; the grid walk alone then picks a grid row
     (cosmolike_post_choice: the first passing grid row, else the one with
-    the smallest median), and the last rung, scan['combined'] with that
-    grid setting, runs after them (none when scan['combined'] is None).
+    the smallest largest delta chi2), and the last rung, scan['combined']
+    with that grid setting, runs after them (none when scan['combined'] is
+    None).
 
     Arguments:
       probe = 'shear' or '3x2pt'.
@@ -1894,7 +1932,8 @@ def cosmolike_post_scan(probe, like, scan, rows, store, work, mpi_comm=None, roo
     for name in names:
         grid_scores.append(distances(results[name], reference))
     # the grid setting of the last rung: the row the grid walk alone picks,
-    # the first passing grid row or, when none passes, the smallest median
+    # the first passing grid row or, when none passes, the smallest largest
+    # delta chi2
     _, _, _, grid_choice, grid_warning = cosmolike_post_choice(
         grid_scores, scan['grid'], scan['floor'])
     integration = scan['grid'][grid_choice]
@@ -2021,7 +2060,8 @@ def cosmolike_post_lines(record):
         'is not eligible',
         f'# rule: the first eligible row of the selection order with delta chi2 < '
         f'{limit} at every broad point; if none passes, the eligible row with the '
-        'smallest median delta chi2, with a warning',
+        'smallest largest delta chi2 (ties: the smaller median, then the earlier '
+        'row), with a warning',
         '# time_s = mean CosmoLike time per evaluation over the broad points '
         f'({record["omp_threads"]} OpenMP threads; MPI ranks share the machine); '
         'for information only, the rule never reads it',
@@ -2035,7 +2075,7 @@ def cosmolike_post_lines(record):
         lines.append(' '.join(values))
     pick = 'the first grid row that passes'
     if not record['grid_choice_passes']:
-        pick = 'no grid row passes, so the grid row with the smallest median'
+        pick = 'no grid row passes, so the grid row with the smallest largest delta chi2'
     lines += [
         '# rungs: single CosmoLike controls changed on the MCMC setting, in this '
         'order; accuracyboost lowers kmax_boltzmann as above; for 3x2pt the MCMC '
@@ -2058,7 +2098,7 @@ def cosmolike_post_lines(record):
 
 
 def test_cosmolike_post_choice():
-    """The postprocessing choice: walk order, MCMC floor, smallest-median fallback."""
+    """The postprocessing choice: walk order, MCMC floor, smallest-largest fallback."""
     import numpy as np
     import pytest
     # level 1; MCMC (0,1,1,1); shear multiplier 4; shear multiplier 0.5
@@ -2090,22 +2130,28 @@ def test_cosmolike_post_choice():
     order, eligible, passes, chosen, warning = cosmolike_post_choice(
         with_rungs, grid, floor, rungs)
     assert 5 == chosen and '' == warning
-    # no row passes: the smallest median, the earlier on a tie (rows 1 and
-    # 2 have the median 0.05; row 1 comes first), and the warning names
-    # the rows tried
+    # no row passes: the smallest largest value. Row 1 has the smallest
+    # median but the larger largest value, so it is not picked; rows 2 and
+    # 4 share the largest value 0.25 and row 2 has the smaller median
     with_rungs[1] = [0.5, 0.05, 0.05]
+    with_rungs[2] = [0.25, 0.1, 0.1]
     with_rungs[4] = [0.25, 0.25, 0.25]
     with_rungs[5] = [0.3, 0.06, 0.06]
     order, eligible, passes, chosen, warning = cosmolike_post_choice(
         with_rungs, grid, floor, rungs)
-    assert 1 == chosen and not any(passes)
-    assert warning.startswith('WARNING') and '0: 0.5' in warning
+    assert 2 == chosen and not any(passes)
+    assert warning.startswith('WARNING') and '0: 0.25' in warning
     assert 'the rungs accuracyboost=2, lmax=200000' in warning
-    # the grid walk alone (the grid setting of the last rung) picks the
-    # same smallest-median grid row when no grid row passes
+    # an equal largest value and median: the earlier row in the walk
+    with_rungs[4] = [0.25, 0.1, 0.1]
+    order, eligible, passes, chosen, warning = cosmolike_post_choice(
+        with_rungs, grid, floor, rungs)
+    assert 2 == chosen
+    # the grid walk alone (the grid setting of the last rung) also picks
+    # the smallest largest value, not the smallest median (row 1)
     order, eligible, passes, chosen, warning = cosmolike_post_choice(
         with_rungs[:4], grid, floor)
-    assert 1 == chosen and warning.startswith('WARNING')
+    assert 2 == chosen and warning.startswith('WARNING')
     with pytest.raises(ValueError):
         cosmolike_post_choice(with_rungs, grid, (8, 1.0, 1.0, 1.0), rungs)
 
