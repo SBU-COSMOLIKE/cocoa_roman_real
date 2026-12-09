@@ -150,9 +150,12 @@ LCDM_PROBES = {'shear': 1, '3x2pt': 2}
 # lcdm_record()); the contours of any other first --pairs plane are saved
 # under 'pair_contours' together with its two names.
 OMEGA_AS_CONTOURS = ('omegam', 'As_1e9')
+# The intrinsic-alignment plane the LCDM-vs-w0wa figure adds to its default
+# planes: the NLA amplitude and redshift slope of the source bins.
+IA_PAIR = ('roman_A1_1', 'roman_A1_2')
 # Axis labels of the record figure for the standard names (in the form of
-# a Cobaya params block, read by resolve_pairs); other names take their
-# own name as label.
+# a Cobaya params block, read by resolve_pairs); the nuisance names take
+# the latex of the project's params yamls (record_labels).
 RECORD_LABELS = {
     'omegam': {'latex': r'\Omega_m'},
     'As_1e9': {'latex': r'10^9 A_s'},
@@ -1654,6 +1657,24 @@ def figure_helpers():
     return resolve_pairs, pair_coordinates
 
 
+def record_labels():
+    """Return the axis labels of the record figures, as Cobaya params blocks.
+
+    The latex of every parameter of the project's params yamls
+    (likelihood/params_*.yaml), updated with RECORD_LABELS, so no axis
+    shows a raw parameter name.
+    """
+    from cobaya.yaml import yaml_load_file
+
+    labels = {}
+    for path in sorted((PROJECT / 'likelihood').glob('params_*.yaml')):
+        for name, block in (yaml_load_file(str(path)) or {}).items():
+            if isinstance(block, dict) and 'latex' in block:
+                labels[name] = {'latex': block['latex']}
+    labels.update(RECORD_LABELS)
+    return labels
+
+
 def record_planes(records, pairs=None):
     """Resolve the --pairs planes on the points of every record.
 
@@ -1674,7 +1695,7 @@ def record_planes(records, pairs=None):
     resolved = []
     for record in records:
         names = list(record['points']['focused'][0])
-        resolved.append(resolve_pairs(names=names, spec=pairs, params_info=RECORD_LABELS))
+        resolved.append(resolve_pairs(names=names, spec=pairs, params_info=record_labels()))
     planes = []
     for plane in resolved[0]:
         per_record = []
@@ -1780,7 +1801,10 @@ def plot_records(paths, output, pairs=None):
     planes = record_planes(records, pairs)
     floor = max(min(float(values.min()), LIMIT) / 3, 1.e-12)
     ceiling = max(float(values.max()), LIMIT) * 3
-    norm = LogNorm(vmin=1.e-4, vmax=1.)
+    # the shared delta chi2 color scale of the accuracy figures
+    # (record_planes above put cosmolike_core on the path)
+    from shared_test_units.figures import DELTA_CHI2_COLOR_RANGE
+    norm = LogNorm(vmin=DELTA_CHI2_COLOR_RANGE[0], vmax=DELTA_CHI2_COLOR_RANGE[1])
     # one score column and one column per plane; the width per column is
     # that of the two-column figure
     ncols = 1 + len(planes)

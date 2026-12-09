@@ -4,7 +4,11 @@ One row per record: delta chi2 against the horizontal coordinate of the
 first parameter plane, then one panel per plane. --pairs names the
 planes, "x1:y1,x2:y2" (shared_test_units.figures.resolve_pairs); the
 default omegam:As_1e9,w:wa keeps the planes the points of both records
-carry, so the ΛCDM record leaves (Omega_m, 10^9 A_s) only.
+carry, so the ΛCDM record leaves (Omega_m, 10^9 A_s) only, and adds the
+intrinsic-alignment plane IA_PAIR of test_w0wa_accuracy.py. The Fisher
+contours of a plane the records do not store (only the first plane is
+stored) are computed here from the committed Fisher summaries
+(fisher_contours).
 
     python projects/roman_real/tests/data_vector/plot_lcdm_w0wa_accuracy.py \
       [--pairs omegam:As_1e9] [--w0wa-record PATH] [--output PATH]
@@ -22,6 +26,10 @@ from matplotlib.colors import LogNorm
 import numpy as np
 
 from test_w0wa_accuracy import (
+    IA_PAIR,
+    REFERENCE,
+    TESTS,
+    contours,
     figure_helpers,
     lcdm_record,
     record_planes,
@@ -54,6 +62,44 @@ matplotlib.rcParams['savefig.bbox'] = 'tight'
 matplotlib.rcParams['savefig.format'] = 'pdf'
 
 
+def fisher_contours(
+    row,  # 0 for the LCDM record, 1 for the w0wa record
+    tokens,  # (x name, y name) of the plane
+):
+    """Return the 68% and 95% Fisher ellipses of one plane from the committed summaries.
+
+    The LCDM row reads the N-models summary fisher_reference/lcdm_forecast/
+    3x2pt.json (covariance = inverse of its conditional precision; the
+    same ellipses fisher_region.write_focused_contours draws in the
+    Omega_m-10^9 A_s plane); the w0wa row reads the committed 3x2pt bank
+    (test_w0wa_accuracy.contours: its bounded covariance and center).
+
+    Returns:
+      {'68': [x, y] pairs, '95': [x, y] pairs}.
+    """
+    from scipy.stats import chi2
+
+    resolve_pairs, _ = figure_helpers()
+    spec = ':'.join(tokens)
+    if 1 == row:
+        metadata = json.loads((REFERENCE / '3x2pt' / 'reference.json').read_text())
+        plane = resolve_pairs(names=metadata['names'], spec=spec)[0]
+        return contours('3x2pt', metadata, plane)
+    summary = json.loads((TESTS / 'fisher_reference/lcdm_forecast/3x2pt.json').read_text())
+    plane = resolve_pairs(names=summary['names'], spec=spec)[0]
+    indices = list(plane['columns'])
+    covariance = np.linalg.inv(np.array(summary['precision']))[np.ix_(indices, indices)]
+    center = np.array(summary['center'])[indices]
+    root = np.linalg.cholesky(covariance)
+    angle = np.linspace(0, 2 * np.pi, 257)
+    circle = np.array([np.cos(angle), np.sin(angle)])
+    result = {}
+    for probability in ('68', '95'):
+        radius = np.sqrt(chi2.ppf(float(probability) / 100, df=2))
+        result[probability] = (center[:, None] + radius * root @ circle).T.tolist()
+    return result
+
+
 def draw(
     w0wa_path,  # results.json of the w0wa 3x2pt accuracy run
     output,  # PNG path to write
@@ -75,10 +121,15 @@ def draw(
       covers the score panel.
     """
     _, pair_coordinates = figure_helpers()
+    # figure_helpers put cosmolike_core on the path
+    from shared_test_units.figures import DELTA_CHI2_COLOR_RANGE
     records = [lcdm_record(), json.loads(w0wa_path.read_text())]
     if records[1]['model_label'] != 'w0wa 3x2pt':
         raise ValueError('The second record must be the w0wa 3×2pt result')
     planes = record_planes(records, pairs)
+    if pairs is None:
+        # the default planes, then the intrinsic-alignment plane
+        planes += record_planes(records, ':'.join(IA_PAIR))
     score_arrays = []
     for row, record in enumerate(records):
         focused = record['points']['focused']
@@ -107,7 +158,8 @@ def draw(
     all_scores = np.concatenate(score_arrays)
     floor = max(min(float(all_scores.min()), 0.2) / 3, 1.e-12)
     ceiling = max(float(all_scores.max()), 0.2) * 3
-    norm = LogNorm(vmin=1.e-4, vmax=1.)
+    # the shared delta chi2 color scale of the accuracy figures
+    norm = LogNorm(vmin=DELTA_CHI2_COLOR_RANGE[0], vmax=DELTA_CHI2_COLOR_RANGE[1])
     # one score column and one column per plane, each as wide as in the
     # two-column figure
     ncols = 1 + len(planes)
@@ -153,10 +205,11 @@ def draw(
                 x, y = pair_coordinates(pair=entry, values=values)
                 colored = axes[row, column].scatter(
                     x, y, c=scores, norm=norm, cmap='viridis', marker=marker)
-            # the Fisher contours, when the record holds them for this plane
+            # the Fisher contours: the record's own for its stored plane,
+            # else computed from the committed summaries
             contour_levels = saved.get(tuple(plane['tokens']))
             if contour_levels is None:
-                continue
+                contour_levels = fisher_contours(row, plane['tokens'])
             for probability, style in (('68', '-'), ('95', '--')):
                 contour = np.asarray(contour_levels[probability])
                 if contour.ndim != 2 or contour.shape[1] != 2:
@@ -194,7 +247,8 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path,
                         default=HERE / 'w0wa_accuracy/3x2pt/lcdm_w0wa_accuracy.png')
     parser.add_argument('--pairs', default=None,
-                        help='Parameter planes x:y,... (default omegam:As_1e9,w:wa; '
-                             'planes the points of a record lack are left out)')
+                        help='Parameter planes x:y,... (default omegam:As_1e9,w:wa, '
+                             'planes the points of a record lack left out, then the '
+                             'intrinsic-alignment plane IA_PAIR)')
     args = parser.parse_args()
     draw(args.w0wa_record, args.output, pairs=args.pairs)
