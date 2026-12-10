@@ -445,8 +445,8 @@ At the same focused points, the reference agrees with the finer
 reference within Δχ² = 5.9×10⁻¹³ (shear) and 1.1×10⁻¹¹ (3×2pt).
 
 TATT reuses the NLA draws of each probe and fixes its three extra
-coefficients at `roman_A2_1=0.05`, `roman_BTA_1=0.05` and
-`roman_A2_2=-1.51541`. The TATT evaluations therefore test the TATT
+coefficients at the TATT values of the section
+[Test snapshots](#test_snapshots). The TATT evaluations therefore test the TATT
 response on the NLA draws. A separately sampled TATT posterior would
 also vary the extra nuisance directions. Each saved row keeps its row
 index in the Fisher sample.
