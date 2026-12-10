@@ -1533,8 +1533,10 @@ if begin_stage 10 "plots"; then
   fi
   needs w0wa_cosmolike_post_shear w0wa_cosmolike_post_3x2pt
   run_step test plot_cosmolike_post "$python" "$D/plot_cosmolike_postprocessing.py"
-  writes plot_cosmolike_post "$D/w0wa_accuracy/cosmolike_postprocessing.png" \
-    "$D/w0wa_accuracy/cosmolike_postprocessing.pdf"
+  writes plot_cosmolike_post "$D/w0wa_accuracy/cosmolike_postprocessing_shear.png" \
+    "$D/w0wa_accuracy/cosmolike_postprocessing_shear.pdf" \
+    "$D/w0wa_accuracy/cosmolike_postprocessing_3x2pt.png" \
+    "$D/w0wa_accuracy/cosmolike_postprocessing_3x2pt.pdf"
 fi
 
 # ---- end ----------------------------------------------------------------------

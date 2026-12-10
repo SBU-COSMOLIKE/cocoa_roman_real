@@ -2,8 +2,8 @@
 
 The scan (test_w0wa_accuracy.py --cosmolike-postprocessing) writes
 w0wa_accuracy/<probe>/cosmolike_postprocessing.json. This script draws
-one column of four panels sharing the row axis from those records
-alone (no likelihood is evaluated); per probe (cosmic shear, then 3x2pt):
+one figure per probe from those records alone (no likelihood is
+evaluated). Each figure has one pair of panels per section of rows:
   - a delta chi2 panel: the largest (large marker) and the median (small
     triangle) delta chi2 over the broad points of each row against the
     reference, joined by a thin gray line (log scale; dashed line = the
@@ -11,18 +11,20 @@ alone (no likelihood is evaluated); per probe (cosmic shear, then 3x2pt):
   - a time panel: the mean CosmoLike time per evaluation of each row,
     divided by the time of the MCMC setting (the grid row with the MCMC
     integration controls).
-The rows are the integration grid (filled markers), then the control
-rungs (open markers) and the combined rows, "all three" raised controls
-with each grid setting (open hexagons), each group after a thin divider
-when the record has it. The light gray band marks the row the scan
-selected.
+The rows are the integration grid (filled markers), the control rungs
+(open markers), the combined rows, "all three" raised controls with each
+grid setting (open hexagons) and, for 3x2pt, in a second section, the
+non-Limber caps alone (open squares) and with all three on each grid
+setting (open pentagons); each block of rows after the first follows a
+thin divider and is named once above it. The light gray band marks the
+row the scan selected.
 
     python projects/roman_real/tests/data_vector/plot_cosmolike_postprocessing.py \
       [--records FOLDER] [--output FOLDER]
 
 --records is the folder that holds <probe>/cosmolike_postprocessing.json
-(default w0wa_accuracy next to this script); the figure goes to
---output/cosmolike_postprocessing.png and .pdf (default: --records).
+(default w0wa_accuracy next to this script); the figures go to
+--output/cosmolike_postprocessing_<probe>.png and .pdf (default: --records).
 """
 
 from argparse import ArgumentParser
@@ -58,8 +60,8 @@ import numpy as np
 
 
 RECORDS = Path(__file__).resolve().with_name("w0wa_accuracy")
-# probe -> (column title, color, marker); Okabe-Ito colors as in the
-# native integration figure
+# probe -> (name, color, marker); Okabe-Ito colors as in the native
+# integration figure
 PROBES = {
     "shear": ("cosmic shear", "#0072B2", "o"),
     "3x2pt": (r"3$\times$2pt", "#CC79A7", "D"),
@@ -68,10 +70,20 @@ PROBES = {
 # marker, filled); None takes the probe marker
 GROUPS = (("candidates", "integration grid", None, True),
           ("rungs", "controls", None, False),
-          ("combined", "all three +", "h", False))
-# the name of each row group, written once above the top panel
+          ("combined", "all three +", "h", False),
+          ("nonlimber", "non-Limber cap", "s", False),
+          ("nonlimber_combined", "all three + cap +", "p", False))
+# the name of each row group, written once above its first row; the
+# non-Limber combined rows take one name per cap
 GROUP_NAMES = {"candidates": "integration grid", "rungs": "controls",
-               "combined": "all three +"}
+               "combined": "all three +", "nonlimber": "non-Limber",
+               "nonlimber_combined": "all three + cap {cap} +"}
+# a section of the figure (a pair of panels with its own row axis) starts
+# at this group when the record has it; from there the named blocks are
+# packed into sections of at most SECTION_ROWS rows (or the length of the
+# first section, when longer)
+SECTION_START = "nonlimber"
+SECTION_ROWS = 45
 # short tick names of the controls a rung changes
 SHORT = {"accuracyboost": "boost", "internal_accuracyboost": "internal boost",
          "lmax": "lmax"}
@@ -109,13 +121,15 @@ def load(path):
     """Read one record and return what the figure draws.
 
     Returns:
-      dict with 'labels' (tick texts), 'largest', 'median' and 'time' (one
-      value per row: the largest and the median delta chi2 and the time
-      over the MCMC time), 'ticks' (short tick texts: a combined row reads
-      "+(l,ss,gs,gg)"), 'names' ({first row of a group: group name}),
+      dict with 'largest', 'median' and 'time' (one value per row: the
+      largest and the median delta chi2 and the time over the MCMC time),
+      'ticks' (short tick texts: a combined row reads "+(l,ss,gs,gg)", a
+      non-Limber row "cap c"), 'names' ({first row of a block: its name}),
       'groups' (one (start, stop, legend text, marker, filled) per row
-      group of GROUPS the record has), 'selected' (row index) and
-      'threshold'.
+      group of GROUPS the record has), 'sections' (list of (start, stop):
+      the rows before SECTION_START, then the named blocks from it packed
+      in order into sections of at most SECTION_ROWS rows), 'selected'
+      (row index) and 'threshold'.
 
     Raises:
       ValueError when the MCMC integration setting is not a grid row or a
@@ -126,16 +140,39 @@ def load(path):
     groups = []
     ticks = []
     names = {}
+    sections = []
     for key, text, marker, filled in GROUPS:
-        if record.get(key):
-            names[len(rows)] = GROUP_NAMES[key]
-            groups.append((len(rows), len(rows) + len(record[key]), text, marker, filled))
-            rows += record[key]
-            for row in record[key]:
-                tick = tick_label(row)
-                if "combined" == key:
-                    tick = "+" + tick_label({"integration": row["integration"]})
-                ticks.append(tick)
+        if not record.get(key):
+            continue
+        if SECTION_START == key:
+            sections.append(len(rows))
+        groups.append((len(rows), len(rows) + len(record[key]), text, marker, filled))
+        for row in record[key]:
+            if "nonlimber_combined" == key:
+                # one name per cap, above its first row
+                name = GROUP_NAMES[key].format(cap=row["cap"])
+                if name not in names.values():
+                    names[len(rows)] = name
+            elif not ticks or len(rows) == groups[-1][0]:
+                names[len(rows)] = GROUP_NAMES[key]
+            if "nonlimber" == key:
+                ticks.append(f"cap {row['cap']}")
+            elif key in ("combined", "nonlimber_combined"):
+                ticks.append("+" + tick_label({"integration": row["integration"]}))
+            else:
+                ticks.append(tick_label(row))
+            rows.append(row)
+    # the first section ends at SECTION_START; the blocks after it are
+    # packed into sections, a new one when the next block would not fit
+    starts = [0]
+    if sections:
+        limit = max(SECTION_ROWS, sections[0])
+        starts.append(sections[0])
+        blocks = sorted(first for first in names if first >= sections[0]) + [len(rows)]
+        for index in range(1, len(blocks) - 1):
+            if blocks[index + 1] - starts[-1] > limit:
+                starts.append(blocks[index])
+    sections = list(zip(starts, starts[1:] + [len(rows)]))
     mcmc = [float(record["mcmc_controls"]["likelihood"][key]) for key in record["keys"]]
     base = None
     for row in record["candidates"]:
@@ -149,10 +186,9 @@ def load(path):
     if not (np.isfinite(largest).all() and np.isfinite(median).all()
             and np.isfinite(time).all() and (time > 0).all()):
         raise ValueError(f"{path}: a delta chi2 or a time is not finite and positive")
-    return {"labels": [tick_label(row) for row in rows], "ticks": ticks,
-            "names": names, "largest": largest,
-            "median": median, "time": time, "groups": groups, "selected": record["post"],
-            "threshold": record["threshold"]}
+    return {"ticks": ticks, "names": names, "largest": largest, "median": median,
+            "time": time, "groups": groups, "sections": sections,
+            "selected": record["post"], "threshold": record["threshold"]}
 
 
 def log_range(values, include, margin):
@@ -162,120 +198,172 @@ def log_range(values, include, margin):
     return low / margin, high * margin
 
 
-def plot(records, output):
-    """Draw the figure from <records>/<probe>/cosmolike_postprocessing.json.
+def plot_probe(entry, probe, output):
+    """Draw the figure of one probe from load() and write it.
 
-    One column of four panels sharing the row axis: per probe, the delta
-    chi2 panel (largest and median) and the time panel below it. Each
-    row group after the grid starts after a thin divider and is named once
-    above the top panel; the probe name stands to the right of its pair of
-    panels. Writes output/cosmolike_postprocessing.png (180 dpi) and .pdf.
+    One pair of panels per section: the delta chi2 panel (largest and
+    median) and the time panel below it, sharing the row axis of the
+    section, with tick labels under the time panel. Each block of rows
+    after the first starts after a thin divider and is named once above
+    the delta chi2 panel (names that would touch go one level up); the
+    probe name stands to the right of each pair. The width is 18 in, or
+    0.4 in per row of the longest section when that is wider.
+
+    Arguments:
+      entry = load() of the probe's record.
+      probe = key of PROBES.
+      output = path of the figure without its suffix; .png (180 dpi) and
+               .pdf are written.
 
     Raises:
-      ValueError when a record fails load(), the probes have different
-      rows, or the legend touches a panel or a group name.
+      ValueError when the legend touches a panel or a name, or two names
+      touch.
     """
-    data = {}
-    for probe in PROBES:
-        data[probe] = load(records / probe / "cosmolike_postprocessing.json")
-    first = data[next(iter(PROBES))]
-    ticks = list(first["ticks"])
-    for entry in data.values():
-        if [group[:2] for group in entry["groups"]] != [group[:2] for group in first["groups"]]:
-            raise ValueError("The probes of the records have different row groups")
-        # a row whose setting differs between the probes (the last rung of
-        # an older record) keeps the text before its setting
-        for row in range(len(ticks)):
-            if entry["ticks"][row] != first["ticks"][row]:
-                ticks[row] = first["ticks"][row].split("(")[0].strip() + " (per probe)"
-    x = np.arange(len(first["labels"]))
-    figure, axes = plt.subplots(2 * len(PROBES), 1, sharex=True,
-                                figsize=(18, 4.0 * 2 * len(PROBES)),
-                                gridspec_kw={"hspace": 0.08})
-    threshold = first["threshold"]
-    handles = []
-    for index, (probe, (title, color, marker)) in enumerate(PROBES.items()):
-        entry = data[probe]
-        upper = axes[2 * index]
-        lower = axes[2 * index + 1]
+    title, color, marker = PROBES[probe]
+    sections = entry["sections"]
+    longest = max(stop - start for start, stop in sections)
+    # rows: per section the two panels, then a spacer for the tick labels
+    # before the next section
+    ratios = []
+    for index in range(len(sections)):
+        ratios += [1.0, 1.0]
+        if index < len(sections) - 1:
+            ratios.append(1.0)
+    figure = plt.figure(figsize=(max(18.0, 0.4 * longest), 4.0 * sum(ratios)))
+    grid = figure.add_gridspec(len(ratios), 1, height_ratios=ratios, hspace=0.08)
+    threshold = entry["threshold"]
+    x = np.arange(len(entry["ticks"]))
+    pairs = []
+    names = []
+    for index, (start, stop) in enumerate(sections):
+        upper = figure.add_subplot(grid[3 * index])
+        lower = figure.add_subplot(grid[3 * index + 1], sharex=upper)
+        pairs.append((upper, lower))
         for ax, values in ((upper, entry["largest"]), (lower, entry["time"])):
             # the selected row: a light gray band behind the data
-            ax.axvspan(entry["selected"] - 0.45, entry["selected"] + 0.45,
-                       color="0.9", linewidth=0, zorder=0)
+            if start <= entry["selected"] < stop:
+                ax.axvspan(entry["selected"] - 0.45, entry["selected"] + 0.45,
+                           color="0.9", linewidth=0, zorder=0)
             if ax is upper:
                 # the median of each row joins its largest value by a thin
                 # gray line, so each row reads as a range
-                ax.vlines(x, entry["median"], entry["largest"], color="0.6",
-                          linewidth=1.0, zorder=2)
-            for start, stop, _, group_marker, filled in entry["groups"]:
-                if 0 < start:
-                    # a thin divider before every group after the grid
-                    ax.axvline(start - 0.5, color="0.5", linewidth=0.8, zorder=1)
+                ax.vlines(x[start:stop], entry["median"][start:stop],
+                          entry["largest"][start:stop], color="0.6", linewidth=1.0,
+                          zorder=2)
+            for first in entry["names"]:
+                if start < first < stop:
+                    # a thin divider before every named block after the first
+                    ax.axvline(first - 0.5, color="0.5", linewidth=0.8, zorder=1)
+            for group_start, group_stop, _, group_marker, filled in entry["groups"]:
+                low = max(group_start, start)
+                high = min(group_stop, stop)
+                if low >= high:
+                    continue
                 face = color if filled else "white"
                 shown = marker if group_marker is None else group_marker
-                ax.scatter(x[start:stop], values[start:stop], s=90, marker=shown,
+                ax.scatter(x[low:high], values[low:high], s=90, marker=shown,
                            facecolors=face, edgecolors=color, linewidths=1.8, zorder=3)
                 if ax is upper:
                     # the median: a small triangle, filled like its group
-                    ax.scatter(x[start:stop], entry["median"][start:stop], s=45,
+                    ax.scatter(x[low:high], entry["median"][low:high], s=45,
                                marker="v", facecolors=face, edgecolors=color,
                                linewidths=1.3, zorder=3)
             ax.set_yscale("log")
             ax.tick_params(axis="y", labelsize=19)
         upper.axhline(threshold, color="black", linestyle="--", linewidth=1.5, zorder=2)
         lower.axhline(1.0, color="0.5", linewidth=1.0, zorder=2)
-        upper.set_ylim(*log_range(np.concatenate([entry["largest"], entry["median"]]),
+        upper.set_ylim(*log_range(np.concatenate([entry["largest"][start:stop],
+                                                  entry["median"][start:stop]]),
                                   (threshold,), 2.0))
-        lower.set_ylim(*log_range(entry["time"], (1.0,), 1.4))
+        lower.set_ylim(*log_range(entry["time"][start:stop], (1.0,), 1.4))
+        upper.set_xlim(start - 0.6, stop - 0.4)
         upper.set_ylabel(r"$\Delta\chi^2$", fontsize=24)
         lower.set_ylabel("time / MCMC", fontsize=24)
-        for _, _, text, group_marker, filled in entry["groups"]:
-            handles.append(Line2D([], [], linestyle="none",
-                                  marker=marker if group_marker is None else group_marker,
-                                  markersize=11, markeredgewidth=1.8,
-                                  markerfacecolor=color if filled else "white",
-                                  markeredgecolor=color, label=f"{title}: {text}"))
-    axes[0].set_xlim(-0.6, len(x) - 0.4)
-    axes[-1].set_xticks(x)
-    axes[-1].set_xticklabels(ticks, rotation=90, fontsize=22)
-    axes[-1].set_xlabel("setting", fontsize=24)
-    # each group named once, above the top panel at its first row
-    names = []
-    for start, _, text, _, _ in first["groups"]:
-        names.append(axes[0].text(start - 0.4, 1.03, first["names"][start], fontsize=20,
-                                  ha="left", va="bottom",
-                                  transform=axes[0].get_xaxis_transform()))
-    # the two statistics, in neutral gray: they mark the statistic, not the probe
+        upper.tick_params(axis="x", labelbottom=False)
+        lower.set_xticks(x[start:stop])
+        lower.set_xticklabels(entry["ticks"][start:stop], rotation=90, fontsize=19)
+        # each block named once above its first row; a name that would
+        # touch the one before goes one level up
+        figure.canvas.draw()
+        level = 0
+        for first in sorted(entry["names"]):
+            if not start <= first < stop:
+                continue
+            name = upper.text(first - 0.4, 1.03, entry["names"][first], fontsize=20,
+                              ha="left", va="bottom",
+                              transform=upper.get_xaxis_transform())
+            if names and names[-1][0] is upper:
+                figure.canvas.draw()
+                if name.get_window_extent().overlaps(names[-1][1].get_window_extent()):
+                    level = 1 - level
+                    name.set_y(1.03 + 0.13 * level)
+                else:
+                    level = 0
+            names.append((upper, name))
+    figure.canvas.draw()
+    # the probe name to the right of each pair of panels, centred on it
+    for upper, lower in pairs:
+        top = upper.get_position()
+        bottom = lower.get_position()
+        figure.text(top.x1 + 0.012, (top.y1 + bottom.y0) / 2, title, rotation=270,
+                    fontsize=24, ha="left", va="center")
+    handles = []
+    for _, _, text, group_marker, filled in entry["groups"]:
+        handles.append(Line2D([], [], linestyle="none",
+                              marker=marker if group_marker is None else group_marker,
+                              markersize=11, markeredgewidth=1.8,
+                              markerfacecolor=color if filled else "white",
+                              markeredgecolor=color, label=text))
+    # the two statistics, in neutral gray: they mark the statistic, not the group
     handles.append(Line2D([], [], linestyle="none", marker="o", markersize=11,
                           color="0.4", label="largest"))
     handles.append(Line2D([], [], linestyle="none", marker="v", markersize=8,
                           color="0.4", label="median"))
-    figure.canvas.draw()
-    # the probe name to the right of its two panels, centred on them
-    for index, (probe, (title, _, _)) in enumerate(PROBES.items()):
-        top = axes[2 * index].get_position()
-        bottom = axes[2 * index + 1].get_position()
-        figure.text(top.x1 + 0.012, (top.y1 + bottom.y0) / 2, title, rotation=270,
-                    fontsize=24, ha="left", va="center")
-    name_top = max(name.get_window_extent().y1 for name in names)
+    texts = [name for _, name in names]
+    name_top = max(text.get_window_extent().y1 for text in texts)
     anchor = figure.transFigure.inverted().transform((0, name_top))[1] + 0.005
     legend = figure.legend(handles=handles, loc="lower center",
                            bbox_to_anchor=(0.5, anchor), ncol=4, frameon=False,
                            fontsize=22, handletextpad=0.3, columnspacing=1.2)
-    # the legend sits above the group names and the panels, and the group
-    # names stand side by side: stop when any of them touch
+    # the legend sits above the names and the panels, and no two names
+    # touch: stop when any of them do
     figure.canvas.draw()
     box = legend.get_window_extent()
-    for item in list(axes) + names:
+    panels = [ax for pair in pairs for ax in pair]
+    for item in panels + texts:
         if box.overlaps(item.get_window_extent()):
-            raise ValueError("The legend touches a panel or a group name")
-    for left, right in zip(names[:-1], names[1:]):
-        if left.get_window_extent().overlaps(right.get_window_extent()):
-            raise ValueError("Two group names touch")
-    output.mkdir(parents=True, exist_ok=True)
+            raise ValueError("The legend touches a panel or a block name")
+    for index in range(1, len(names)):
+        before = names[index - 1]
+        if before[0] is names[index][0] and before[1].get_window_extent().overlaps(
+                names[index][1].get_window_extent()):
+            raise ValueError("Two block names touch")
+    # the names of a section stay clear of the tick labels of the section
+    # above it
+    for index in range(1, len(pairs)):
+        labels = pairs[index - 1][1].get_xticklabels()
+        for upper, name in names:
+            if upper is pairs[index][0]:
+                for label in labels:
+                    if label.get_window_extent().overlaps(name.get_window_extent()):
+                        raise ValueError("A block name touches the tick labels above it")
     for suffix in (".png", ".pdf"):
-        figure.savefig(output / ("cosmolike_postprocessing" + suffix), dpi=180)
+        figure.savefig(str(output) + suffix, dpi=180)
     plt.close(figure)
+
+
+def plot(records, output):
+    """Draw one figure per probe from <records>/<probe>/cosmolike_postprocessing.json.
+
+    Writes output/cosmolike_postprocessing_<probe>.png and .pdf (plot_probe).
+
+    Raises:
+      ValueError when a record fails load() or a figure fails its checks.
+    """
+    output.mkdir(parents=True, exist_ok=True)
+    for probe in PROBES:
+        entry = load(records / probe / "cosmolike_postprocessing.json")
+        plot_probe(entry, probe, output / f"cosmolike_postprocessing_{probe}")
 
 
 if "__main__" == __name__:
@@ -288,4 +376,4 @@ if "__main__" == __name__:
     args = parser.parse_args()
     output = args.records if args.output is None else args.output
     plot(args.records, output)
-    print(f"wrote {output / 'cosmolike_postprocessing.png'} and .pdf")
+    print(f"wrote {output}/cosmolike_postprocessing_<probe>.png and .pdf")
