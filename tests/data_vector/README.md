@@ -20,7 +20,12 @@ The tests check three things:
   and galaxy clustering as angular correlation functions, with eight
   source and eight lens redshift bins) reads its inputs correctly;
 - a change of a parameter or a setting updates the prediction;
-- the numerical settings are accurate enough for the data vector.
+- the numerical settings are accurate enough for the data vector. This
+  check has three parts, one for each region of parameter space:
+  - the fiducial point;
+  - points inside the 95% contour of a Fisher forecast, the region where
+    the MCMC walkers concentrate their inference;
+  - points across the broad prior.
 
 Separate comparisons test the hybrid emulator pipeline against CAMB.
 In the hybrid pipeline, called EMUL2, neural-network emulators replace
