@@ -652,10 +652,10 @@ def bank(probe, info):
     ) = dependencies()
     root = REFERENCE / probe
     metadata = json.loads((root / 'reference.json').read_text())
-    from mcmc_w0wa_fisher import check_certification
+    from mcmc_w0wa_fisher import USABLE_QUALITIES, check_certification
     check_certification(reference=root, metadata=metadata)
-    if 'converged' != metadata['quality']:
-        raise ValueError(f'{root}: Fisher reference must be converged')
+    if metadata['quality'] not in USABLE_QUALITIES:
+        raise ValueError(f'{root}: Fisher reference quality must be one of {USABLE_QUALITIES}')
     from mcmc_w0wa_fisher import mcmc_support_hash
     if mcmc_support_hash(probe) != metadata['mcmc_support_sha256']:
         raise ValueError('Matched MCMC priors or physics changed; rebuild Fisher reference')
