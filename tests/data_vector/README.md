@@ -74,13 +74,9 @@ it draws there should carry little weight. Whether importance sampling
 fully corrects them has not been tested; a user who is unsure can run
 the whole MCMC at the postprocessing settings.
 
-Table 29 lists the CosmoLike settings that change between the MCMC
-and the postprocessing runs; every other CosmoLike setting is the same
-in both, as the baseline copies (`tests/baseline_yamls/`) state. The
-scan behind it holds CAMB at its MCMC settings, so the table does not
-cover CAMB: the section
-[Accuracy requirement: ΛCDM vs w0wa](#lcdm_w0wa_accuracy) scores CAMB
-and CosmoLike settings raised together.
+Table 29 lists the settings that change between the MCMC and the
+postprocessing runs; every other setting is the same in both, as the
+baseline copies (`tests/baseline_yamls/`) state.
 
 | Key | Cosmic shear, MCMC | Cosmic shear, postprocessing | 3×2pt, MCMC | 3×2pt, postprocessing |
 | --- | --- | --- | --- | --- |
@@ -88,19 +84,27 @@ and CosmoLike settings raised together.
 | `internal_accuracyboost` | 1 | 2 | 1 | 2 |
 | `integration_accuracy` | 0 | 5 | 0 | 5 |
 | `lmax` | 75000 | 200000 | 100000 | 200000 |
-| `kmax_boltzmann` | 7.5 | 2.5 | 7.5 | 2.5 |
 | `lmax_nonlimber` | n/a | n/a | 225 | 800 |
 | `nonlimber_tolerance_gg` | n/a | n/a | 0.001 | 0 |
 | `nonlimber_tolerance_gs` | n/a | n/a | 0.0002 | 0 |
+| `kmax_boltzmann` | 7.5 | 40 | 7.5 | 40 |
+| CAMB `AccuracyBoost` | 1.05 | 2 | 1.05 | 2 |
+| CAMB `k_per_logint` | 10 | 50 | 10 | 50 |
+| CAMB `kmax` | 10 | 50 | 10 | 50 |
 
 **Table 29.** Recommended settings: MCMC and postprocessing. The
-values come from the postprocessing scan at the 25 broad points
+CosmoLike integration keys come from the CosmoLike postprocessing scan
+at the 25 broad points, which holds CAMB fixed
 ([cosmic shear record](w0wa_accuracy/shear/cosmolike_postprocessing.json),
-[3×2pt record](w0wa_accuracy/3x2pt/cosmolike_postprocessing.json)); the
-section [CosmoLike integration for postprocessing](#cosmolike_postprocessing)
-explains the scan. `kmax_boltzmann` is divided by `accuracyboost`, so the
-range of wavenumbers CAMB computes stays the same. Cosmic shear has no
-galaxy clustering, so the non-Limber keys do not apply (n/a).
+[3×2pt record](w0wa_accuracy/3x2pt/cosmolike_postprocessing.json); the
+section [CosmoLike integration for postprocessing](#cosmolike_postprocessing)).
+The CAMB keys and `kmax_boltzmann` come from the `high` candidate of
+the w0wa scan, which raises CAMB together with CosmoLike
+([cosmic shear record](w0wa_accuracy/shear/results.json),
+[3×2pt record](w0wa_accuracy/3x2pt/results.json); the section
+[Accuracy requirement: ΛCDM vs w0wa](#lcdm_w0wa_accuracy)). Cosmic
+shear has no galaxy clustering, so the non-Limber keys do not apply
+(n/a).
 
 The frozen-reference checks also catch race conditions. A race
 condition is a bug in which several evaluations in a row corrupt a
