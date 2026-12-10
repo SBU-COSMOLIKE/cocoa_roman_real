@@ -1,43 +1,64 @@
-# roman_real w0wa CosmoLike postprocessing scan, shear: the native integration grid and single-control rungs at the 25 broad w0wa points, scored against the reference
+# roman_real w0wa CosmoLike postprocessing scan, shear: the native integration grid, single-control rungs and the grid combined with the raised controls at the 25 broad w0wa points, scored against the reference
 # reference: accuracyboost 3, integration_accuracy 7, integration_accuracy_gg 4.0, integration_accuracy_gs 4.0, integration_accuracy_ss 4.0, internal_accuracyboost 2, kmax_boltzmann 2.5, lmax 200000; every other control and CAMB at the MCMC setting of the w0wa example (in every row too)
 # the k range asked of CAMB, kmax_boltzmann x accuracyboost, is 7.5 in every row and in both references (kmax_boltzmann is lowered where accuracyboost is raised), so CAMB computes the same in all
 # reference stability (report only, no limit): the reference against (7,8,8,8): maximum delta chi2 0.000109971, median 4.93899e-12
 # reference stability per broad row: 1.60515e-10 3.54021e-16 0.000109971 1.6925e-14 1.23141e-08 2.62363e-05 9.04353e-14 2.20822e-15 5.59193e-15 4.93899e-12 8.86002e-15 2.26301e-11 5.21193e-05 5.14513e-14 7.85501e-12 5.51524e-15 4.19764e-13 1.91458e-06 1.79732e-12 8.07703e-16 2.56373e-10 1.92741e-07 1.68601e-09 1.76866e-08 6.30405e-15
 # reference store: projects/roman_real/tests/data_vector/references/test_w0wa_accuracy_shear_roman_real.cosmic_shear_post_refere-26913cdc2245cb86.npz reused key 26913cdc2245cb86db50260a4a15717f6d8bce17577c81e6fe5b52888d0a3bac (setting cd1dcc4582b83a92, points d91cadf2615e3f3c, identity 63aa9577f05075b9; the key, the file and the manifest digest match)
 # reference store: projects/roman_real/tests/data_vector/references/test_w0wa_accuracy_shear_roman_real.cosmic_shear_post_finer-2057252330ac0199.npz reused key 2057252330ac019988274cc998147b8185493a7180b03f96756d3e90e31cd512 (setting 4fcfb49fa3550995, points d91cadf2615e3f3c, identity 63aa9577f05075b9; the key, the file and the manifest digest match)
-# selection order: the grid rows with the fewest galaxy-rule then shear-rule Gauss-Legendre nodes first, then the rungs: (0,1,1,1) (0,2,1,1) (0,4,1,1) (0,8,1,1) (0,1,2,2) (1,1,1,1) (0,4,2,2) (0,8,2,2) (0,16,2,2) (0,1,4,2) (0,2,4,2) (0,1,4,4) (1,1,2,2) (2,1,1,1) (3,1,1,1) (4,1,1,1) (5,1,1,1) (6,1,1,1) (7,1,1,1) (7,3,3,3) accuracyboost=2 accuracyboost=3 internal_accuracyboost=2 lmax=200000 accuracyboost=3+internal_accuracyboost=2+lmax=200000 accuracyboost=3+internal_accuracyboost=2+lmax=200000+grid_best=(4,1,1,1)
+# selection order: the grid rows with the fewest galaxy-rule then shear-rule Gauss-Legendre nodes first, then the rungs, then the combined rows in the grid order: (0,1,1,1) | (0,2,1,1) | (0,4,1,1) | (0,8,1,1) | (0,1,2,2) | (1,1,1,1) | (0,4,2,2) | (0,8,2,2) | (0,16,2,2) | (0,1,4,2) | (0,2,4,2) | (0,1,4,4) | (1,1,2,2) | (2,1,1,1) | (3,1,1,1) | (4,1,1,1) | (5,1,1,1) | (6,1,1,1) | (7,1,1,1) | (7,3,3,3) | accuracyboost=2 | accuracyboost=3 | internal_accuracyboost=2 | lmax=200000 | accuracyboost=3+internal_accuracyboost=2+lmax=200000 | all three + (0,1,1,1) | all three + (0,2,1,1) | all three + (0,4,1,1) | all three + (0,8,1,1) | all three + (0,1,2,2) | all three + (1,1,1,1) | all three + (0,4,2,2) | all three + (0,8,2,2) | all three + (0,16,2,2) | all three + (0,1,4,2) | all three + (0,2,4,2) | all three + (0,1,4,4) | all three + (1,1,2,2) | all three + (2,1,1,1) | all three + (3,1,1,1) | all three + (4,1,1,1) | all three + (5,1,1,1) | all three + (6,1,1,1) | all three + (7,1,1,1) | all three + (7,3,3,3)
 # MCMC floor, the integration controls of the w0wa example (level as absolute value): (0,1,1,1); a row below it in any control is not eligible
-# rule: the first eligible row of the selection order with delta chi2 < 0.2 at every broad point; if none passes, the eligible row with the smallest median delta chi2, with a warning
+# rule: the first eligible row of the selection order with delta chi2 < 0.2 at every broad point; if none passes, the eligible row of all of them with the smallest largest delta chi2 (ties: the smaller median, then the earlier row), with a warning
 # time_s = mean CosmoLike time per evaluation over the broad points (5 OpenMP threads; MPI ranks share the machine); for information only, the rule never reads it
+# for 3x2pt every row keeps the MCMC non-Limber cap and early exits
 # grid rows: the integration setting on the MCMC setting
 # integration_accuracy integration_accuracy_ss integration_accuracy_gs integration_accuracy_gg max_delta_chi2 median_delta_chi2 points_ge_0.2 time_s eligible passes selected
-0 1 1 1 9985.32 0.0211798 7 0.0286668 1 0 0
-0 1 4 2 9985.32 0.0211798 7 0.0315666 1 0 0
-0 1 2 2 9985.32 0.0211798 7 0.0317836 1 0 0
-0 1 4 4 9985.32 0.0211798 7 0.0300429 1 0 0
-0 2 4 2 11853.1 0.0212829 7 0.0314562 1 0 0
-1 1 1 1 10974.6 0.0210212 7 0.0289334 1 0 0
-1 1 2 2 10974.6 0.0210212 7 0.0322442 1 0 0
-2 1 1 1 10902.7 0.0212789 7 0.0335389 1 0 0
-3 1 1 1 10233 0.0210228 7 0.0376394 1 0 0
-0 4 2 2 10925.7 0.0212875 7 0.0310459 1 0 0
-0 8 2 2 10969.3 0.0212746 7 0.0369408 1 0 0
-0 16 2 2 10639.4 0.0212614 7 0.0487042 1 0 0
-4 1 1 1 10594.5 0.0209857 7 0.0468017 1 0 0
-5 1 1 1 10613.1 0.0210861 7 0.066521 1 0 0
-6 1 1 1 10754.7 0.0210151 7 0.0949799 1 0 0
-7 1 1 1 10716 0.020986 7 0.1612 1 0 0
-7 3 3 3 10707.7 0.0209857 7 0.438776 1 0 0
-0 2 1 1 11853.1 0.0212829 7 0.0325809 1 0 0
-0 4 1 1 10925.7 0.0212875 7 0.0337935 1 0 0
-0 8 1 1 10969.3 0.0212746 7 0.0413537 1 0 0
-# rungs: single CosmoLike controls changed on the MCMC setting, in this order; accuracyboost lowers kmax_boltzmann as above; for 3x2pt the MCMC non-Limber cap and early exits stay; the last rung adds to the three controls together the grid row the grid walk picks ((4,1,1,1): no grid row passes, so the grid row with the smallest median)
+0 1 1 1 9985.32 0.0211798 7 0.0282668 1 0 0
+0 1 4 2 9985.32 0.0211798 7 0.0323989 1 0 0
+0 1 2 2 9985.32 0.0211798 7 0.0303233 1 0 0
+0 1 4 4 9985.32 0.0211798 7 0.0282736 1 0 0
+0 2 4 2 11853.1 0.0212829 7 0.0330864 1 0 0
+1 1 1 1 10974.6 0.0210212 7 0.0294548 1 0 0
+1 1 2 2 10974.6 0.0210212 7 0.0309573 1 0 0
+2 1 1 1 10902.7 0.0212789 7 0.0303929 1 0 0
+3 1 1 1 10233 0.0210228 7 0.0383854 1 0 0
+0 4 2 2 10925.7 0.0212875 7 0.0308184 1 0 0
+0 8 2 2 10969.3 0.0212746 7 0.0411235 1 0 0
+0 16 2 2 10639.4 0.0212614 7 0.0433436 1 0 0
+4 1 1 1 10594.5 0.0209857 7 0.0414001 1 0 0
+5 1 1 1 10613.1 0.0210861 7 0.0693042 1 0 0
+6 1 1 1 10754.7 0.0210151 7 0.0999593 1 0 0
+7 1 1 1 10716 0.020986 7 0.156453 1 0 0
+7 3 3 3 10707.7 0.0209857 7 0.433366 1 0 0
+0 2 1 1 11853.1 0.0212829 7 0.0329029 1 0 0
+0 4 1 1 10925.7 0.0212875 7 0.032805 1 0 0
+0 8 1 1 10969.3 0.0212746 7 0.0386775 1 0 0
+# rungs: single CosmoLike controls changed on the MCMC setting, in this order (accuracyboost lowers kmax_boltzmann as above); the last is all three: accuracyboost 3, internal_accuracyboost 2, lmax 200000
 # control integration max_delta_chi2 median_delta_chi2 points_ge_0.2 time_s eligible passes selected
-accuracyboost=2 (0,1,1,1) 310.292 0.0137029 5 0.0509636 1 0 0
-accuracyboost=3 (0,1,1,1) 58.7514 0.0142344 5 0.103546 1 0 0
-internal_accuracyboost=2 (0,1,1,1) 9985.32 0.0211798 7 0.0297993 1 0 0
-lmax=200000 (0,1,1,1) 10195.3 0.00308412 7 0.0431234 1 0 0
-accuracyboost=3+internal_accuracyboost=2+lmax=200000 (0,1,1,1) 34.8182 3.64966e-05 4 0.114405 1 0 0
-accuracyboost=3+internal_accuracyboost=2+lmax=200000+grid_best=(4,1,1,1) (4,1,1,1) 0.302159 1.19864e-06 1 0.136295 1 0 1
-# selected: accuracyboost=3+internal_accuracyboost=2+lmax=200000+grid_best=(4,1,1,1)
-# WARNING: no row tried (the 20 integration settings of the grid and the rungs accuracyboost=2, accuracyboost=3, internal_accuracyboost=2, lmax=200000, accuracyboost=3+internal_accuracyboost=2+lmax=200000, accuracyboost=3+internal_accuracyboost=2+lmax=200000+grid_best=(4,1,1,1)) brings every broad row below 0.2; postprocessing uses accuracyboost=3+internal_accuracyboost=2+lmax=200000+grid_best=(4,1,1,1) (smallest median), which still fails at broad rows (counted from 0, with delta chi2) 12: 0.302; a control outside the rows tried limits them
+accuracyboost=2 (0,1,1,1) 310.292 0.0137029 5 0.0508212 1 0 0
+accuracyboost=3 (0,1,1,1) 58.7514 0.0142344 5 0.0928618 1 0 0
+internal_accuracyboost=2 (0,1,1,1) 9985.32 0.0211798 7 0.0317178 1 0 0
+lmax=200000 (0,1,1,1) 10195.3 0.00308412 7 0.0383834 1 0 0
+accuracyboost=3+internal_accuracyboost=2+lmax=200000 (0,1,1,1) 34.8182 3.64966e-05 4 0.106379 1 0 0
+# combined rows: all three (accuracyboost 3, internal_accuracyboost 2, lmax 200000) with each grid setting, in the grid row order
+# control integration max_delta_chi2 median_delta_chi2 points_ge_0.2 time_s eligible passes selected
+all_three+(0,1,1,1) (0,1,1,1) 34.8182 3.64966e-05 4 0.120978 1 0 0
+all_three+(0,1,4,2) (0,1,4,2) 34.8182 3.64966e-05 4 0.105894 1 0 0
+all_three+(0,1,2,2) (0,1,2,2) 34.8182 3.64966e-05 4 0.109717 1 0 0
+all_three+(0,1,4,4) (0,1,4,4) 34.8182 3.64966e-05 4 0.113911 1 0 0
+all_three+(0,2,4,2) (0,2,4,2) 20.5231 1.25278e-05 2 0.123042 1 0 0
+all_three+(1,1,1,1) (1,1,1,1) 5.65488 1.50832e-05 3 0.117657 1 0 0
+all_three+(1,1,2,2) (1,1,2,2) 5.65488 1.50832e-05 3 0.126104 1 0 0
+all_three+(2,1,1,1) (2,1,1,1) 7.95226 1.37113e-06 4 0.112882 1 0 0
+all_three+(3,1,1,1) (3,1,1,1) 3.74783 1.41557e-06 1 0.141604 1 0 0
+all_three+(0,4,2,2) (0,4,2,2) 0.554022 1.60705e-05 3 0.11886 1 0 0
+all_three+(0,8,2,2) (0,8,2,2) 1.07625 6.22501e-06 2 0.129665 1 0 0
+all_three+(0,16,2,2) (0,16,2,2) 0.283708 5.3873e-06 2 0.165697 1 0 0
+all_three+(4,1,1,1) (4,1,1,1) 0.302159 1.19864e-06 1 0.139284 1 0 0
+all_three+(5,1,1,1) (5,1,1,1) 0.171779 2.66287e-07 0 0.199704 1 1 1
+all_three+(6,1,1,1) (6,1,1,1) 0.0344044 2.51818e-07 0 0.311453 1 1 0
+all_three+(7,1,1,1) (7,1,1,1) 0.00119272 3.17215e-11 0 0.493318 1 1 0
+all_three+(7,3,3,3) (7,3,3,3) 0.000543959 8.51447e-12 0 1.2704 1 1 0
+all_three+(0,2,1,1) (0,2,1,1) 20.5231 1.25278e-05 2 0.112133 1 0 0
+all_three+(0,4,1,1) (0,4,1,1) 0.554022 1.60705e-05 3 0.125488 1 0 0
+all_three+(0,8,1,1) (0,8,1,1) 1.07625 6.22501e-06 2 0.140548 1 0 0
+# selected: all three + (5,1,1,1)
