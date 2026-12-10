@@ -463,8 +463,7 @@ def install_native(
     for family in NATIVE_FAMILIES:
         names.append(f"native_integration_{family}.txt")
     for name in ("native_integration_selection.txt",
-                 "native_integration_candidates.png",
-                 "native_integration_candidates.pdf"):
+                 "native_integration_candidates.png"):
         names.append(name)
     for name in names:
         if not os.path.isfile(os.path.join(directory, name)):

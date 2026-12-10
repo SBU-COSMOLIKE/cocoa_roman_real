@@ -197,6 +197,9 @@ NMODELS_EXAMPLES = (("example2", "Roman real space - 3x2pt"),)
 # None keeps the check advisory: it reports every delta and draws the
 # figure, and fails only on a non-finite delta
 NMODELS_LIMIT = None
+# The 75-point N-models figure (broad and focused draws) contains the
+# broad-only one, so the broad check writes only its score record.
+NMODELS_BROAD_FIGURE = False
 # The live examples impose Omega_m < 0.475. Above 0.5 the pushed
 # settings move the 3x2pt chi2 by up to 10^3 against the fiducial
 # covariance (tests/data_vector/README.md, the N-random-models check).
