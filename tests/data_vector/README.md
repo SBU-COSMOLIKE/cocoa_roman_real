@@ -1,7 +1,35 @@
 # Data-vector and likelihood tests
 
-These tests recommend the numerical settings to use with this project,
-and they also look for bugs. They fall into four groups:
+# Table of contents
+
+1. [Overview of the tests](#the_tests)
+2. [Running the tests](#run_tests)
+3. [Native integration accuracy](#native_integration_accuracy)
+4. [Accuracy checks](#accuracy_checks)
+5. [The N-random-models check](#nmodels_check)
+6. [Accuracy requirement: ΛCDM vs w0wa](#lcdm_w0wa_accuracy)
+7. [The non-Limber checks](#nonlimber_checks)
+8. [The non-Limber early-exit tolerance checks](#nonlimber_tolerance)
+9. [Hybrid-emulator accuracy test](#hybrid-emulator-accuracy-test)
+10. [FoM convergence](#fom-convergence)
+11. [Frozen regression and likelihood checks](#frozen_regression)
+12. [The sector-ladder cache check](#cache_ladder)
+13. [Setting sequences](#setting_sequences)
+14. [The photo-z convention checks](#photoz_conventions)
+15. [Baryonic feedback checks](#baryon_checks)
+16. [Frozen emulator checks](#advisory_checks)
+17. [Scale-cut diagnostics](#scale_cut_diagnostics)
+18. [HMCode2020 and EuclidEmulator2](#halofit_ee2)
+19. [The CFASTPT vs FASTPT comparison](#cfastpt_fastpt)
+20. [The EE2 modification tests](#ee2_tests)
+21. [Appendix](#appendix)
+
+# Overview of the tests <a name="the_tests"></a>
+
+These tests recommend the numerical settings to use with this project
+(the section
+[Recommended settings: MCMC and postprocessing](#recommended_settings)
+lists them), and they also look for bugs. They fall into four groups:
 
 - **Numerical accuracy.** The numerical settings are accurate enough for
   the data vector in three regions of parameter space:
@@ -95,52 +123,6 @@ the far regions where the MCMC settings fail, so such a shift is not
 expected; a user who is unsure can run the whole MCMC at the
 postprocessing settings.
 
-Table 29 lists the settings that change between the MCMC and the
-postprocessing runs; every other setting is the same in both, as the
-baseline copies (`tests/baseline_yamls/`) state.
-
-| Key | Cosmic shear, MCMC | Cosmic shear, postprocessing | 3×2pt, MCMC | 3×2pt, postprocessing |
-| --- | --- | --- | --- | --- |
-| `accuracyboost` | 1 | 3 | 1 | 3 |
-| `internal_accuracyboost` | 1 | 2 | 1 | 2 |
-| `integration_accuracy` | 0 | 5 | 0 | 5 |
-| `lmax` | 75000 | 200000 | 100000 | 200000 |
-| `lmax_nonlimber` | n/a | n/a | 225 | 800 |
-| `nonlimber_tolerance_gg` | n/a | n/a | 0.001 | 0 |
-| `nonlimber_tolerance_gs` | n/a | n/a | 0.0002 | 0 |
-| `kmax_boltzmann` | 7.5 | 40 | 7.5 | 40 |
-| CAMB `AccuracyBoost` | 1.05 | 2 | 1.05 | 2 |
-| CAMB `k_per_logint` | 10 | 50 | 10 | 50 |
-| CAMB `kmax` | 10 | 50 | 10 | 50 |
-| CosmoLike time, relative to MCMC | 1 | 7.4 | 1 | 14 |
-| CAMB time, relative to MCMC | 1 | 11 | 1 | 11 |
-
-**Table 29.** Recommended settings: MCMC and postprocessing. The
-CosmoLike integration keys come from the CosmoLike postprocessing scan
-at the 25 broad points, which holds CAMB fixed
-([cosmic shear record](w0wa_accuracy/shear/cosmolike_postprocessing.json),
-[3×2pt record](w0wa_accuracy/3x2pt/cosmolike_postprocessing.json); the
-section [CosmoLike integration for postprocessing](#cosmolike_postprocessing)).
-The CAMB keys and `kmax_boltzmann` come from the `high` candidate of
-the w0wa scan, which raises CAMB together with CosmoLike
-([cosmic shear record](w0wa_accuracy/shear/results.json),
-[3×2pt record](w0wa_accuracy/3x2pt/results.json); the section
-[Accuracy requirement: ΛCDM vs w0wa](#lcdm_w0wa_accuracy)). Cosmic
-shear has no galaxy clustering, so the non-Limber keys do not apply
-(n/a). The last two rows divide the time of one evaluation at the
-postprocessing settings by its time at the MCMC settings: CosmoLike
-from the CosmoLike postprocessing scan, at fixed CAMB, and CAMB from
-the `high` candidate (median over the 25 broad points). The larger
-`kmax_boltzmann` also slows CosmoLike, which the first ratio leaves
-out: at the `high` candidate, CosmoLike took 16 (cosmic shear) and
-23 (3×2pt) times longer. CAMB dominates the time of one evaluation,
-so with CAMB the postprocessing settings take about 12 (cosmic
-shear) and 13 (3×2pt) times longer than the MCMC settings. The `high`
-candidate integrates at `integration_accuracy` 10 instead of the
-table's integration setting, so these totals are approximate. The
-timings come from one machine, with five OpenMP threads, and only
-indicate the cost.
-
 The frozen-reference checks also catch race conditions. A race
 condition is a bug in which several evaluations in a row corrupt a
 later result. The cause is leftover internal state or OpenMP threads
@@ -175,32 +157,6 @@ user's own examples. The frozen-snapshot checks keep the baseline
 copies. Likewise, `test_w0wa_accuracy.py --validate-production`
 checks that the baseline copies of the w0wa MCMC examples use the
 selected settings, and `--yaml PATH` checks a user's example instead.
-
-# Table of contents
-
-1. [Overview of the tests](#the_tests)
-2. [Running the tests](#run_tests)
-3. [Native integration accuracy](#native_integration_accuracy)
-4. [Accuracy checks](#accuracy_checks)
-5. [The N-random-models check](#nmodels_check)
-6. [Accuracy requirement: ΛCDM vs w0wa](#lcdm_w0wa_accuracy)
-7. [The non-Limber checks](#nonlimber_checks)
-8. [The non-Limber early-exit tolerance checks](#nonlimber_tolerance)
-9. [Hybrid-emulator accuracy test](#hybrid-emulator-accuracy-test)
-10. [FoM convergence](#fom-convergence)
-11. [Frozen regression and likelihood checks](#frozen_regression)
-12. [The sector-ladder cache check](#cache_ladder)
-13. [Setting sequences](#setting_sequences)
-14. [The photo-z convention checks](#photoz_conventions)
-15. [Baryonic feedback checks](#baryon_checks)
-16. [Frozen emulator checks](#advisory_checks)
-17. [Scale-cut diagnostics](#scale_cut_diagnostics)
-18. [HMCode2020 and EuclidEmulator2](#halofit_ee2)
-19. [The CFASTPT vs FASTPT comparison](#cfastpt_fastpt)
-20. [The EE2 modification tests](#ee2_tests)
-21. [Appendix](#appendix)
-
-# Overview of the tests <a name="the_tests"></a>
 
 The checks use the CAMB settings of the baseline copies of the
 examples (the MCMC settings) unless a section says otherwise; the appendix section
@@ -255,6 +211,54 @@ The checks fall into three groups:
 
 Table 4, in [the halo-model checks](#halo_checks), lists the
 halo-model files.
+
+## Recommended settings: MCMC and postprocessing <a name="recommended_settings"></a>
+
+Table 29 lists the settings that change between the MCMC and the
+postprocessing runs; every other setting is the same in both, as the
+baseline copies (`tests/baseline_yamls/`) state.
+
+| Key | Cosmic shear, MCMC | Cosmic shear, postprocessing | 3×2pt, MCMC | 3×2pt, postprocessing |
+| --- | --- | --- | --- | --- |
+| `accuracyboost` | 1 | 3 | 1 | 3 |
+| `internal_accuracyboost` | 1 | 2 | 1 | 2 |
+| `integration_accuracy` | 0 | 5 | 0 | 5 |
+| `lmax` | 75000 | 200000 | 100000 | 200000 |
+| `lmax_nonlimber` | n/a | n/a | 225 | 800 |
+| `nonlimber_tolerance_gg` | n/a | n/a | 0.001 | 0 |
+| `nonlimber_tolerance_gs` | n/a | n/a | 0.0002 | 0 |
+| `kmax_boltzmann` | 7.5 | 40 | 7.5 | 40 |
+| CAMB `AccuracyBoost` | 1.05 | 2 | 1.05 | 2 |
+| CAMB `k_per_logint` | 10 | 50 | 10 | 50 |
+| CAMB `kmax` | 10 | 50 | 10 | 50 |
+| CosmoLike time, relative to MCMC | 1 | 7.4 | 1 | 14 |
+| CAMB time, relative to MCMC | 1 | 11 | 1 | 11 |
+
+**Table 29.** Recommended settings: MCMC and postprocessing. The
+CosmoLike integration keys come from the CosmoLike postprocessing scan
+at the 25 broad points, which holds CAMB fixed
+([cosmic shear record](w0wa_accuracy/shear/cosmolike_postprocessing.json),
+[3×2pt record](w0wa_accuracy/3x2pt/cosmolike_postprocessing.json); the
+section [CosmoLike integration for postprocessing](#cosmolike_postprocessing)).
+The CAMB keys and `kmax_boltzmann` come from the `high` candidate of
+the w0wa scan, which raises CAMB together with CosmoLike
+([cosmic shear record](w0wa_accuracy/shear/results.json),
+[3×2pt record](w0wa_accuracy/3x2pt/results.json); the section
+[Accuracy requirement: ΛCDM vs w0wa](#lcdm_w0wa_accuracy)). Cosmic
+shear has no galaxy clustering, so the non-Limber keys do not apply
+(n/a). The last two rows divide the time of one evaluation at the
+postprocessing settings by its time at the MCMC settings: CosmoLike
+from the CosmoLike postprocessing scan, at fixed CAMB, and CAMB from
+the `high` candidate (median over the 25 broad points). The larger
+`kmax_boltzmann` also slows CosmoLike, which the first ratio leaves
+out: at the `high` candidate, CosmoLike took 16 (cosmic shear) and
+23 (3×2pt) times longer. CAMB dominates the time of one evaluation,
+so with CAMB the postprocessing settings take about 12 (cosmic
+shear) and 13 (3×2pt) times longer than the MCMC settings. The `high`
+candidate integrates at `integration_accuracy` 10 instead of the
+table's integration setting, so these totals are approximate. The
+timings come from one machine, with five OpenMP threads, and only
+indicate the cost.
 
 # Running the tests <a name="run_tests"></a>
 
