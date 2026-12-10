@@ -32,14 +32,7 @@ baseline copies of those examples in `tests/baseline_yamls/`, which only
 developers change, so every result in this folder can be reproduced
 from the yaml that produced it. Each test record lists every setting it
 used, and a report lists every setting in which a user's example differs
-from its baseline copy. The pytest option `--yamls FOLDER` makes the
-checks that load an example while they run, such as the hybrid-emulator
-checks of `test_emul2.py`, read another folder with the same layout;
-with `--yamls projects/roman_real`, they test the user's own examples. The
-frozen-snapshot checks keep the baseline copies.
-Likewise, `test_w0wa_accuracy.py --validate-production` checks that the
-baseline copies of the w0wa MCMC examples use the selected settings,
-and `--yaml PATH` checks a user's example instead.
+from its baseline copy.
 
 The tests compare their results with a saved snapshot of the project,
 kept in `tests/frozen/`. Throughout this guide, "native" refers to the
@@ -144,6 +137,15 @@ After the run, a user can apply its recommended settings to the project
 yamls, and a developer can publish its records into `tests/`; the
 appendix section [Cluster run details](#hpc_details) gives both
 commands.
+
+A user can also run the checks on their own examples. The pytest option
+`--yamls FOLDER` makes the checks that load an example while they run,
+such as the hybrid-emulator checks of `test_emul2.py`, read another
+folder with the same layout; with `--yamls projects/roman_real`, they test the
+user's own examples. The frozen-snapshot checks keep the baseline
+copies. Likewise, `test_w0wa_accuracy.py --validate-production`
+checks that the baseline copies of the w0wa MCMC examples use the
+selected settings, and `--yaml PATH` checks a user's example instead.
 
 # Table of contents
 
