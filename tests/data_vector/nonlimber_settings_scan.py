@@ -149,9 +149,9 @@ whether it was reused.
 
 Output: a text record with the settings of the run, the table and the
 choice; the same text is printed. The default record of each sample:
-tests/data_vector/nonlimber_settings_scan_focused.txt (focused) and
-tests/data_vector/nonlimber_settings_scan.txt (broad); --record PATH
-writes another file (for example in a run folder).
+tests/data_vector/figures/nonlimber_settings_scan_focused.txt (focused)
+and tests/data_vector/figures/nonlimber_settings_scan.txt (broad);
+--record PATH writes another file (for example in a run folder).
 
 Publishing without a copy step (no scan, no model):
   - --apply-selection PATH: compares the MCMC setting of a focused record
@@ -294,16 +294,19 @@ RECORDED_LIKELIHOOD_KEYS = (
     "nonlimber_tolerance_gg",
 )
 
-# The published record of each test sample, next to this script.
+# The published record of each test sample, in figures/ beside this
+# script.
 RECORD_FILES = {
     "focused": os.path.join(
         TESTS_DIR,
         "data_vector",
+        "figures",
         "nonlimber_settings_scan_focused.txt",
     ),
     "broad": os.path.join(
         TESTS_DIR,
         "data_vector",
+        "figures",
         "nonlimber_settings_scan.txt",
     ),
 }
@@ -1860,7 +1863,7 @@ def main():
     parser.add_argument(
         "--record",
         default=None,
-        help="record to write (default tests/data_vector/"
+        help="record to write (default tests/data_vector/figures/"
              "nonlimber_settings_scan_focused.txt for --bank focused, "
              "nonlimber_settings_scan.txt for --bank broad)",
     )

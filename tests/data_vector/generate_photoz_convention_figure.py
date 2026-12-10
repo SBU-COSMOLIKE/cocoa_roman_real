@@ -1,4 +1,4 @@
-"""Regenerate the photo-z convention figures stored in tests/data_vector/.
+"""Regenerate the photo-z convention figures in tests/data_vector/figures/.
 
 The machinery and its documentation live in
 cosmolike_core/shared_test_units/figures.py (photoz_convention_figures):
@@ -23,11 +23,13 @@ os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 
 import sys
 
-# Figures belong beside these data-vector checks. The shared harness
-# and frozen inputs remain one folder above, in tests/. Resolve both
-# from this script so it can be launched from any working directory.
-FIGURES = os.path.dirname(os.path.abspath(__file__))
-TESTS = os.path.dirname(FIGURES)
+# Figures belong in figures/ beside these data-vector checks. The
+# shared harness and frozen inputs remain one folder above, in tests/.
+# Resolve both from this script so it can be launched from any working
+# directory.
+DATA_VECTOR = os.path.dirname(os.path.abspath(__file__))
+FIGURES = os.path.join(DATA_VECTOR, "figures")
+TESTS = os.path.dirname(DATA_VECTOR)
 sys.path.insert(0, TESTS)
 import cocoa_test_utils as u
 
@@ -43,7 +45,7 @@ if "__main__" == __name__:
     parser.add_argument(
         "--output-dir",
         default=FIGURES,
-        help="folder for the two PNGs (default: beside this script)",
+        help="folder for the two PNGs (default: figures/ beside this script)",
     )
     args = parser.parse_args()
     os.makedirs(args.output_dir, exist_ok=True)

@@ -107,12 +107,12 @@
 # published file or folder a step writes: frozen/ with manifest_sha256.json,
 # fisher_reference/ (the focused draws, their pins, the benchmark yamls
 # the selections update, the FoM screens), nmodels_focused_example2.npz,
-# data_vector/figures/, data_vector/w0wa_accuracy/ and
-# data_vector/nonlimber_settings_scan.txt. COCOA_TEST_RUN names the run
-# folder: every test script reads such a file from the run's copy when it
-# exists and from tests/ otherwise (baseline_yamls.test_input), and new
-# reference-store entries go into RUN/tests/data_vector/references/ (the
-# committed store is read second). The end of the run checks that git
+# data_vector/figures/ and data_vector/w0wa_accuracy/. COCOA_TEST_RUN
+# names the run folder: every test script reads such a file from the
+# run's copy when it exists and from tests/ otherwise
+# (baseline_yamls.test_input), and new reference-store entries go into
+# RUN/tests/data_vector/references/ (the committed store is read
+# second). The end of the run checks that git
 # status under tests/ did not change, and prints the developer's command
 # that publishes the run: fisher_region.py publish --kind run --run RUN
 # copies the run's store entries into the committed store and every new
@@ -397,7 +397,7 @@ elif [ ! -d "$RT" ]; then
   git -C "$T" status --porcelain -- . > "$run_dir/tests_status_before.txt"
   mkdir -p "$RT/data_vector"
   for item in frozen manifest_sha256.json fisher_reference nmodels_focused_example2.npz \
-      data_vector/figures data_vector/w0wa_accuracy data_vector/nonlimber_settings_scan.txt; do
+      data_vector/figures data_vector/w0wa_accuracy; do
     if [ -e "$T/$item" ]; then
       cp -R "$T/$item" "$RT/$item"
     fi
@@ -1050,8 +1050,8 @@ if begin_stage 2 "selections"; then
   # The non-Limber settings scan at the broad points: the postprocessing
   # choice among the rows at least as strict as the new MCMC default; its
   # record goes to the run folder, then to
-  # tests/data_vector/nonlimber_settings_scan.txt.
-  scan_record="$RD/nonlimber_settings_scan.txt"
+  # tests/data_vector/figures/nonlimber_settings_scan.txt.
+  scan_record="$RF/nonlimber_settings_scan.txt"
   inputs "$T/nmodels_points_example2.npz"
   # the installer checks run on copies of the published record; a project
   # without one (step nonlimber_install writes the first) skips them, and
@@ -1081,7 +1081,7 @@ if begin_stage 2 "selections"; then
   needs nonlimber_scan
   run_step apply nonlimber_install "$python" "$D/nonlimber_settings_scan.py" \
     --install-record "$run_dir/nonlimber_settings_scan.txt" \
-    --record "$RD/nonlimber_settings_scan.txt"
+    --record "$RF/nonlimber_settings_scan.txt"
 fi
 
 # ---- stage 3: fiducial checks -------------------------------------------------
@@ -1120,8 +1120,8 @@ if begin_stage 4 "N-random-models check"; then
   check "$python" -m pytest --collect-only -q "$D/test_accuracy.py" -k nmodels
   check --records nmodels "$python" "$T/generate_frozen_reference.py" --plot-nmodels \
     example2 --output "$dry/nmodels75.png"
-  # The scores and Figure 8 go to tests/data_vector/.
-  run_step test nmodels env COCOA_ACCURACY_NMODELS_FIGURES="$RD" \
+  # The scores and Figure 8 go to tests/data_vector/figures/.
+  run_step test nmodels env COCOA_ACCURACY_NMODELS_FIGURES="$RF" \
     "$python" -m pytest -s -v "$D/test_accuracy.py" -k nmodels
 fi
 

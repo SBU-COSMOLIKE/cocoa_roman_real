@@ -373,7 +373,7 @@ EXAMPLES = {
         "provenance": test_yaml("EXAMPLE_EVALUATE2.yaml"),
         "nmodels_fisher": "fisher_reference/3x2pt/contours.json",
         "nmodels_focused_fisher": "fisher_reference/3x2pt/lcdm_accuracy_contours.json",
-        "nmodels_broad_scores": "data_vector/accuracy_nmodels_example2_seed137.txt",
+        "nmodels_broad_scores": "data_vector/figures/accuracy_nmodels_example2_seed137.txt",
         "likelihood": "roman_real.combo_3x2pt",
         "tatt_dataset": TATT_DATASET,
     },

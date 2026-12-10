@@ -2449,7 +2449,7 @@ def lcdm_record():
     import numpy as np
     # the run's copies in a run of run_end_to_end.sh (stage 4 writes the
     # scores there), else the committed files
-    source = test_input('data_vector/accuracy_nmodels75_example2_seed137.txt')
+    source = test_input('data_vector/figures/accuracy_nmodels75_example2_seed137.txt')
     broad_path = test_input('nmodels_points_example2.npz')
     focused_path = test_input('nmodels_focused_example2.npz')
     contour_path = test_input('fisher_reference/3x2pt/lcdm_accuracy_contours.json')

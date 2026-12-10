@@ -194,8 +194,8 @@ TestNonLimberGGL = u.nonlimber_suite(
 #     python -m pytest ./projects/roman_real/tests/data_vector/test_nonlimber.py::TestNonLimberLowrankGG
 
 # At the frozen fiducial, ordinary FKEM uses cap 225 and rank-5 SVD uses
-# cap 200. nonlimber_lowrank_reference.json identifies the vectors and
-# precision for this comparison and a control with both engines capped at 200.
+# cap 200. figures/nonlimber_lowrank_reference.json identifies the vectors
+# and precision for this comparison and a control with both engines capped at 200.
 DCHI2_MEASURED = 0.000688289910247364
 
 # The shared factory (cosmolike_core/shared_test_units/suites.py) builds

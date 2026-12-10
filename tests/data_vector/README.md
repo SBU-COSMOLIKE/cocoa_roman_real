@@ -457,7 +457,7 @@ $`\Omega_m`$, $`A_s`$ and the eight lens biases at the fiducial.
 **Table 11.** Stress points named in this guide. Seeds name the rows of
 the saved point table.
 [All coordinates and seeds](../nmodels_points_example2.npz) ·
-[Amplitude ratios](accuracy_nmodels75_example2_seed137.txt)
+[Amplitude ratios](figures/accuracy_nmodels75_example2_seed137.txt)
 
 | Point | Seed | Draw | $`\Omega_m`$ | $`10^9A_s`$ | Amplitude ratio | $`A_1`$ | `roman_A1_2` |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
@@ -905,7 +905,7 @@ the points over the NLA amplitude $`A_1^1`$ (`roman_A1_1`) and its
 redshift slope $`A_1^2`$ (`roman_A1_2`). The $`\Delta\chi^2`$ color
 scale runs from $`10^{-3}`$ to 10, with arrows for values outside.
 
-![Distances for 50 prior and 25 focused Roman real-space 3×2pt predictions](accuracy_nmodels75_example2_seed137.png)
+![Distances for 50 prior and 25 focused Roman real-space 3×2pt predictions](figures/accuracy_nmodels75_example2_seed137.png)
 
 **Figure 8.** Distances of the 3×2pt MCMC predictions from the refined
 predictions at the 50 broad and held points and the 25 focused points,
@@ -921,7 +921,7 @@ python projects/roman_real/tests/generate_frozen_reference.py \
   --plot-nmodels example2 --output /tmp/roman_nmodels75.png
 ```
 
-The command reads the [75 scores](accuracy_nmodels75_example2_seed137.txt),
+The command reads the [75 scores](figures/accuracy_nmodels75_example2_seed137.txt),
 the two point tables, the frozen fiducial and the saved contours. It
 does not run CAMB or CosmoLike. To measure other numerical settings,
 run the [prediction comparison](#nmodels_running).
@@ -951,8 +951,8 @@ report-only: they reach 1.9×10⁴ (seed 155), at points with alignment
 redshift slope `roman_A1_2` up to 4.6 and $`|A_1|`$ between 3.3 and
 4.1 — see the warning in
 [Accuracy requirement: ΛCDM vs w0wa](#lcdm_w0wa_accuracy).
-[All 75 distances](accuracy_nmodels75_example2_seed137.txt) ·
-[Focused vectors at MCMC settings](accuracy_nmodels75_example2_seed137_ordinary.npz) ·
+[All 75 distances](figures/accuracy_nmodels75_example2_seed137.txt) ·
+[Focused vectors at MCMC settings](figures/accuracy_nmodels75_example2_seed137_ordinary.npz) ·
 [Refined focused vectors and precision](../frozen/nmodels_focused_example2.npz)
 
 # Accuracy requirement: ΛCDM vs w0wa <a name="lcdm_w0wa_accuracy"></a>
@@ -1365,8 +1365,8 @@ engines: $`6.9\times10^{-4}`$ at integration level 0. To pass, the
 difference must agree with the project reference within 10%, only
 clustering entries may change, and switching back must recover the
 FKEM vector bit for bit.
-[Settings and measurements](nonlimber_lowrank_reference.json) ·
-[Prediction vectors](nonlimber_lowrank_vectors.npz)
+[Settings and measurements](figures/nonlimber_lowrank_reference.json) ·
+[Prediction vectors](figures/nonlimber_lowrank_vectors.npz)
 
 **Does the clustering-engine difference persist with quadratic galaxy bias?**
 The quadratic-bias study frees the quadratic bias $`b_2`$ independently
@@ -1570,7 +1570,7 @@ setting.
 **Table 21.** Settings scan at the 25 focused points, against cap 800
 with both exits off. The scan measures 16 rows; this table keeps the
 selected setting, the matching exits-off row and the pure cap rows.
-[Focused selection](nonlimber_settings_scan_focused.txt)
+[Focused selection](figures/nonlimber_settings_scan_focused.txt)
 
 | Setting | Max $`\Delta\chi^2`$ | Median $`\Delta\chi^2`$ | Mean data-vector time (ms) |
 | --- | ---: | ---: | ---: |
@@ -1582,7 +1582,7 @@ selected setting, the matching exits-off row and the pure cap rows.
 
 **Table 22.** Settings scan at the 50 broad points, against cap 800
 with both exits off. The broad distances are report-only.
-[Broad comparison](nonlimber_settings_scan.txt)
+[Broad comparison](figures/nonlimber_settings_scan.txt)
 
 | Setting | Max $`\Delta\chi^2`$ | Points ≥ 0.2 |
 | --- | ---: | ---: |
@@ -2552,8 +2552,8 @@ python projects/roman_real/tests/data_vector/generate_photoz_convention_figure.p
 
 - The command writes `/tmp/roman_photoz/photoz_zmid_dxi.png` and
   `/tmp/roman_photoz/photoz_interp_dxi.png`.
-- Without `--output-dir`, it overwrites the two published PNGs next to
-  the script in `tests/data_vector/`.
+- Without `--output-dir`, it overwrites the two published PNGs in
+  `tests/data_vector/figures/`.
 
 The command builds four NLA cosmic-shear models at the same frozen
 fiducial: the default cubic spline with left bin edges, the
@@ -2562,13 +2562,13 @@ interpolation. Each panel compares one pair of source bins with the
 default prediction. The command does not save the prediction vectors.
 Each figure run therefore evaluates the models again.
 
-![The Z_LOW vs Z_MID reading of the n(z) z column](photoz_zmid_dxi.png)
+![The Z_LOW vs Z_MID reading of the n(z) z column](figures/photoz_zmid_dxi.png)
 
 **Figure 11.** Change of the cosmic-shear prediction when the code
 reads the z column of the n(z) files as sample points (`Z_MID`) instead
 of left bin edges (`Z_LOW`).
 
-![Linear and Steffen n(z) interpolation vs cubic spline](photoz_interp_dxi.png)
+![Linear and Steffen n(z) interpolation vs cubic spline](figures/photoz_interp_dxi.png)
 
 **Figure 12.** Change of the cosmic-shear prediction with linear and
 Steffen interpolation of n(z), against the cubic spline.
