@@ -62,11 +62,89 @@ baseline copies of those examples in `tests/baseline_yamls/`, which only
 developers change, so every result in this folder can be reproduced
 from the yaml that produced it. Each test record lists every setting it
 used, and a report lists every setting in which a user's example differs
-from its baseline copy.
+from its baseline copy. The checks use the CAMB settings of the
+baseline copies of the examples (the MCMC settings) unless a section
+says otherwise; the appendix section
+[CAMB settings of the checks](#camb_baseline) lists them.
 
 The tests compare their results with a saved snapshot of the project,
 kept in `tests/frozen/`. Throughout this guide, "native" refers to the
 CosmoLike C library, as opposed to CAMB and the Python wrappers.
+
+The frozen snapshot holds three configurations. Each is one fixed
+parameter point with the likelihood and settings of a baseline example:
+cosmic shear (`EXAMPLE_EVALUATE1.yaml`), 3×2pt (`EXAMPLE_EVALUATE2.yaml`)
+and 2×2pt (the same 3×2pt example, evaluated with the 2×2pt likelihood).
+Each configuration has four tests: two checks, each run with the two
+intrinsic-alignment models, NLA (nonlinear alignment) and TATT (tidal
+alignment and tidal torquing).
+
+- The frozen-reference check computes $`\chi^2`$ at the frozen point and
+  requires it to stay within 0.2 of the value saved in the snapshot, so
+  a change of the code or of its inputs shows up.
+- The race check evaluates the fiducial point after nine other
+  cosmologies and requires the same $`\chi^2`$ as a fresh evaluation. A
+  race condition is a bug in which several evaluations in a row corrupt
+  a later result; the cause is leftover internal state or OpenMP threads
+  that write to the same memory, and either shows up here. The
+  halo-model repeatability checks also compare new processes with one,
+  four and eight OpenMP threads.
+
+The CosmoLike core README explains both checks in its section
+[Frozen references and the race check](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen).
+The TATT variants set these parameters:
+
+    IA_model: 1
+    roman_A2_1: 0.05
+    roman_BTA_1: 0.05
+    roman_A2_2: -1.51541
+
+The frozen data and reference values are the inputs of the regression
+and numerical checks:
+
+```mermaid
+flowchart TD
+  A["generate_frozen_reference.py"] --> B["frozen/: configurations, data, reference fit chi-squared"]
+  B --> C["Regression: frozen fit and repeatability"]
+  B --> D["Numerical: accuracy, power-model and emulator comparisons"]
+```
+
+Each test file groups related calculations; the appendix
+[What each test file does](#test_files) describes each file.
+
+Table 4, in [the halo-model checks](#halo_checks), lists the
+halo-model files.
+
+Most checks pass or fail. A failed check shows as FAILED in pytest,
+with the condition it broke and the measured value. The end-to-end run
+records the failure, goes on with the other tests, and skips every step
+that would write a yaml or a record from the failed result. A few
+checks, the accuracy and emulator comparisons, are advisory: they
+report their distances and never fail.
+
+Many checks are shared: the same test code runs in several CosmoLike
+projects, and only the project's examples, data and settings change. The
+CosmoLike core README explains how each shared check works, in its
+section [The shared data-vector checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_checks).
+This guide records what Roman real space runs and what it measured.
+
+A test run writes only into its own folder under `chains/`, which the
+repository does not track, so it never changes a file of the project.
+After the run, a user can apply its recommended settings to the project
+yamls, and a developer can publish its records into `tests/`; the
+appendix section [Cluster run details](#hpc_details) gives both
+commands.
+
+A user can also run the checks on their own examples. The pytest option
+`--yamls FOLDER` makes the checks that load an example while they run,
+such as the hybrid-emulator checks of `test_emul2.py`, read another
+folder with the same layout; with `--yamls projects/roman_real`, they test the
+user's own examples. The frozen-snapshot checks keep the baseline
+copies. Likewise, `test_w0wa_accuracy.py --validate-production`
+checks that the baseline copies of the w0wa MCMC examples use the
+selected settings, and `--yaml PATH` checks a user's example instead.
+
+## How accurate is accurate enough <a name="accuracy_rule"></a>
 
 The tests measure numerical accuracy with the prediction distance:
 
@@ -124,98 +202,6 @@ which would need points the chain never drew. The chain rarely visits
 the far regions where the MCMC settings fail, so such a shift is not
 expected; a user who is unsure can run the whole MCMC at the
 postprocessing settings.
-
-The frozen-reference checks also catch race conditions. A race
-condition is a bug in which several evaluations in a row corrupt a
-later result. The cause is leftover internal state or OpenMP threads
-that write to the same memory. The halo-model repeatability checks also
-compare new processes with one, four and eight OpenMP threads.
-
-Most checks pass or fail. A failed check shows as FAILED in pytest,
-with the condition it broke and the measured value. The end-to-end run
-records the failure, goes on with the other tests, and skips every step
-that would write a yaml or a record from the failed result. A few
-checks, the accuracy and emulator comparisons, are advisory: they
-report their distances and never fail.
-
-Many checks are shared: the same test code runs in several CosmoLike
-projects, and only the project's examples, data and settings change. The
-CosmoLike core README explains how each shared check works, in its
-section [The shared data-vector checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_checks).
-This guide records what Roman real space runs and what it measured.
-
-A test run writes only into its own folder under `chains/`, which the
-repository does not track, so it never changes a file of the project.
-After the run, a user can apply its recommended settings to the project
-yamls, and a developer can publish its records into `tests/`; the
-appendix section [Cluster run details](#hpc_details) gives both
-commands.
-
-A user can also run the checks on their own examples. The pytest option
-`--yamls FOLDER` makes the checks that load an example while they run,
-such as the hybrid-emulator checks of `test_emul2.py`, read another
-folder with the same layout; with `--yamls projects/roman_real`, they test the
-user's own examples. The frozen-snapshot checks keep the baseline
-copies. Likewise, `test_w0wa_accuracy.py --validate-production`
-checks that the baseline copies of the w0wa MCMC examples use the
-selected settings, and `--yaml PATH` checks a user's example instead.
-
-The checks use the CAMB settings of the baseline copies of the
-examples (the MCMC settings) unless a section says otherwise; the appendix section
-[CAMB settings of the checks](#camb_baseline) lists them.
-
-The frozen snapshot holds three configurations. Each is one fixed
-parameter point with the likelihood and settings of a baseline example:
-cosmic shear (`EXAMPLE_EVALUATE1.yaml`), 3×2pt (`EXAMPLE_EVALUATE2.yaml`)
-and 2×2pt (the same 3×2pt example, evaluated with the 2×2pt likelihood).
-Each configuration has four tests: two checks, each run with the two
-intrinsic-alignment models, NLA (nonlinear alignment) and TATT (tidal
-alignment and tidal torquing).
-
-- The frozen-reference check computes $`\chi^2`$ at the frozen point and
-  requires it to stay within 0.2 of the value saved in the snapshot, so
-  a change of the code or of its inputs shows up.
-- The race check evaluates the fiducial point after nine other
-  cosmologies and requires the same $`\chi^2`$ as a fresh evaluation, so
-  leftover internal state or a thread race shows up.
-
-The CosmoLike core README explains both checks in its section
-[Frozen references and the race check](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen).
-The TATT variants set these parameters:
-
-    IA_model: 1
-    roman_A2_1: 0.05
-    roman_BTA_1: 0.05
-    roman_A2_2: -1.51541
-
-The frozen data and reference values are the inputs of the regression
-and numerical checks:
-
-```mermaid
-flowchart TD
-  A["generate_frozen_reference.py"] --> B["frozen/: configurations, data, reference fit chi-squared"]
-  B --> C["Regression: frozen fit and repeatability"]
-  B --> D["Numerical: accuracy, power-model and emulator comparisons"]
-```
-
-Each test file groups related calculations. Table 2 gives the
-configurations and test numbers; the appendix
-[What each test file does](#test_files) describes each file.
-
-**Table 2.** Configurations and test numbers of each test file.
-
-| File | Data | Configuration | Test numbers |
-|---|---|---|---|
-| `test_examples.py` | Roman real | cosmic shear | 1-4 |
-| `test_examples.py` | Roman real | 3×2pt | 5-8 |
-| `test_examples.py` | Roman real | 2×2pt (`roman_real.combo_2x2pt`) | 11-14 |
-| `test_notebook_interface.py` | Roman real | direct cosmic-shear notebook interface | 15 |
-| `test_matter_power.py` | Roman real | CFASTPT and FASTPT for shear, 3×2pt and 2×2pt | 16-18 |
-| `test_matter_power.py` | Roman real | EE2 comparison and race condition | 19 |
-| `test_halo_ia_race.py` | Roman real | 3×2pt with halo-model intrinsic alignment and Limber galaxy–galaxy lensing | 20-21 |
-
-Table 4, in [the halo-model checks](#halo_checks), lists the
-halo-model files.
 
 ## Recommended settings: MCMC and postprocessing <a name="recommended_settings"></a>
 
@@ -547,6 +533,11 @@ against the level-7 (4, 4, 4) reference.
 | 2×2pt, TATT | 0.25 |
 | 3×2pt, NLA | 14.49 |
 | 3×2pt, TATT | 15.26 |
+
+[Cosmic shear NLA broad scan](figures/native_integration_shear_nla.txt) ·
+[Cosmic shear TATT broad scan](figures/native_integration_shear_tatt.txt) ·
+[2×2pt NLA broad scan](figures/native_integration_2x2pt_nla.txt) ·
+[2×2pt TATT broad scan](figures/native_integration_2x2pt_tatt.txt)
 
 **Conclusion.** Seven of the 20 candidates pass all six likelihoods at
 all ten stress points. The postprocessing choice, the gray band of
@@ -929,8 +920,9 @@ run the [prediction comparison](#nmodels_running).
 ## Measured N-random-models results <a name="nmodels_results"></a>
 
 At the MCMC integration level 0, the focused predictions give a median $`\Delta\chi^2`$ of 0.026 and a maximum of 0.029. Among the first 50 points, 13 broad
-draws and six held draws exceed 0.2; the saved record keeps all their
-distances.
+draws and six held draws exceed 0.2; the
+[50-point record](figures/accuracy_nmodels_example2_seed137.txt) keeps
+all their distances.
 
 The largest broad distance is Δχ² = 1.9×10⁴, at the broad point with
 $`A_1=-3.44`$ (seed 155). The largest held distance is Δχ² = 2.4×10²,
@@ -2969,15 +2961,13 @@ Figure 1 draws values recorded as zero at $`5\times10^{-7}`$.
 CosmoLike settings.
 
 ```bash
-python -m pytest -s -v projects/roman_real/tests/data_vector/test_matter_power.py \
-  -k "TestCfastptVsFastptSweep"
+python -m pytest -s -v projects/roman_real/tests/data_vector/test_fastpt.py
 ```
 
 **Step :two:**: Repeat the comparison with the higher accuracy settings.
 
 ```bash
-python -m pytest -s -v projects/roman_real/tests/data_vector/test_matter_power.py \
-  -k "TestCfastptVsFastptSweep" --high=1
+python -m pytest -s -v projects/roman_real/tests/data_vector/test_fastpt.py --high=1
 ```
 
 **Step :three:**: Redraw the saved comparison.
@@ -3262,7 +3252,7 @@ its receipt differs from the current state, or with
 | [test_accuracy.py](test_accuracy.py) | Compare the default numerical settings with refined settings at focused and broad points; score each difference with $`\Delta\chi^2`$ and check the accepted range of `integration_accuracy`. |
 | [test_w0wa_accuracy.py](test_w0wa_accuracy.py) | Score the full MCMC settings against a stable refined calculation at 25 posterior-region and 25 wider-prior w0wa draws for shear and 3×2pt. |
 | [score_w0wa_broad_baseline.py](score_w0wa_broad_baseline.py) | Score the ΛCDM MCMC settings on the same 25 wider-prior w0wa draws and compare them with the selected w0wa settings. |
-| [test_matter_power.py](test_matter_power.py) | Compare the C and Python perturbation (FAST-PT) calculations. |
+| [test_fastpt.py](test_fastpt.py) | Compare the C and Python perturbation (FAST-PT) calculations. |
 | [test_matter_power.py](test_matter_power.py) | Compare HMCode2020 with EuclidEmulator2 and the Cocoa EE2 build with the unmodified EE2 code. |
 | [test_matter_power.py](test_matter_power.py) | Compare the baryonic-feedback routes with refined settings and with their frozen predictions. |
 | [test_scale_cut_diagnostics.py](test_scale_cut_diagnostics.py) | Compute the response of the shear spectra to each matter-power scale and check its cumulative fraction. |
