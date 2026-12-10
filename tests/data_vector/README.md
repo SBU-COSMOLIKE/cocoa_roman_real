@@ -57,22 +57,13 @@ lists them), and they also look for bugs. They fall into four groups:
   These comparisons report the differences; they do not require
   agreement within the numerical tolerance.
 
-The tests do not read the example yamls at the project root, but
-baseline copies of those examples in `tests/baseline_yamls/`, which only
-developers change, so every result in this folder can be reproduced
-from the yaml that produced it. Each test record lists every setting it
-used, and a report lists every setting in which a user's example differs
-from its baseline copy. The checks use the CAMB settings of the
-baseline copies of the examples (the MCMC settings) unless a section
-says otherwise; the appendix section
-[CAMB settings of the checks](#camb_baseline) lists them.
-
 The tests compare their results with a saved snapshot of the project,
 kept in `tests/frozen/`. Throughout this guide, "native" refers to the
 CosmoLike C library, as opposed to CAMB and the Python wrappers.
 
 The frozen snapshot holds three configurations. Each is one fixed
-parameter point with the likelihood and settings of a baseline example:
+parameter point with the likelihood and settings of a baseline example
+(the section [Test input and output](#test_io)):
 cosmic shear (`EXAMPLE_EVALUATE1.yaml`), 3×2pt (`EXAMPLE_EVALUATE2.yaml`)
 and 2×2pt (the same 3×2pt example, evaluated with the 2×2pt likelihood).
 Each configuration has four tests: two checks, each run with the two
@@ -129,6 +120,16 @@ section [The shared data-vector checks](https://github.com/CosmoLike/cocoa-cosmo
 This guide records what Roman real space runs and what it measured.
 
 ## Test input and output <a name="test_io"></a>
+
+The tests do not read the example yamls at the project root, but
+baseline copies of those examples in `tests/baseline_yamls/`, which only
+developers change, so every result in this folder can be reproduced
+from the yaml that produced it. Each test record lists every setting it
+used, and a report lists every setting in which a user's example differs
+from its baseline copy. The checks use the CAMB settings of the
+baseline copies of the examples (the MCMC settings) unless a section
+says otherwise; the appendix section
+[CAMB settings of the checks](#camb_baseline) lists them.
 
 A test run writes only into its own folder under `chains/`, which the
 repository does not track, so it never changes a file of the project.
