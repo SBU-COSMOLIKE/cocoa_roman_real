@@ -366,12 +366,9 @@ likelihood setting.
 The check runs on six likelihoods: cosmic shear ($`\xi_\pm`$), 2×2pt
 ($`\gamma_t`$ and $`w(\theta)`$) and 3×2pt, each with NLA and with TATT
 intrinsic alignments. The configurations keep the frozen survey and
-intrinsic-alignment inputs. They use the MCMC settings of the
-baseline copies, which the section
+intrinsic-alignment inputs. They use the MCMC settings of the baseline copies, which the section
 [Recommended settings: MCMC and postprocessing](#recommended_settings)
-lists: CAMB `AccuracyBoost`/`k_per_logint`/`kmax` = 1.05/10/10, with
-HMCode2020 and $`N_{\rm eff}=3.046`$, the FKEM cap and the two
-early-exit tolerances. The baseline copies state every option of the
+lists. The baseline copies state every option of the
 likelihood class.
 
 `integration_accuracy` sets the global integration level. Each
