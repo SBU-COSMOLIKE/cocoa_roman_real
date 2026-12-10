@@ -3,14 +3,12 @@
 [View all saved plots](FIGURES.md).
 
 These tests recommend the numerical settings to use with this project.
-They do not read the example yamls at the project root, which users run
-and may change. They read baseline copies of those examples in
-`tests/baseline_yamls/`, written by a script with every CAMB and
-CosmoLike setting stated, defaults included; only developers change
-them. Each test record lists every setting it used, and a report lists
-every setting in which a user's example differs from its baseline copy.
-Only the wiring checks that must test the files users run still read
-the root examples.
+They do not read the example yamls at the project root, but baseline
+copies of those examples in `tests/baseline_yamls/`, which only
+developers change. Each test record lists every setting it used, and a
+report lists every setting in which a user's example differs from its
+baseline copy. Only the wiring checks that must test the files users run
+still read the root examples.
 
 A test run writes only into its run folder under `chains/`: it never
 changes a file of the project. Two separate commands act on a finished
