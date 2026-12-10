@@ -57,49 +57,6 @@ lists them), and they also look for bugs. They fall into four groups:
   These comparisons report the differences; they do not require
   agreement within the numerical tolerance.
 
-The tests compare their results with a saved snapshot of the project,
-kept in `tests/frozen/`. Throughout this guide, "native" refers to the
-CosmoLike C library, as opposed to CAMB and the Python wrappers.
-
-The frozen snapshot holds three configurations. Each is one fixed
-parameter point with the likelihood and settings of a baseline example
-(the section [Test input and output](#test_io)):
-cosmic shear (`EXAMPLE_EVALUATE1.yaml`), 3×2pt (`EXAMPLE_EVALUATE2.yaml`)
-and 2×2pt (the same 3×2pt example, evaluated with the 2×2pt likelihood).
-Each configuration has four tests: two checks, each run with the two
-intrinsic-alignment models, NLA (nonlinear alignment) and TATT (tidal
-alignment and tidal torquing).
-
-- The frozen-reference check computes $`\chi^2`$ at the frozen point and
-  requires it to stay within 0.2 of the value saved in the snapshot, so
-  a change of the code or of its inputs shows up.
-- The race check evaluates the fiducial point after nine other
-  cosmologies and requires the same $`\chi^2`$ as a fresh evaluation. A
-  race condition is a bug in which several evaluations in a row corrupt
-  a later result; the cause is leftover internal state or OpenMP threads
-  that write to the same memory, and either shows up here. The
-  halo-model repeatability checks also compare new processes with one,
-  four and eight OpenMP threads.
-
-The CosmoLike core README explains both checks in its section
-[Frozen references and the race check](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen).
-The TATT variants set these parameters:
-
-    IA_model: 1
-    roman_A2_1: 0.05
-    roman_BTA_1: 0.05
-    roman_A2_2: -1.51541
-
-The frozen data and reference values are the inputs of the regression
-and numerical checks:
-
-```mermaid
-flowchart TD
-  A["generate_frozen_reference.py"] --> B["frozen/: configurations, data, reference fit chi-squared"]
-  B --> C["Regression: frozen fit and repeatability"]
-  B --> D["Numerical: accuracy, power-model and emulator comparisons"]
-```
-
 Each test file groups related calculations; the appendix
 [What each test file does](#test_files) describes each file.
 
@@ -146,6 +103,50 @@ user's own examples. The frozen-snapshot checks keep the baseline
 copies. Likewise, `test_w0wa_accuracy.py --validate-production`
 checks that the baseline copies of the w0wa MCMC examples use the
 selected settings, and `--yaml PATH` checks a user's example instead.
+
+## Test snapshots <a name="test_snapshots"></a>
+
+The tests compare their results with a saved snapshot of the project,
+kept in `tests/frozen/`. Throughout this guide, "native" refers to the
+CosmoLike C library, as opposed to CAMB and the Python wrappers.
+
+The frozen snapshot holds three configurations. Each is one fixed
+parameter point with the likelihood and settings of a baseline example:
+cosmic shear (`EXAMPLE_EVALUATE1.yaml`), 3×2pt (`EXAMPLE_EVALUATE2.yaml`)
+and 2×2pt (the same 3×2pt example, evaluated with the 2×2pt likelihood).
+Each configuration has four tests: two checks, each run with the two
+intrinsic-alignment models, NLA (nonlinear alignment) and TATT (tidal
+alignment and tidal torquing).
+
+- The frozen-reference check computes $`\chi^2`$ at the frozen point and
+  requires it to stay within 0.2 of the value saved in the snapshot, so
+  a change of the code or of its inputs shows up.
+- The race check evaluates the fiducial point after nine other
+  cosmologies and requires the same $`\chi^2`$ as a fresh evaluation. A
+  race condition is a bug in which several evaluations in a row corrupt
+  a later result; the cause is leftover internal state or OpenMP threads
+  that write to the same memory, and either shows up here. The
+  halo-model repeatability checks also compare new processes with one,
+  four and eight OpenMP threads.
+
+The CosmoLike core README explains both checks in its section
+[Frozen references and the race check](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen).
+The TATT variants set these parameters:
+
+    IA_model: 1
+    roman_A2_1: 0.05
+    roman_BTA_1: 0.05
+    roman_A2_2: -1.51541
+
+The frozen data and reference values are the inputs of the regression
+and numerical checks:
+
+```mermaid
+flowchart TD
+  A["generate_frozen_reference.py"] --> B["frozen/: configurations, data, reference fit chi-squared"]
+  B --> C["Regression: frozen fit and repeatability"]
+  B --> D["Numerical: accuracy, power-model and emulator comparisons"]
+```
 
 ## How accurate is accurate enough <a name="accuracy_rule"></a>
 
