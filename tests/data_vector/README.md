@@ -112,6 +112,8 @@ baseline copies (`tests/baseline_yamls/`) state.
 | CAMB `AccuracyBoost` | 1.05 | 2 | 1.05 | 2 |
 | CAMB `k_per_logint` | 10 | 50 | 10 | 50 |
 | CAMB `kmax` | 10 | 50 | 10 | 50 |
+| CosmoLike time, relative to MCMC | 1 | 7.4 | 1 | 14 |
+| CAMB time, relative to MCMC | 1 | 11 | 1 | 11 |
 
 **Table 29.** Recommended settings: MCMC and postprocessing. The
 CosmoLike integration keys come from the CosmoLike postprocessing scan
@@ -125,7 +127,19 @@ the w0wa scan, which raises CAMB together with CosmoLike
 [3×2pt record](w0wa_accuracy/3x2pt/results.json); the section
 [Accuracy requirement: ΛCDM vs w0wa](#lcdm_w0wa_accuracy)). Cosmic
 shear has no galaxy clustering, so the non-Limber keys do not apply
-(n/a).
+(n/a). The last two rows divide the time of one evaluation at the
+postprocessing settings by its time at the MCMC settings: CosmoLike
+from the CosmoLike postprocessing scan, at fixed CAMB, and CAMB from
+the `high` candidate (median over the 25 broad points). The larger
+`kmax_boltzmann` also slows CosmoLike, which the first ratio leaves
+out: at the `high` candidate, CosmoLike took 16 (cosmic shear) and
+23 (3×2pt) times longer. CAMB dominates the time of one evaluation,
+so with CAMB the postprocessing settings take about 12 (cosmic
+shear) and 13 (3×2pt) times longer than the MCMC settings. The `high`
+candidate integrates at `integration_accuracy` 10 instead of the
+table's integration setting, so these totals are approximate. The
+timings come from one machine, with five OpenMP threads, and only
+indicate the cost.
 
 The frozen-reference checks also catch race conditions. A race
 condition is a bug in which several evaluations in a row corrupt a
