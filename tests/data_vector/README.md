@@ -322,7 +322,7 @@ decide.
 To run every test as one SLURM job on a cluster, see the appendix
 [Running the tests on a cluster](#hpc_mpi_accuracy).
 
-# Native integration accuracy (`test_accuracy.py`) <a name="native_integration_accuracy"></a>
+# Native integration accuracy <a name="native_integration_accuracy"></a>
 
 <a name="native_integration"></a>
 
@@ -623,7 +623,7 @@ The command draws the figure inside the folder it reads, so it
 overwrites the figure there. To keep a published figure, copy the
 folder to a new location first and pass that path.
 
-# Accuracy checks (`test_accuracy.py`) <a name="accuracy_checks"></a>
+# Accuracy checks <a name="accuracy_checks"></a>
 
 These checks start from the MCMC integration settings selected in the
 [native check](#native_integration_accuracy). They read the frozen
@@ -2544,7 +2544,7 @@ out-of-date FAST-PT tables must exit with status 1 and print the
 message for that case. The pass line says which outcome the test
 checked.
 
-# The photo-z convention checks (`test_photoz_conventions.py`) <a name="photoz_conventions"></a>
+# The photo-z convention checks <a name="photoz_conventions"></a>
 
 A photo-z (photometric redshift) is a galaxy redshift estimated from
 broadband colors, and the analysis reads the resulting source and lens
@@ -2648,7 +2648,7 @@ of left bin edges (`Z_LOW`).
 **Figure 12.** Change of the cosmic-shear prediction with linear and
 Steffen interpolation of n(z), against the cubic spline.
 
-## Redshift-table state (`test_nz_cache_roundtrip.py`) <a name="nz_cache_roundtrip"></a>
+## Redshift-table state <a name="nz_cache_roundtrip"></a>
 
 The round-trip check runs on synthetic redshift histograms, without
 CAMB. It changes one reading convention, reconstruction or
@@ -2706,7 +2706,7 @@ An accuracy report measures the change under refinement. A drift
 failure means that a feedback model gives a prediction different from
 its frozen value.
 
-# Frozen emulator checks (`test_emul2.py`) <a name="advisory_checks"></a>
+# Frozen emulator checks <a name="advisory_checks"></a>
 
 At the frozen NLA fiducials, the drift checks (cosmic shear and 3×2pt)
 compare the EMUL2 likelihood score, the fit χ², with its frozen value.
@@ -2779,7 +2779,7 @@ The providers are `emulmps` (matter power), `emulbaosn` (distances) and
 configured count. A missing provider, a nonfinite prediction or a wrong
 thread count fails the check.
 
-# Scale-cut diagnostics (`test_scale_cut_diagnostics.py`) <a name="scale_cut_diagnostics"></a>
+# Scale-cut diagnostics <a name="scale_cut_diagnostics"></a>
 
 A scale cut removes the data points that depend on wavenumbers outside
 the trusted range of the matter-power model, and choosing one requires
