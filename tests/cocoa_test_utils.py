@@ -31,9 +31,6 @@ import sys
 # the suite works no matter which directory pytest is launched from
 # (__file__ is this module's own path; dirname strips the file name).
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
-FROZEN_DIR = os.path.join(TESTS_DIR, "frozen")
-MANIFEST_FILE = os.path.join(TESTS_DIR, "manifest_sha256.json")
-REFERENCE_FILE = os.path.join(FROZEN_DIR, "reference_chi2.json")
 
 # ---- the shared machinery ---------------------------------------------------
 
@@ -61,6 +58,60 @@ from shared_test_units import suites as _cct_suites
 # shared_test_units.freeze is the shared machinery behind the
 # maintainer tool generate_frozen_reference.py
 from shared_test_units import freeze as _cct_freeze
+# shared_test_units.baseline_yamls checks the baseline yamls of the
+# tests (tests/baseline_yamls/) and compares them with the examples
+from shared_test_units import baseline_yamls as _cct_baseline
+
+
+def test_input(
+    relative,  # a path relative to tests/
+):
+    """Return the run's copy of a published file, else the committed one.
+
+    In a run of run_end_to_end.sh (COCOA_TEST_RUN names its folder) a
+    published file the run copied or wrote lives in RUN/tests/<relative>;
+    everywhere else the committed tests/<relative> is read
+    (shared_test_units.baseline_yamls.test_input).
+
+    Arguments:
+      relative = the path relative to tests/.
+
+    Returns:
+      the absolute path (str).
+    """
+    return _cct_baseline.test_input(
+        tests_dir=TESTS_DIR,
+        relative=relative,
+    )
+
+
+def test_output(
+    relative,  # a path relative to tests/
+):
+    """Return where a writer puts a published file: RUN/tests/ in a test run.
+
+    In a run of run_end_to_end.sh (COCOA_TEST_RUN) always
+    RUN/tests/<relative>, existing or not, so a run never writes into
+    tests/; tests/<relative> otherwise
+    (shared_test_units.baseline_yamls.test_output).
+
+    Arguments:
+      relative = the path relative to tests/.
+
+    Returns:
+      the absolute path (str).
+    """
+    return _cct_baseline.test_output(
+        tests_dir=TESTS_DIR,
+        relative=relative,
+    )
+
+
+# The frozen state (tests/frozen/, pinned by manifest_sha256.json): in a
+# test run its copy in RUN/tests/, where the N-models vectors are written.
+FROZEN_DIR = test_output("frozen")
+MANIFEST_FILE = test_output("manifest_sha256.json")
+REFERENCE_FILE = os.path.join(FROZEN_DIR, "reference_chi2.json")
 
 # ---- the project data ------------------------------------------------------
 
@@ -109,7 +160,13 @@ FASTPT_MASK_DATASETS = {
 # The frozen configurations. Field meanings:
 #   "likelihood"        = the cobaya component name, needed to reach that
 #                         block inside the loaded info dictionary;
-#   "provenance"        = the human-readable snapshot (never loaded);
+#   "provenance"        = the evaluate yaml of the configuration, relative
+#                         to the project: the baseline copy of the
+#                         example (test_yaml below: tests/baseline_yamls/,
+#                         or the working copies of a test run), never the user's
+#                         example; the freeze, the N-models check, the
+#                         native and non-Limber scans and the cost
+#                         diagnostic read it;
 #   "nmodels_fisher"    = contours.json of the matching hybrid-emulator
 #                         benchmark (tests/fisher_reference/); its saved
 #                         Omega_m-10^9 A_s Fisher contours are drawn on the
@@ -181,7 +238,9 @@ NMODELS_CURRENT_PRIOR = True
 # digest of its payload (names, values, seed;
 # shared_test_units.common.focused_table_digest), because its receipts
 # may change while the points stay the same.
-FOCUSED_PINS_FILE = os.path.join(TESTS_DIR, "fisher_reference", "pins.json")
+# In a test run the run's copy of the pin file (test_input): the focused
+# redraw of the run writes its pins there.
+FOCUSED_PINS_FILE = test_output("fisher_reference/pins.json")
 
 
 def read_focused_pins(
@@ -278,16 +337,40 @@ NMODELS_POINT_TABLES = {
     ),
 }
 
+def test_yaml(
+    relative,  # the example's path relative to the project
+):
+    """Return the yaml the tests read for one example, relative to the project.
+
+    The baseline copy tests/baseline_yamls/<relative>, or, when the
+    environment variable COCOA_TEST_YAMLS names the working copies of a
+    test run (chains/mpi_accuracy/<run>/yamls/), the working copy there
+    (shared_test_units.baseline_yamls.yaml_path). The path is relative to
+    the project, so a record that prints it holds no machine folder.
+
+    Arguments:
+      relative = the example's path relative to the project.
+
+    Returns:
+      the path relative to the project folder (str).
+    """
+    path = _cct_baseline.yaml_path(
+        tests_dir=TESTS_DIR,
+        relative=relative,
+    )
+    return os.path.relpath(path, os.path.dirname(TESTS_DIR))
+
+
 EXAMPLES = {
     "example1": {
         "frozen_module": "frozen_config_example1.py",
-        "provenance": "EXAMPLE_EVALUATE1.yaml",
+        "provenance": test_yaml("EXAMPLE_EVALUATE1.yaml"),
         "likelihood": "roman_real.cosmic_shear",
         "tatt_dataset": TATT_DATASET,
     },
     "example2": {
         "frozen_module": "frozen_config_example2.py",
-        "provenance": "EXAMPLE_EVALUATE2.yaml",
+        "provenance": test_yaml("EXAMPLE_EVALUATE2.yaml"),
         "nmodels_fisher": "fisher_reference/3x2pt/contours.json",
         "nmodels_focused_fisher": "fisher_reference/3x2pt/lcdm_accuracy_contours.json",
         "nmodels_broad_scores": "data_vector/accuracy_nmodels_example2_seed137.txt",
@@ -296,14 +379,14 @@ EXAMPLES = {
     },
     "example2_2x2pt": {
         "frozen_module": "frozen_config_example2_2x2pt.py",
-        "provenance": "EXAMPLE_EVALUATE2.yaml",
+        "provenance": test_yaml("EXAMPLE_EVALUATE2.yaml"),
         "source_likelihood": "roman_real.combo_3x2pt",
         "likelihood": "roman_real.combo_2x2pt",
         "tatt_dataset": TATT_DATASET,
     },
     "emul2_example1": {
         "frozen_module": "frozen_config_emul2_example1.py",
-        "provenance": "EXAMPLE_EMUL2_EVALUATE1.yaml",
+        "provenance": test_yaml("EXAMPLE_EMUL2_EVALUATE1.yaml"),
         "likelihood": "roman_real.cosmic_shear",
         "emulator": True,
         "exact_example": "example1",
@@ -311,13 +394,38 @@ EXAMPLES = {
     },
     "emul2_example2": {
         "frozen_module": "frozen_config_emul2_example2.py",
-        "provenance": "EXAMPLE_EMUL2_EVALUATE2.yaml",
+        "provenance": test_yaml("EXAMPLE_EMUL2_EVALUATE2.yaml"),
         "likelihood": "roman_real.combo_3x2pt",
         "emulator": True,
         "exact_example": "example2",
         "exact_reference": "example2_nla",
     },
 }
+
+# ---- baseline yamls ---------------------------------------------------------
+
+# The examples the tests start from, as paths relative to the project.
+# The user may edit an example; the tests read its baseline copy,
+# tests/baseline_yamls/<the same path>, which states every CosmoLike
+# option of the likelihood class yaml and the example's pinned CAMB block
+# (shared_test_units/baseline_yamls.py). The copies are committed and
+# change only by reviewed developer edits; no test run and no user script
+# writes them.
+BASELINE_YAMLS = (
+    "EXAMPLE_EVALUATE1.yaml",
+    "EXAMPLE_EVALUATE2.yaml",
+    "EXAMPLE_EMUL2_EVALUATE1.yaml",
+    "EXAMPLE_EMUL2_EVALUATE2.yaml",
+    "mcmc/EXAMPLE_MCMC1.yaml",
+    "mcmc/EXAMPLE_MCMC2.yaml",
+    "mcmc/EXAMPLE_MCMC3.yaml",
+    "mcmc/EXAMPLE_MCMC4.yaml",
+    "mcmc/EXAMPLE_EMUL2_MCMC1.yaml",
+    "mcmc/EXAMPLE_EMUL2_MCMC2.yaml",
+)
+# The folder of the committed copies (the tests read test_yaml(), which
+# a test run points at its working copies).
+BASELINE_DIR = os.path.join(TESTS_DIR, "baseline_yamls")
 
 # ---- accuracy knobs ---------------------------------------------------------
 
@@ -554,3 +662,5 @@ nonlimber_tolerance_suite = _cct_suites.nonlimber_tolerance_suite
 baryon_accuracy_suite = _cct_suites.baryon_accuracy_suite
 baryon_drift_suite = _cct_suites.baryon_drift_suite
 freeze_main = _cct_freeze.freeze_main
+baseline_main = _cct_baseline.baseline_main
+settings_lines = _cct_baseline.settings_lines

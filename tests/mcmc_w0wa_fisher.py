@@ -9,7 +9,9 @@ import numpy as np
 
 PROJECT = Path(__file__).resolve().parents[1]
 # Probe -> number n of the w0wa MCMC example mcmc/EXAMPLE_MCMC<n>.yaml
-# that the Fisher matches when no --matched-mcmc yaml is given.
+# that the Fisher matches when no --matched-mcmc yaml is given; the
+# Fisher reads its baseline copy, tests/baseline_yamls/mcmc/, never the
+# user's example.
 MATCHED_MCMC = {'shear': 3, '3x2pt': 4}
 # Finite-difference steps when the benchmark yaml has no fisher_steps
 # block. A shift close to but not at zero would need an explicit step of
@@ -35,8 +37,10 @@ def matched_paths(probe, folder=None, mcmc=None):
       probe = 'shear' or '3x2pt'.
       folder = reference folder holding benchmark.yaml; None selects
                tests/fisher_reference/mcmc_w0wa/<probe>.
-      mcmc = the MCMC yaml the Fisher matches; None selects
-             mcmc/EXAMPLE_MCMC<n>.yaml with n from MATCHED_MCMC.
+      mcmc = the MCMC yaml the Fisher matches; None selects the
+             baseline copy tests/baseline_yamls/mcmc/EXAMPLE_MCMC<n>.yaml
+             (or the working copy of a test run, baseline_yamls.yaml_path)
+             with n from MATCHED_MCMC.
 
     Returns:
       (folder, mcmc) as Paths.
@@ -44,7 +48,11 @@ def matched_paths(probe, folder=None, mcmc=None):
     if folder is None:
         folder = PROJECT / 'tests/fisher_reference/mcmc_w0wa' / probe
     if mcmc is None:
-        mcmc = PROJECT / f'mcmc/EXAMPLE_MCMC{MATCHED_MCMC[probe]}.yaml'
+        from shared_test_units.baseline_yamls import yaml_path
+
+        number = MATCHED_MCMC[probe]
+        mcmc = yaml_path(tests_dir=PROJECT / 'tests',
+                         relative=f'mcmc/EXAMPLE_MCMC{number}.yaml')
     return Path(folder), Path(mcmc)
 
 

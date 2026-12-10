@@ -3,13 +3,20 @@
 [View all saved plots](FIGURES.md).
 
 These tests recommend the numerical settings to use with this project.
-Each test runs from a recommended copy of the example yamls, written by
-a script into `tests/recommended/` with every CAMB and CosmoLike
-setting stated, defaults included, and each test record lists every
-setting it used. Those copies and records are the reference to follow.
-The example yamls at the project root are what users run, and users may
-change them; a report lists every setting where an example differs from
-its recommended copy.
+They do not read the example yamls at the project root, which users run
+and may change. They read baseline copies of those examples in
+`tests/baseline_yamls/`, written by a script with every CAMB and
+CosmoLike setting stated, defaults included; only developers change
+them. Each test record lists every setting it used, and a report lists
+every setting in which a user's example differs from its baseline copy.
+Only the wiring checks that must test the files users run still read
+the root examples.
+
+A test run writes only into its run folder under `chains/`: it never
+changes a file of the project. Two separate commands act on a finished
+run. A user can apply its recommended settings to the project yamls, and
+a developer can publish its records into `tests/` (see the appendix
+section [Cluster run details](#hpc_details)).
 
 The tests compare against a saved snapshot of the project, the folder
 `frozen/`. In this guide, "frozen" means "stored in that snapshot". The
@@ -84,8 +91,8 @@ This guide records what Roman real space runs and what it measured.
 
 # Overview of the tests <a name="the_tests"></a>
 
-The checks use the CAMB settings of the examples (the MCMC settings)
-unless a section says otherwise; the appendix section
+The checks use the CAMB settings of the baseline copies of the
+examples (the MCMC settings) unless a section says otherwise; the appendix section
 [CAMB settings of the checks](#camb_baseline) lists them.
 
 Each standard configuration has four tests: the frozen-reference drift
@@ -220,7 +227,8 @@ intrinsic alignments. The configurations keep the frozen survey and
 intrinsic-alignment inputs. They use the MCMC CAMB settings of Table 5
 (`AccuracyBoost`/`k_per_logint`/`kmax` = 1.05/10/10, HMCode2020 and
 $`N_{\rm eff}=3.046`$). They read the FKEM cap and the early-exit
-tolerances from each likelihood class.
+tolerances from the baseline copies, which state every option of the
+likelihood class.
 
 `integration_accuracy` sets the global integration level. Each
 $`C_\ell`$ is a weighted sum of its integrand at fixed Gauss–Legendre
@@ -663,16 +671,18 @@ checks read the [frozen 3×2pt configuration](../frozen/frozen_config_example2.p
 (`example2`). They only report distances; they never write the
 settings of the next check.
 
-1. Put the accepted MCMC settings for CosmoLike in the [3×2pt class
-   YAML](../../likelihood/combo_3x2pt.yaml). Check the [Evaluate
-   YAML](../../EXAMPLE_EVALUATE2.yaml) for likelihood overrides, and set
-   its CAMB settings to the accepted values. In this project, the native
+1. Put the accepted MCMC settings in the baseline copy of the Evaluate
+   YAML, [tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml](../baseline_yamls/EXAMPLE_EVALUATE2.yaml),
+   which states every CosmoLike option and the CAMB settings. Only a
+   reviewed developer commit changes it; the section
+   [Applying a report after the run](#hpc_details) changes the user's
+   yamls. In this project, the native
    global and internal boosts are 1, integration is level 0 with unit
    multipliers, and CAMB uses `AccuracyBoost=1.05`, `k_per_logint=10`,
    `kmax=10`. A deliberate change of these settings also requires
    [refreshing the affected fiducial snapshot](#refreeze).
-2. The 75-point check reads that **live** Evaluate YAML together with
-   the class defaults. Its refined prediction uses the raised settings
+2. The 75-point check reads that baseline copy (in a test run, the
+   run's working copy). Its refined prediction uses the raised settings
    of Table 13, set by `HIGH_ACCURACY_LIKELIHOOD` in
    [the project test settings](../cocoa_test_utils.py) and by the shared
    high-accuracy CAMB settings. Keep these settings equal to Table 13.
@@ -883,7 +893,8 @@ accuracy requirement: every $`\Delta\chi^2`$ must be below 0.2. The
 finished chain may need more accurate postprocessing.
 
 Every point in the table is a **w0wa model**. "The ΛCDM numerical
-setting" means the numerical controls from the ΛCDM example are applied
+setting" means the numerical controls from the baseline copy of the
+ΛCDM example are applied
 to the same w0wa parameters; it does not fix $`w_0`$ or $`w_a`$. For
 each point, $`\Delta\chi^2`$ measures the covariance-weighted
 difference between that setting's prediction and a high-resolution
@@ -2933,50 +2944,41 @@ University of Arizona (UofA) cluster. It runs every test on a single
 node; we have not adapted it to run on several nodes. Pass your account
 or partition as `sbatch` options if your cluster needs them.
 
-By default the run changes no file of the project: it only lists the
-accuracy settings it would change, in `recommended_settings.tsv` of the
-run folder.
+The run writes only into its run folder: it never changes a file of the
+project. It computes with working copies of the baseline yamls of the
+tests (`tests/baseline_yamls/`) in `yamls/` of the run folder. Each
+selection writes its choice into those copies, so later steps use it.
+The run writes its records, figures and new stored references into
+`tests/` of the run folder. At the end it lists, in
+`recommended_settings.tsv`, the settings in which the working copies
+differ from the baseline yamls.
 
-The run can also apply them, as a side effect. It then writes the new
-values into the likelihood yamls (`likelihood/*.yaml`), into every
-example or benchmark yaml that pins one of these settings (such as
-`EXAMPLE_*.yaml` and the yamls in `mcmc/`), and into the w0wa MCMC
-examples `mcmc/EXAMPLE_MCMC3.yaml` and `mcmc/EXAMPLE_MCMC4.yaml`. We do
-not recommend it, and it is off by default, but we provide the option:
-
-```bash
-APPLY_SELECTED_SETTINGS=1 sbatch projects/roman_real/tests/data_vector/run_uofa.sbatch
-```
-
-The run then logs every change in `yaml_changes.tsv`. **Review the yaml
-changes before you commit.**
-
-Results go to `projects/roman_real/chains/mpi_accuracy/<job id>/`,
-where `summary.txt` lists every step with status and time. The
+Results go to `projects/roman_real/chains/mpi_accuracy/<job id>/`, where
+`summary.txt` lists every step with status and time. The
 published run record is
 [chains/mpi_accuracy/roman-e2e-20261208/summary.txt](../../chains/mpi_accuracy/roman-e2e-20261208/summary.txt);
 in it the longest steps are the two w0wa scoring runs (3,539 s and
-4,273 s) and the native scan (2,335 s). Resume an interrupted run with
-`--resume`, in the mode it started with. The report command, markers,
-project lock and redraw commands are in
-the appendix section [Cluster run details](#hpc_details).
+4,273 s) and the native scan (2,335 s). Resume an
+interrupted run with `--resume`. The apply and publish commands,
+markers, project lock and redraw commands are in the appendix section
+[Cluster run details](#hpc_details).
 
 ## Cluster run details <a name="hpc_details"></a>
 
 This appendix collects the details of a cluster run: applying a report
-after the run, the files that track the run, redrawing its figures, and
-the computations the job leaves out. In every command, replace `JOB_ID`
+after the run, publishing its records, the files that track the run,
+redrawing its figures, and the computations the job leaves out. In every command, replace `JOB_ID`
 with the ID that `sbatch` prints.
 
 ### Applying a report after the run
 
-A report-only run changes no yaml: its `recommended_settings.tsv` only
-lists the settings the run selected. The command below has the same
-side effect as `APPLY_SELECTED_SETTINGS=1`, applied after the run: it
-writes those settings into the project's yamls (the likelihood yamls,
-every example or benchmark yaml that pins one of them, and the w0wa MCMC
-examples). Run it only if you decide to adopt the selection; the run
-also prints it at its end.
+The run changes no yaml: its `recommended_settings.tsv` lists the
+settings the run selected. The command below writes them into the
+project's yamls: into an example yaml that states the setting, else
+into the likelihood yaml (`likelihood/*.yaml`) that holds its default,
+and into the w0wa MCMC examples. It never writes `tests/baseline_yamls/`.
+Run it only if you decide to adopt the selection; the run also prints
+it at its end.
 
 ```bash
 python projects/roman_real/tests/data_vector/apply_selected_settings.py --from-report projects/roman_real/chains/mpi_accuracy/JOB_ID/recommended_settings.tsv --change-log projects/roman_real/chains/mpi_accuracy/JOB_ID/yaml_changes.tsv
@@ -2989,11 +2991,23 @@ prints the key's value in the file, in the run and in the report, and
 exits with status 1. Apply that line of `recommended_settings.tsv` by
 hand.
 
-The yamls then hold the new settings, but the published records under
-`tests/` keep the old selection until a run with
-`APPLY_SELECTED_SETTINGS=1` publishes them. Until then,
-`test_w0wa_accuracy.py --validate-production` and the w0wa ΛCDM baseline
-report a mismatch for the w0wa examples.
+### Publishing a run's records (developers)
+
+The published records under `tests/` change only when a developer
+publishes a run:
+
+```bash
+python projects/roman_real/tests/fisher_region.py publish --kind run --run projects/roman_real/chains/mpi_accuracy/JOB_ID
+```
+
+It copies the run's new reference-store entries. It copies the run's
+records only when the run's working copies equal `tests/baseline_yamls/`
+and its copies of the benchmark yamls
+(`tests/fisher_reference/benchmark.yaml` and
+`tests/fisher_reference/3x2pt/benchmark.yaml`) equal the committed ones;
+edit those yamls in a reviewed commit first. Until then,
+`test_w0wa_accuracy.py --validate-production` reports a mismatch for
+the w0wa examples.
 
 ### Files that track the run
 
@@ -3012,8 +3026,9 @@ job runs.
 ### Redrawing the figures after the run
 
 The native scan writes its figure into the run folder, and the step
-`native_install` copies its records into `tests/data_vector/figures/`,
-where the refinement reads `figures/native_integration_selection.txt`.
+`native_install` copies its records into `tests/data_vector/figures/`
+of the run folder, where the refinement reads
+`figures/native_integration_selection.txt`.
 The step `cost_plot` draws the refined cost figure inside stage 5.
 
 **Step :one:**: Redraw the native integration figure.
@@ -3060,7 +3075,10 @@ To recompute the stored references, set `RECOMPUTE_REFERENCES=1` (for
 `--recompute-references` to a scan or to `run_end_to_end.sh`. The
 recompute is all or nothing: every stored reference, and every stage
 behind a receipt, runs again. With `--resume` it acts only on the steps
-that still run, so a full recompute needs a new run folder.
+that still run, so a full recompute needs a new run folder. A run
+writes new entries into its own store (`tests/data_vector/references/`
+of the run folder), and `publish --kind run` copies them into the
+committed store.
 
 **The store reuses a reference only when its key (code, data, settings,
 sample) matches; any change the key cannot see is the user's
@@ -3125,10 +3143,11 @@ its receipt differs from the current state, or with
 
 ## CAMB settings of the checks <a name="camb_baseline"></a>
 
-The MCMC settings are the CAMB settings of the examples
-(`EXAMPLE_EVALUATE1.yaml` for cosmic shear, `EXAMPLE_EVALUATE2.yaml`
-for 3×2pt, both ΛCDM), listed in Table 5. The checks use them unless a
-section says otherwise.
+The MCMC settings are the CAMB settings of the baseline copies of the
+examples (`tests/baseline_yamls/EXAMPLE_EVALUATE1.yaml` for cosmic
+shear, `tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml` for 3×2pt, both ΛCDM),
+equal to the examples' pinned set and listed in Table 5. The checks use
+them unless a section says otherwise.
 
 The refined side of the accuracy and N-random-models checks raises
 them to `AccuracyBoost: 2`, `k_per_logint: 50` and `kmax: 50` (Mpc⁻¹).
@@ -3136,7 +3155,7 @@ The refined likelihood requests matter power up to
 `accuracyboost × kmax_boltzmann` = 3 × 40 = 120 Mpc⁻¹. This product
 sets the effective CAMB transfer cutoff.
 
-**Table 5.** CAMB settings of the examples (the MCMC settings).
+**Table 5.** CAMB settings of the baseline copies of the examples (the MCMC settings).
 
 | Setting | MCMC setting |
 | --- | ---: |
