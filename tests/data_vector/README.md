@@ -1,7 +1,5 @@
 # Data-vector and likelihood tests
 
-[View all saved plots](FIGURES.md).
-
 These tests recommend the numerical settings to use with this project.
 They do not read the example yamls at the project root, but baseline
 copies of those examples in `tests/baseline_yamls/`, which only
