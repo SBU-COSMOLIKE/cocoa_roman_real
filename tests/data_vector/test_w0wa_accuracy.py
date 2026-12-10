@@ -93,8 +93,9 @@ evaluates nothing; --points rebuilds the point banks from a certified Fisher
 reference (--fisher-input); --plot draws the LCDM and w0wa 3x2pt records
 (the records on disk; a record that differs from the last commit gets a
 warning);
---validate-production checks that the user's example yaml
-(mcmc/EXAMPLE_MCMC<n>.yaml) still holds the committed selection;
+--validate-production checks that the baseline copy of the w0wa example
+(--yaml PATH for another file, such as the user's example
+mcmc/EXAMPLE_MCMC<n>.yaml) still holds the committed selection;
 --apply-selection reports the selected controls of
 the record of --output (for example a new --run) that differ from the
 example yaml (lines that start with "RECOMMENDED"; --change-log FILE logs
@@ -1308,8 +1309,9 @@ def validate_production(probe, info, like, record, mcmc=None):
       info = Cobaya input of the example, from configuration().
       like = likelihood name, from configuration().
       record = the committed results.json contents.
-      mcmc = the yaml of info (the user's example), whose prior and
-             physics hash is compared; None for the baseline copy.
+      mcmc = the yaml of info (--yaml, for example the user's example),
+             whose prior and physics hash is compared; None for the
+             baseline copy (the default).
 
     Returns:
       nothing when everything matches.
@@ -2867,7 +2869,9 @@ def main():
     parser.add_argument('--yaml', type=Path, default=None,
                         help='--apply-selection: yaml to report on or write (default '
                              'the user\'s example mcmc/EXAMPLE_MCMC3.yaml shear, '
-                             'EXAMPLE_MCMC4.yaml 3x2pt; never a baseline yaml)')
+                             'EXAMPLE_MCMC4.yaml 3x2pt; never a baseline yaml); '
+                             '--validate-production: yaml to check (default the '
+                             'baseline copy)')
     parser.add_argument('--change-log', type=Path, default=None,
                         help='--apply-selection: tab-separated log of every change '
                              '(or recommendation)')
@@ -2930,12 +2934,14 @@ def main():
     if args.validate_production:
         record_path = args.output / args.probe / 'results.json'
         committed(record_path)
-        # the user's example, not its baseline copy: this mode checks the
-        # file the user runs
-        production = PROJECT / 'mcmc' / f'EXAMPLE_MCMC{PROBES[args.probe]}.yaml'
-        production_info, _ = configuration(args.probe, production)
+        # the baseline copy (info) by default, the yaml the records were
+        # made with; --yaml checks another file, such as the user's
+        # example mcmc/EXAMPLE_MCMC<n>.yaml
+        production_info = info
+        if args.yaml is not None:
+            production_info, _ = configuration(args.probe, args.yaml)
         validate_production(args.probe, production_info, like,
-                            json.loads(record_path.read_text()), production)
+                            json.loads(record_path.read_text()), args.yaml)
         print('Production numerical controls equal the committed selection')
         return
     if args.apply_selection:

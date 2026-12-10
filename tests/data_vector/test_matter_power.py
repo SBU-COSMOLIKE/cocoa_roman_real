@@ -126,7 +126,8 @@ def test_emul2_applies_external_baryon_suppression():
             state["baryon_suppression"] = rows
 
     project = Path(__file__).resolve().parents[2]
-    info = yaml_load_file(str(project / "EXAMPLE_EMUL2_EVALUATE1.yaml"))
+    # the baseline copy (or the --yamls file), never the user's example
+    info = yaml_load_file(str(project / u.test_yaml("EXAMPLE_EMUL2_EVALUATE1.yaml")))
     point = info.pop("sampler")["evaluate"]["override"]
     info.pop("output")
     # the zero factor must reach pytest as a ValueError: Cobaya turns an
