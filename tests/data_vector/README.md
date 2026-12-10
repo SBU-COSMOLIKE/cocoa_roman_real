@@ -17,9 +17,8 @@ recommended settings to the project yamls, and a developer can publish
 its records into `tests/` (see the appendix section
 [Cluster run details](#hpc_details)).
 
-The tests compare against a saved snapshot of the project, the folder
-`frozen/`. In this guide, "frozen" means "stored in that snapshot". The
-snapshot is in the parent `tests/` directory. "Native" means the
+The tests compare their results with a saved snapshot of the project,
+kept in `tests/frozen/`. Throughout this guide, "native" refers to the
 CosmoLike C library, as opposed to CAMB and the Python wrappers.
 
 The tests check three things:
