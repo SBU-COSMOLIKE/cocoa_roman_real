@@ -54,6 +54,8 @@ lists them), and they also look for bugs. They fall into four groups:
 - **Sensitivity to physics choices.** The tests measure how much the
   likelihood changes between sensible choices of physics, such as
   HMCode2020 and EuclidEmulator2 for the nonlinear matter power spectrum.
+  These comparisons report the differences; they do not require
+  agreement within the numerical tolerance.
 
 The tests do not read the example yamls at the project root, but
 baseline copies of those examples in `tests/baseline_yamls/`, which only
@@ -211,15 +213,6 @@ configurations and test numbers; the appendix
 | `test_matter_power.py` | Roman real | CFASTPT and FASTPT for shear, 3×2pt and 2×2pt | 16-18 |
 | `test_matter_power.py` | Roman real | EE2 comparison and race condition | 19 |
 | `test_halo_ia_race.py` | Roman real | 3×2pt with halo-model intrinsic alignment and Limber galaxy–galaxy lensing | 20-21 |
-
-The checks fall into three groups:
-
-- input and state-update checks catch implementation errors;
-- numerical convergence checks test whether a calculation meets the
-  $`\Delta\chi^2 < 0.2`$ target;
-- comparisons between different physical models, such as HMCode2020
-  against EuclidEmulator2, report the differences and do not require
-  agreement within the numerical tolerance.
 
 Table 4, in [the halo-model checks](#halo_checks), lists the
 halo-model files.
