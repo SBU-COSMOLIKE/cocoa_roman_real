@@ -10,13 +10,6 @@ report lists every setting in which a user's example differs from its
 baseline copy. Only the wiring checks that must test the files users run
 still read the root examples.
 
-A test run writes only into its run folder under `chains/`, which the
-repository does not track: it never changes a file of the project. Two
-separate commands act on a finished run. A user can apply its
-recommended settings to the project yamls, and a developer can publish
-its records into `tests/` (see the appendix section
-[Cluster run details](#hpc_details)).
-
 The tests compare their results with a saved snapshot of the project,
 kept in `tests/frozen/`. Throughout this guide, "native" refers to the
 CosmoLike C library, as opposed to CAMB and the Python wrappers.
@@ -62,6 +55,13 @@ project, and only the project's examples, data and settings change. The
 CosmoLike core README explains how each shared check works, in its
 section [The shared data-vector checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_checks).
 This guide records what Roman real space runs and what it measured.
+
+A test run writes only into its own folder under `chains/`, which the
+repository does not track, so it never changes a file of the project.
+After the run, a user can apply its recommended settings to the project
+yamls, and a developer can publish its records into `tests/`; the
+appendix section [Cluster run details](#hpc_details) gives both
+commands.
 
 # Table of contents
 
