@@ -1959,8 +1959,11 @@ settings for CosmoLike and CAMB. Every derivative turns both early
 exits off and keeps the non-Limber cap at 225. All local multipliers
 stay at 1. The native multipole tables extend to 75,000 for cosmic
 shear and 100,000 for 3×2pt. CAMB requests a maximum transfer
-wavenumber of 10 Mpc⁻¹ in every row; the effective limits are 10, 15,
-22.5 and 30 Mpc⁻¹, in table order.
+wavenumber of 10 Mpc⁻¹ in every row, and the likelihood requests
+`accuracyboost` × `kmax_boltzmann` (= 7.5 Mpc⁻¹; the appendix
+[CAMB settings of the checks](#camb_baseline)). The larger request
+wins, so the effective limits are 10, 15, 22.5 and 30 Mpc⁻¹, in table
+order.
 [FoM driver](../check_fom_convergence.py) ·
 [Non-Limber checks](#nonlimber_tolerance)
 
