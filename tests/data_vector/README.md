@@ -10,11 +10,12 @@ report lists every setting in which a user's example differs from its
 baseline copy. Only the wiring checks that must test the files users run
 still read the root examples.
 
-A test run writes only into its run folder under `chains/`: it never
-changes a file of the project. Two separate commands act on a finished
-run. A user can apply its recommended settings to the project yamls, and
-a developer can publish its records into `tests/` (see the appendix
-section [Cluster run details](#hpc_details)).
+A test run writes only into its run folder under `chains/`, which the
+repository does not track: it never changes a file of the project. Two
+separate commands act on a finished run. A user can apply its
+recommended settings to the project yamls, and a developer can publish
+its records into `tests/` (see the appendix section
+[Cluster run details](#hpc_details)).
 
 The tests compare against a saved snapshot of the project, the folder
 `frozen/`. In this guide, "frozen" means "stored in that snapshot". The
