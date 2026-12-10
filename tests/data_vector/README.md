@@ -287,7 +287,9 @@ The pytest options do the following:
 
 The standalone commands in this guide use the same setup. Some checks
 run in a child process. The parent test checks the exit status and the
-assertions. An error message from the C library alone proves nothing.
+assertions. An error message printed by the C library does not by itself mean
+that a check failed: the parent's exit-status and assertion checks
+decide.
 
 To run every test as one SLURM job on a cluster, see the appendix
 [Running the tests on a cluster](#hpc_mpi_accuracy).
@@ -352,16 +354,17 @@ the scan.
 
 The scan uses level 7 with local multipliers of 4 as its reference,
 with 32,768 nodes per integral. A finer setting, level 7 with
-multipliers of 8 (65,536 nodes per integral), checks that the reference
-is stable.
+multipliers of 8 (65,536 nodes per integral), checks that the reference has converged: the scan scores the
+reference itself against this finer reference.
 
 ## Cosmologies and nuisance parameters <a name="native_integration_points"></a>
 
 The standard accuracy comparison uses **25 focused and 25 broad-prior
 draws per configuration**. Each draw varies the cosmology and the
 nuisance parameters together. The test saves the seed, and every
-candidate setting uses the same rows. A separate comparison covers the
-known failure points. The MCMC settings must give $`\Delta\chi^2<0.2`$
+candidate setting uses the same rows. A separate comparison covers the ten stress points taken from the
+50-point numerical-accuracy check
+([Broad-prior stress points](#native_integration_selection)). The MCMC settings must give $`\Delta\chi^2<0.2`$
 at every focused point.
 
 For cosmic shear and 3×2pt, the focused points are the 25 Fisher-region
@@ -903,8 +906,7 @@ run the [prediction comparison](#nmodels_running).
 
 ## Measured N-random-models results <a name="nmodels_results"></a>
 
-At the MCMC integration level 0, the focused predictions give a median
-of 0.026 and a maximum of 0.029. Among the first 50 points, 13 broad
+At the MCMC integration level 0, the focused predictions give a median $`\Delta\chi^2`$ of 0.026 and a maximum of 0.029. Among the first 50 points, 13 broad
 draws and six held draws exceed 0.2; the saved record keeps all their
 distances.
 
@@ -1039,7 +1041,9 @@ distances.
 | Cosmic shear | the ΛCDM numerical setting | 0.0084 | 9.7×10³ (7) |
 | 3×2pt | the ΛCDM numerical setting | 0.033 | 7.8×10⁴ (17) |
 
-Each ladder starts from a passing base.
+For both probes the ladder starts from a base that already passes the
+0.2 requirement at the 25 near-MCMC points, so no stricter candidate
+is required.
 
 The scan allows an **affordable upgrade**: a slightly stricter, more
 conservative MCMC setting is worth taking when it costs little run time
@@ -1180,9 +1184,9 @@ report-only and measures the stability of the reference. The scan
 keeps the first grid setting with $`\Delta\chi^2 < 0.2`$ at every
 wider-prior point or, when none passes, the setting with the smallest
 largest $`\Delta\chi^2`$ (ties: smaller median, then the earlier
-setting), with a warning. The result shows how much of the wider-prior
-tail better CosmoLike integration recovers where more accurate CAMB
-settings do not help, as in the intrinsic-alignment tails.
+setting), with a warning. The result shows how much of the wider-prior $`\Delta\chi^2`$ excess
+better CosmoLike integration removes in the regions where more accurate
+CAMB settings do not help, such as the intrinsic-alignment tails.
 
 No grid setting passes at every wider-prior point, so the scan keeps
 the setting with the smallest largest $`\Delta\chi^2`$ for both probes;
@@ -1398,8 +1402,9 @@ stable.
 
 `bias_comparison.json` holds the maxima and the counts below 0.2 of
 every pair, and `bias_comparison_cap600.png` and
-`bias_comparison_cap800.png` draw Figure 13 at the added caps. The
-receipt includes the caps: a new MCMC cap repeats the study.
+`bias_comparison_cap800.png` draw Figure 13 at the added caps. The stage's receipt ([Stored references and receipts](#reference_store))
+records the caps, so a change of the MCMC cap makes the end-to-end run
+repeat the study.
 
 <details><summary>Reproduce the engine comparison</summary>
 
@@ -1694,7 +1699,9 @@ caps on the dark-energy parameters.
 | Early-time dark-energy equation of state | w₀ + wₐ < −0.4; EMUL2 cap w₀ + wₐ ≤ −0.7 |
 | Physical baryon density | Ωb (H₀ / 100)² < 0.035 |
 
-Both benchmarks also include the support caps of the EMUL2 examples.
+The two saved benchmarks, shear and 3×2pt
+([Benchmarks and the physics guard](#emulator_benchmarks)), also
+include the support caps of the EMUL2 examples.
 The test adds them to the same box of allowed values:
 
     emulator_ns_cap:     ns <= 1.0625
@@ -1795,8 +1802,8 @@ record](../fisher_reference/joint_points.json) and [3×2pt
 record](../fisher_reference/3x2pt/joint_points.json) identify the broad
 seeds and the rows of the bounded sample that each point came from. In
 advisory mode, the comparison still needs CAMB predictions and at least
-one valid pair. It saves both vectors and reports the points above the
-threshold.
+one valid pair. It saves both vectors and reports the points above the threshold
+($`\Delta\chi^2 = 1`$ by default; `--limit` sets another value).
 
 [Shear broad draws](../fisher_reference/prior_25_joint.txt) ·
 [Shear focused draws](../fisher_reference/focused_25_joint.txt) ·
@@ -1883,7 +1890,9 @@ the repository keep the selection recorded in each probe's
 directly.
 
 `reference.json` records the physics of the run and how the run drew
-both tables. The calibration does not accept `--ladder`. It generates
+both tables. The calibration does not accept `--ladder`, the
+`check_fom_convergence.py` option that selects a named accuracy ladder
+for the quick screen. It generates
 its own tables.
 
 Use the activated `Cocoa/` directory and the thread settings of
@@ -2417,7 +2426,10 @@ project for the listing. To run one test, copy a printed
 `file::class::method` after `pytest -s -v`, with the project path of
 Step :one:.
 
-**Native table ownership.** The ownership check runs eight
+**Native table ownership.** A loaded table belongs to the configuration
+that installed it: after a switch, the prediction must stay valid or
+the native code must stop with a message that names the fix. The
+ownership check runs eight
 transitions, each in its own worker process, for loaded survey data,
 angular bins, baryon principal components and FAST-PT tables.
 
@@ -2710,7 +2722,8 @@ each scale. Top: signed responses; bottom: cumulative fraction of the
 absolute response.
 
 The default grid has 497 logarithmically spaced wavenumbers plus the
-three test nodes. In the top panels of Figure 4, each curve is divided
+three wavenumbers of the pytest checks ($`k`$ = 0.05, 0.2 and
+1 $`h/\mathrm{Mpc}`$). In the top panels of Figure 4, each curve is divided
 by its largest absolute value over the plotted range; the cumulative
 fraction in the lower panels runs from low to high wavenumber. For
 source bins 1 and 2 at 161 arcmin, modes up to
@@ -2819,7 +2832,7 @@ cuts. Table 7 lists the three calculations.
 
 | Nonlinear prescription | Matter power used in the prediction |
 | --- | --- |
-| EuclidEmulator2 (EE2) | Linear CAMB power times EE2's gravity-only boost at $`z<10`$. At $`z\geq10`$ the reference uses gravity-only HMCode2020. |
+| EuclidEmulator2 (EE2) | Linear CAMB power times EE2's gravity-only boost at $`z<10`$. At $`z\geq10`$, where EE2 has no boost, the EE2 prediction uses gravity-only HMCode2020. |
 | HMCode2020 | CAMB with `halofit_version: mead2020` at every redshift. |
 | HMCode2020 with feedback | CAMB with `halofit_version: mead2020_feedback` and $`\log_{10}(T_{\rm AGN}/{\rm K})=7.7`$. |
 
@@ -3127,7 +3140,8 @@ The native scan writes its figure into the run folder, and the step
 `native_install` copies its records into `tests/data_vector/figures/`
 of the run folder, where the refinement reads
 `figures/native_integration_selection.txt`.
-The step `cost_plot` draws the refined cost figure inside stage 5.
+The step `cost_plot` draws the refined cost figure inside stage 5 of
+[run_end_to_end.sh](run_end_to_end.sh), the accuracy checks.
 
 **Step :one:**: Redraw the native integration figure.
 
@@ -3194,8 +3208,9 @@ responsibility: run with `RECOMPUTE_REFERENCES=1` (or
 | A reference setting of a scan | | A file of another project |
 | A new sample (a focused or broad table) | | |
 
-A reused vector is not always bit-identical to a new calculation; it
-agrees to the recorded computation noise, far below every test limit.
+A reused vector is not always bit-identical to a new calculation; it agrees within the cross-process computation noise of the store
+(about $`10^{-11}`$ in $`\Delta\chi^2`$ for a TATT vector), far below
+every test limit.
 This command re-evaluates the first point of one stored reference and
 prints the difference as a Δχ²:
 
