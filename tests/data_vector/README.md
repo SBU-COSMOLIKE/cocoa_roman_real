@@ -76,12 +76,11 @@ near the fiducial are least accurate.
 
 Third, some parameter values make the integrals harder in ways
 specific to the physics they switch on. Large intrinsic-alignment
-parameters are one example. The intrinsic-alignment terms can partly
-cancel the lensing signal, so the prediction becomes a small difference
-of large terms, and a small relative error in each term becomes a large
-relative error in the total. An alignment amplitude that grows steeply
-with redshift can also make these terms largest in the highest-redshift
-source bins.
+parameters are one example. An alignment amplitude that grows steeply
+with redshift can make the intrinsic-alignment terms of the
+highest-redshift source bins much larger than the lensing signal, so a
+small relative error in those integrals becomes a large
+$`\Delta\chi^2`$.
 In this project, every broad point with $`\Delta\chi^2`$ above 20 has a
 large alignment amplitude or redshift slope (the section
 [Measured N-random-models results](#nmodels_results)).
