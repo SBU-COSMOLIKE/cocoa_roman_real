@@ -55,12 +55,52 @@ are such a change, so the same limits apply to them.
 These tests relax the rule in one way. The 0.2 limit holds at the
 fiducial point and inside the 95% Fisher contour, where the MCMC
 walkers concentrate. Far from that region, in the broad prior, the MCMC
-setting may exceed it. The postprocessing settings, applied when the
-chain is importance-sampled, are chosen to bring every broad point back
-below 0.2. The chain rarely visits those far regions, so the few points
+setting may exceed it.
+
+The broad prior is much harder for two reasons.
+Its points reach parameter values far from the fiducial (large
+$`A_s`$, $`\Omega_m`$ or intrinsic-alignment amplitudes, for example),
+where the signal is larger, while the covariance stays at its fiducial
+value; a numerical error that is a fixed fraction of the signal then
+gives a $`\Delta\chi^2`$ that grows with the square of the signal. At
+those values more of the signal also comes from small scales and high
+multipoles, where the integration grids and the multipole range chosen
+near the fiducial are least accurate.
+
+The postprocessing settings, applied when the chain is
+importance-sampled, are chosen to bring every broad point back below
+0.2. The chain rarely visits those far regions, so the few points
 it draws there should carry little weight. Whether importance sampling
 fully corrects them has not been tested; a user who is unsure can run
 the whole MCMC at the postprocessing settings.
+
+Table 29 lists the CosmoLike settings that change between the MCMC
+and the postprocessing runs; every other CosmoLike setting is the same
+in both, as the baseline copies (`tests/baseline_yamls/`) state. The
+scan behind it holds CAMB at its MCMC settings, so the table does not
+cover CAMB: the section
+[Accuracy requirement: ΛCDM vs w0wa](#lcdm_w0wa_accuracy) scores CAMB
+and CosmoLike settings raised together.
+
+| Key | Cosmic shear, MCMC | Cosmic shear, postprocessing | 3×2pt, MCMC | 3×2pt, postprocessing |
+| --- | --- | --- | --- | --- |
+| `accuracyboost` | 1 | 3 | 1 | 3 |
+| `internal_accuracyboost` | 1 | 2 | 1 | 2 |
+| `integration_accuracy` | 0 | 5 | 0 | 5 |
+| `lmax` | 75000 | 200000 | 100000 | 200000 |
+| `kmax_boltzmann` | 7.5 | 2.5 | 7.5 | 2.5 |
+| `lmax_nonlimber` | n/a | n/a | 225 | 800 |
+| `nonlimber_tolerance_gg` | n/a | n/a | 0.001 | 0 |
+| `nonlimber_tolerance_gs` | n/a | n/a | 0.0002 | 0 |
+
+**Table 29.** Recommended settings: MCMC and postprocessing. The
+values come from the postprocessing scan at the 25 broad points
+([cosmic shear record](w0wa_accuracy/shear/cosmolike_postprocessing.json),
+[3×2pt record](w0wa_accuracy/3x2pt/cosmolike_postprocessing.json)); the
+section [CosmoLike integration for postprocessing](#cosmolike_postprocessing)
+explains the scan. `kmax_boltzmann` is divided by `accuracyboost`, so the
+range of wavenumbers CAMB computes stays the same. Cosmic shear has no
+galaxy clustering, so the non-Limber keys do not apply (n/a).
 
 The frozen-reference checks also catch race conditions. A race
 condition is a bug in which several evaluations in a row corrupt a
