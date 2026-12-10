@@ -48,9 +48,9 @@ This guide records what Roman real space runs and what it measured.
 
 # Table of contents
 
-1. [Running the tests](#run_tests)
+1. [Overview of the tests](#the_tests)
+2. [Running the tests](#run_tests)
     1. [Running the tests on a cluster](#hpc_mpi_accuracy)
-2. [Overview of the tests](#the_tests)
 3. [Frozen regression and likelihood checks](#frozen_regression)
 4. [CAMB settings of the checks](#camb_baseline)
 5. [HMCode2020 and EuclidEmulator2](#halofit_ee2)
@@ -71,6 +71,58 @@ This guide records what Roman real space runs and what it measured.
 20. [The CFASTPT vs FASTPT comparison](#cfastpt_fastpt)
 21. [The EE2 modification tests](#ee2_tests)
 22. [Appendix](#appendix)
+
+# Overview of the tests <a name="the_tests"></a>
+
+Each standard configuration has four tests: the frozen-reference drift
+check and the race check, each with NLA and with TATT
+([mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen)).
+NLA (nonlinear alignment) and TATT (tidal alignment and tidal torquing)
+are the two intrinsic-alignment models. The TATT variants set these
+parameters:
+
+    IA_model: 1
+    roman_A2_1: 0.05
+    roman_BTA_1: 0.05
+    roman_A2_2: -1.51541
+
+The frozen data and reference values are the inputs of the regression
+and numerical checks:
+
+```mermaid
+flowchart TD
+  A["generate_frozen_reference.py"] --> B["frozen/: configurations, data, reference fit chi-squared"]
+  B --> C["Regression: frozen fit and repeatability"]
+  B --> D["Numerical: accuracy, power-model and emulator comparisons"]
+```
+
+Each test file groups related calculations. Table 2 gives the
+configurations and test numbers; the appendix
+[What each test file does](#test_files) describes each file.
+
+**Table 2.** Configurations and test numbers of each test file.
+
+| File | Data | Configuration | Test numbers |
+|---|---|---|---|
+| `test_examples.py` | Roman real | cosmic shear | 1-4 |
+| `test_examples.py` | Roman real | 3×2pt | 5-8 |
+| `test_examples.py` | Roman real | 2×2pt (`roman_real.combo_2x2pt`) | 11-14 |
+| `test_notebook_interface.py` | Roman real | direct cosmic-shear notebook interface | 15 |
+| `test_matter_power.py` | Roman real | CFASTPT and FASTPT for shear, 3×2pt and 2×2pt | 16-18 |
+| `test_matter_power.py` | Roman real | EE2 comparison and race condition | 19 |
+| `test_halo_ia_race.py` | Roman real | 3×2pt with halo-model intrinsic alignment and Limber galaxy–galaxy lensing | 20-21 |
+
+The checks fall into three groups:
+
+- input and state-update checks catch implementation errors;
+- numerical convergence checks test whether a calculation meets the
+  $`\Delta\chi^2 < 0.2`$ target;
+- comparisons between different physical models, such as HMCode2020
+  against EuclidEmulator2, report the differences and do not require
+  agreement within the numerical tolerance.
+
+Table 4, in [the halo-model checks](#halo_checks), lists the
+halo-model files.
 
 # Running the tests <a name="run_tests"></a>
 
@@ -160,58 +212,6 @@ in it the longest steps are the two w0wa scoring runs (3,539 s and
 `--resume`, in the mode it started with. The report command, markers,
 project lock and redraw commands are in
 the appendix [Cluster run details](#hpc_details).
-
-# Overview of the tests <a name="the_tests"></a>
-
-Each standard configuration has four tests: the frozen-reference drift
-check and the race check, each with NLA and with TATT
-([mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen)).
-NLA (nonlinear alignment) and TATT (tidal alignment and tidal torquing)
-are the two intrinsic-alignment models. The TATT variants set these
-parameters:
-
-    IA_model: 1
-    roman_A2_1: 0.05
-    roman_BTA_1: 0.05
-    roman_A2_2: -1.51541
-
-The frozen data and reference values are the inputs of the regression
-and numerical checks:
-
-```mermaid
-flowchart TD
-  A["generate_frozen_reference.py"] --> B["frozen/: configurations, data, reference fit chi-squared"]
-  B --> C["Regression: frozen fit and repeatability"]
-  B --> D["Numerical: accuracy, power-model and emulator comparisons"]
-```
-
-Each test file groups related calculations. Table 2 gives the
-configurations and test numbers; the appendix
-[What each test file does](#test_files) describes each file.
-
-**Table 2.** Configurations and test numbers of each test file.
-
-| File | Data | Configuration | Test numbers |
-|---|---|---|---|
-| `test_examples.py` | Roman real | cosmic shear | 1-4 |
-| `test_examples.py` | Roman real | 3×2pt | 5-8 |
-| `test_examples.py` | Roman real | 2×2pt (`roman_real.combo_2x2pt`) | 11-14 |
-| `test_notebook_interface.py` | Roman real | direct cosmic-shear notebook interface | 15 |
-| `test_matter_power.py` | Roman real | CFASTPT and FASTPT for shear, 3×2pt and 2×2pt | 16-18 |
-| `test_matter_power.py` | Roman real | EE2 comparison and race condition | 19 |
-| `test_halo_ia_race.py` | Roman real | 3×2pt with halo-model intrinsic alignment and Limber galaxy–galaxy lensing | 20-21 |
-
-The checks fall into three groups:
-
-- input and state-update checks catch implementation errors;
-- numerical convergence checks test whether a calculation meets the
-  $`\Delta\chi^2 < 0.2`$ target;
-- comparisons between different physical models, such as HMCode2020
-  against EuclidEmulator2, report the differences and do not require
-  agreement within the numerical tolerance.
-
-Table 4, in [the halo-model checks](#halo_checks), lists the
-halo-model files.
 
 # Frozen regression and likelihood checks <a name="frozen_regression"></a>
 
