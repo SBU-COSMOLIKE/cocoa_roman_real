@@ -128,6 +128,8 @@ CosmoLike core README explains how each shared check works, in its
 section [The shared data-vector checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_checks).
 This guide records what Roman real space runs and what it measured.
 
+## Test input and output <a name="test_io"></a>
+
 A test run writes only into its own folder under `chains/`, which the
 repository does not track, so it never changes a file of the project.
 After the run, a user can apply its recommended settings to the project
