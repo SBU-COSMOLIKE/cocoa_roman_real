@@ -207,7 +207,8 @@ highest-redshift source bins much larger than the lensing signal, so a
 small relative error in those integrals becomes a large
 $`\Delta\chi^2`$.
 In this project, every broad point with $`\Delta\chi^2`$ above 20 has a
-large alignment amplitude or redshift slope (the section
+large alignment redshift slope or amplitude: `roman_A1_2` between 2.7
+and 4.6, or $`|A_1|`$ between 3.3 and 4.1 (the section
 [Measured N-random-models results](#nmodels_results)).
 
 The postprocessing settings, applied when the chain is
@@ -256,8 +257,10 @@ the w0wa scan, which raises CAMB together with CosmoLike
 shear has no galaxy clustering, so the non-Limber keys do not apply
 (n/a). The last two rows divide the time of one evaluation at the
 postprocessing settings by its time at the MCMC settings: CosmoLike
-from the CosmoLike postprocessing scan, at fixed CAMB, and CAMB from
-the `high` candidate (median over the 25 broad points). The larger
+from the CosmoLike postprocessing scan, at fixed CAMB (its mean time
+over the 25 broad points), and CAMB from the paired timings of the
+`high` candidate in `results.json` (the median, over the 25 broad
+points, of the ratio at each point). The larger
 `kmax_boltzmann` also slows CosmoLike, which the first ratio leaves
 out: at the `high` candidate, CosmoLike took 16 (cosmic shear) and
 23 (3×2pt) times longer. CAMB dominates the time of one evaluation,
