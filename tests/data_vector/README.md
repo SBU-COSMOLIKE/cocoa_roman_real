@@ -5,8 +5,10 @@ They do not read the example yamls at the project root, but baseline
 copies of those examples in `tests/baseline_yamls/`, which only
 developers change. Each test record lists every setting it used, and a
 report lists every setting in which a user's example differs from its
-baseline copy. Only the wiring checks that must test the files users run
-still read the root examples.
+baseline copy. Two checks read the root examples instead, because they
+test the files users run: `test_emul2.py` runs each hybrid-emulator
+example, and `test_w0wa_accuracy.py --validate-production` checks that
+the w0wa MCMC examples use the selected settings.
 
 The tests compare their results with a saved snapshot of the project,
 kept in `tests/frozen/`. Throughout this guide, "native" refers to the
