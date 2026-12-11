@@ -60,7 +60,7 @@
 #      copies (RUN/yamls/) before the next one runs; then the
 #      postprocessing settings at the broad points: the native scan
 #      (records installed into tests/data_vector/figures/) and the
-#      non-Limber settings scan (record installed into tests/data_vector/)
+#      non-Limber settings scan (record installed into tests/data_vector/figures/)
 #   3  fiducial checks: pytest of tests/data_vector without the long
 #      classes, at the settings of the working copies
 #   4  the N-random-models check and its figure (Figure 8), after the
