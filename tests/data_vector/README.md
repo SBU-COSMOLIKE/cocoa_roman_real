@@ -456,8 +456,12 @@ drawn. Shaded: what the prior excludes inside the axis ranges, which
 stop at the parameter box (the emulator caps on $`w_0`$ and
 $`w_0+w_a`$ and the cap $`\Omega_b h^2 < 0.035`$); the 3×2pt
 amplitude-bias cut on $`A_s b_i^2`$ is not drawn, because the biases
-are not panels here. The N-random-models and ΛCDM vs w0wa checks use
-their own point sets. [Generator](plot_test_points.py)
+are not panels here. Diamonds and triangles: the ten stress points of
+the section [Broad-prior stress points](#native_integration_selection),
+the same in both triangles. The native check evaluates them in ΛCDM, so
+they sit at $`w_0 = -1`$ and $`w_0+w_a = -1`$. The N-random-models and
+ΛCDM vs w0wa checks use their own point sets.
+[Generator](plot_test_points.py)
 
 <img src="figures/test_points.png" width="900" alt="Roman real space: focused and broad test points over the Fisher 68% and 95% regions, cosmic shear below and 3x2pt above the diagonal">
 
