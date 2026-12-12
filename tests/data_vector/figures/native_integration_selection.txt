@@ -1,34 +1,40 @@
 # Roman real space native integration accuracy: candidates against the reference (7, 4.0, 4.0, 4.0) = ('integration_accuracy', 'integration_accuracy_ss', 'integration_accuracy_gs', 'integration_accuracy_gg')
 # reference stability and candidate distances also checked against (7, 8.0, 8.0, 8.0); the reference must agree with it and a candidate must pass against it at every eligible point to be eligible
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_8_8_8_-91bce9e2c42df928.npz recomputed key 91bce9e2c42df9288e809ca39bcafefedf163804ad34f7f927c24d954d2477c9 (setting 6c4fa129045e5928, points 1cdaa83aa6c3be63, identity 4343c40b972c3aec; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_8_8_8_-78908860d302dba7.npz recomputed key 78908860d302dba729ef278be43fc03c4b1e9412a3e08e3a08404c8f9fa4fabc (setting 0ca7ba120ad3fd27, points 1cdaa83aa6c3be63, identity 5164afc13be9c1a9; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_2x2pt_2x2pt_nla__7_8_8_8_-aeff6a9679cf52f0.npz recomputed key aeff6a9679cf52f06e8e28fc1db25c0f94f9e234031f6a7d2b67c633555a83f3 (setting 710ac7e8daab73b3, points 1cdaa83aa6c3be63, identity b8fbf7e0ebef4dfd; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_2x2pt_2x2pt_tatt__7_8_8_8_-e553730cefb0a191.npz recomputed key e553730cefb0a1911c522336831571d5aed10863462ec079ced2ffed6af7e56f (setting c836b05357314718, points 1cdaa83aa6c3be63, identity 6ba48b9638fa99fa; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_8_8_8_-66fe9964fe326a46.npz recomputed key 66fe9964fe326a464becc5b575950ef09ac5cf50b7b3ee2b43c454b2aeefc248 (setting 710ac7e8daab73b3, points 1cdaa83aa6c3be63, identity b8fbf7e0ebef4dfd; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_8_8_8_-00afcdc0909d6996.npz recomputed key 00afcdc0909d6996be51641caaa6193c927c2e615cc8e467975f199dab8ddd20 (setting c836b05357314718, points 1cdaa83aa6c3be63, identity 6ba48b9638fa99fa; no stored entry with this key)
-# largest delta chi2 over 10 eligible points of each likelihood; time = mean CosmoLike time per evaluation after one warm-up, 8 OpenMP threads, 1 BLAS thread
-# reference time per evaluation [s]: shear_nla 0.439980 shear_tatt 0.749212 2x2pt_nla 6.705593 2x2pt_tatt 9.890944 3x2pt_nla 8.288950 3x2pt_tatt 7.076817
-# postprocessing choice: the first eligible candidate (finer check passed, no control below the MCMC floor) of the selection order with delta chi2 < 0.2 at every eligible point of every likelihood; if none passes, the eligible candidate with the smallest largest-per-likelihood median delta chi2, with a warning; times are for information only
+# reference to finer, largest delta chi2: shear_nla 0.000206723
+# reference to finer, largest delta chi2: shear_tatt 0.000208867
+# reference to finer, largest delta chi2: 2x2pt_nla 1.39441e-10
+# reference to finer, largest delta chi2: 2x2pt_tatt 1.40325e-10
+# reference to finer, largest delta chi2: 3x2pt_nla 0.000560316
+# reference to finer, largest delta chi2: 3x2pt_tatt 0.000563397
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_8_8_8_-dacf29c0e09c6381.npz recomputed key dacf29c0e09c638140245f2576078e64901c68d55f8f2c5e94845e335686df0f (setting 6c4fa129045e5928, points 7d69b79926e65854, identity 58613fd34d9d2957; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_8_8_8_-8d53bf3cff411c26.npz recomputed key 8d53bf3cff411c26fb295c469672feac2e3e494108ad148242806745cdce0b64 (setting 0ca7ba120ad3fd27, points 7d69b79926e65854, identity 6b5cc1062b614d98; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_2x2pt_2x2pt_nla__7_8_8_8_-dadd2687b429a916.npz recomputed key dadd2687b429a9161092b88c93da079a0bdcbc2e40312fa507550096808a9217 (setting 710ac7e8daab73b3, points 7d69b79926e65854, identity 8154550dc1c09698; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_2x2pt_2x2pt_tatt__7_8_8_8_-be4c628135d0c426.npz recomputed key be4c628135d0c426a9826304e57f4284cc03b69e3598aa719aea38ac4e0dd0c9 (setting c836b05357314718, points 7d69b79926e65854, identity c081934088c1e9e9; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_8_8_8_-c18018ea9eed17c1.npz recomputed key c18018ea9eed17c19b827b25a2b5b573e828ae36dc3cab9bbbcca4b8da608264 (setting 710ac7e8daab73b3, points 7d69b79926e65854, identity 8154550dc1c09698; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_8_8_8_-94920ad563a5b261.npz recomputed key 94920ad563a5b261be665b2b34a308e2aecdd2366bbf1f5b5e945e44ffb13198 (setting c836b05357314718, points 7d69b79926e65854, identity c081934088c1e9e9; no stored entry with this key)
+# largest delta chi2 over 25 eligible points of each likelihood; time = mean CosmoLike time per evaluation after one warm-up, 8 OpenMP threads, 1 BLAS thread
+# reference time per evaluation [s]: shear_nla 0.488004 shear_tatt 0.727114 2x2pt_nla 7.786114 2x2pt_tatt 9.306499 3x2pt_nla 8.085929 3x2pt_tatt 7.136254
+# postprocessing choice: the first eligible candidate (finer check passed, no control below the MCMC floor) of the selection order with delta chi2 < 0.2 at every eligible point of every likelihood; if none passes, the eligible candidate with the smallest largest delta chi2 over every likelihood (ties: the smaller largest-per-likelihood median, then the earlier candidate), with a warning; times are for information only
 # selection order, fewest galaxy-rule then shear-rule Gauss-Legendre nodes first: (0,1,1,1) (0,2,1,1) (0,4,1,1) (0,8,1,1) (0,1,2,2) (1,1,1,1) (0,4,2,2) (0,8,2,2) (0,16,2,2) (0,1,4,2) (0,2,4,2) (0,1,4,4) (1,1,2,2) (2,1,1,1) (3,1,1,1) (4,1,1,1) (5,1,1,1) (6,1,1,1) (7,1,1,1) (7,3,3,3)
 # MCMC floor, the largest MCMC control of the tested likelihoods (level as absolute value): (0,1,1,1); a candidate below it in any control is not eligible; passes = eligible (finer check passed, no control below the MCMC floor) and delta chi2 < 0.2 at every eligible point
 # integration_accuracy integration_accuracy_ss integration_accuracy_gs integration_accuracy_gg max_delta_chi2_shear_nla max_delta_chi2_shear_tatt max_delta_chi2_2x2pt_nla max_delta_chi2_2x2pt_tatt max_delta_chi2_3x2pt_nla max_delta_chi2_3x2pt_tatt time_s_shear_nla time_s_shear_tatt time_s_2x2pt_nla time_s_2x2pt_tatt time_s_3x2pt_nla time_s_3x2pt_tatt time_s_total passes selected
-0 1 1 1 6.68179 7.31247 0.242642 0.253602 14.4877 15.2592 0.0338259 0.0498268 0.48213 0.231653 0.368883 0.20066 1.36698 0 0
-0 1 4 2 6.68179 7.31247 0.0255706 0.0260946 14.5742 15.3438 0.0304805 0.0666597 0.24708 0.818744 0.358919 0.369963 1.89185 0 0
-0 1 2 2 6.68179 7.31247 0.218528 0.228813 14.4587 15.2296 0.0378511 0.0517608 0.306932 0.252892 0.255308 0.217335 1.12208 0 0
-0 1 4 4 6.68179 7.31247 0.0251406 0.0256623 14.5724 15.342 0.0303273 0.0569732 0.256091 0.648761 0.292281 0.409329 1.69376 0 0
-0 2 4 2 0.0245215 0.0315302 0.0255706 0.0260946 0.0473302 0.0539756 0.0316481 0.0666599 0.353506 0.249711 0.28693 0.239267 1.22772 1 1
-1 1 1 1 1.91927 2.14342 0.214685 0.225215 4.10101 4.37582 0.0314295 0.0483113 0.251502 0.609942 0.547058 0.42308 1.91132 0 0
-1 1 2 2 1.91927 2.14342 0.010155 0.0106252 4.05413 4.32437 0.0308561 0.0490375 0.374478 0.310324 0.339312 0.256246 1.36025 0 0
-2 1 1 1 0.0645333 0.0662716 0.00903583 0.00948889 0.141436 0.143783 0.033913 0.0812214 0.403287 0.364985 0.665305 0.581247 2.12996 1 0
-3 1 1 1 0.111195 0.122843 0.00062989 0.0006356 0.211919 0.225555 0.0354484 0.0437353 0.35012 0.539384 0.799691 0.336366 2.10475 0 0
-0 4 2 2 0.0257695 0.0311012 0.218528 0.228813 0.249117 0.264404 0.0336793 0.0753328 0.256504 0.217539 0.717067 0.38947 1.68959 0 0
-0 8 2 2 0.0607967 0.063957 0.218528 0.228813 0.303745 0.317122 0.0360032 0.042535 0.271099 0.304806 0.519684 0.219923 1.39405 0 0
-0 16 2 2 0.0035433 0.00326036 0.218528 0.228813 0.224558 0.234186 0.0483881 0.0587733 0.242039 0.217238 0.696282 0.262726 1.52545 0 0
-4 1 1 1 0.0251423 0.0279184 0.0010572 0.00105744 0.0665042 0.0700935 0.0418412 0.0996555 0.475458 0.575422 0.892721 0.399491 2.48459 1 0
-5 1 1 1 0.00785071 0.0083801 0.000543123 0.000543619 0.0121474 0.0127275 0.0663517 0.067499 0.615137 0.699897 1.41145 0.686146 3.54648 1 0
-6 1 1 1 0.00011569 0.000121804 0.000100701 0.000100716 0.000175842 0.000181734 0.0733514 0.0911697 0.974685 1.0583 1.01067 0.964142 4.17231 1 0
-7 1 1 1 0.000235748 0.000252105 4.98248e-09 5.2153e-09 0.000484578 0.000503984 0.134903 0.176005 2.02533 1.79924 2.24455 2.73721 9.11724 1 0
-7 3 3 3 3.98417e-05 4.23876e-05 6.69826e-12 6.9651e-12 8.18977e-05 8.49091e-05 0.397949 0.43532 4.67251 6.69655 4.58366 4.95137 21.7374 1 0
-0 2 1 1 0.0245215 0.0315302 0.242642 0.253602 0.273318 0.290844 0.0306447 0.0526465 0.355363 0.26971 0.318251 0.406139 1.43276 0 0
-0 4 1 1 0.0257695 0.0311012 0.242642 0.253602 0.273585 0.289567 0.0327951 0.0532771 0.265281 0.273513 0.303992 0.205195 1.13405 0 0
-0 8 1 1 0.0607967 0.063957 0.242642 0.253602 0.328266 0.342364 0.038628 0.0532022 0.256562 0.251624 0.409321 0.392531 1.40187 0 0
+0 1 1 1 40.2745 40.855 0.112558 0.114043 109.797 110.645 0.0330975 0.0572356 0.355689 0.210464 0.305222 0.205228 1.16694 0 0
+0 1 4 2 40.2745 40.855 0.00395753 0.00400276 110.359 111.211 0.0392251 0.0377799 0.22734 0.519225 0.348342 0.382195 1.55411 0 0
+0 1 2 2 40.2745 40.855 0.109699 0.11113 109.809 110.657 0.0381175 0.0367772 0.517609 0.348071 0.393619 0.221072 1.55527 0 0
+0 1 4 4 40.2745 40.855 0.0039181 0.00396322 110.358 111.21 0.0407597 0.0642799 0.254113 0.670048 0.648805 0.459844 2.13785 0 0
+0 2 4 2 11.8467 11.9934 0.00395753 0.00400276 30.2976 30.501 0.0307695 0.0553452 0.234134 0.236957 0.252743 0.240794 1.05074 0 0
+1 1 1 1 47.7719 48.3786 0.107436 0.108856 122.357 123.196 0.0388438 0.0468702 0.248167 0.49904 0.524955 0.446585 1.80446 0 0
+1 1 2 2 47.7719 48.3786 0.00355376 0.00360104 122.268 123.106 0.0308269 0.047711 0.473665 0.34308 0.30128 0.258241 1.4548 0 0
+2 1 1 1 2.42209 2.44126 0.0036285 0.00367651 6.44373 6.47078 0.0466407 0.0520864 0.260568 0.279638 0.760183 0.572511 1.97163 0 0
+3 1 1 1 0.452967 0.460098 0.000488284 0.000494165 1.17784 1.18783 0.0352719 0.0534353 0.368543 0.481941 0.417051 0.335885 1.69213 0 0
+0 4 2 2 1.10763 1.1242 0.109699 0.11113 2.85705 2.88014 0.0493232 0.067382 0.244432 0.283831 0.805816 0.273509 1.72429 0 0
+0 8 2 2 0.284063 0.286056 0.109699 0.11113 0.711798 0.714463 0.0365134 0.0475314 0.214739 0.312607 0.566745 0.226368 1.4045 0 0
+0 16 2 2 0.0737458 0.0748432 0.109699 0.11113 0.262288 0.265042 0.0438886 0.0757577 0.300844 0.250372 0.605879 0.241014 1.51776 0 0
+4 1 1 1 0.593041 0.600404 0.000172958 0.000172958 1.59615 1.60677 0.044934 0.0628456 0.438158 0.560765 0.874302 0.403894 2.3849 0 0
+5 1 1 1 0.0795303 0.0804783 8.40036e-05 8.40036e-05 0.201981 0.203288 0.0515767 0.0651998 0.757766 0.701791 1.36637 1.53239 4.4751 0 0
+6 1 1 1 0.0137076 0.0138632 5.90023e-05 5.90022e-05 0.0361466 0.0363677 0.0835767 0.112195 0.931347 0.996604 1.57578 0.9667 4.6662 1 1
+7 1 1 1 0.00388593 0.00392437 3.23669e-08 3.2786e-08 0.0105089 0.010564 0.125266 0.134996 2.20628 1.70536 1.82803 3.06186 9.06179 1 0
+7 3 3 3 0.00167738 0.00169469 7.54142e-10 7.5929e-10 0.00454555 0.00457042 0.386712 0.420006 4.79686 6.46464 4.8157 4.96917 21.8531 1 0
+0 2 1 1 11.8467 11.9934 0.112558 0.114043 30.2627 30.4659 0.037892 0.0483708 0.289032 0.261583 0.287714 0.608492 1.53308 0 0
+0 4 1 1 1.10763 1.1242 0.112558 0.114043 2.86022 2.88332 0.0426985 0.0400112 0.324744 0.389746 0.428284 0.209849 1.43533 0 0
+0 8 1 1 0.284063 0.286056 0.112558 0.114043 0.711514 0.714188 0.0372951 0.0579644 0.308984 0.315762 0.260356 0.478832 1.45919 0 0

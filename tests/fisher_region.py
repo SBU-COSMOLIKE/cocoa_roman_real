@@ -11,19 +11,27 @@ archive:
     tests/fisher_reference/3x2pt/;
   - N-models (example2): tests/fisher_reference/lcdm_forecast/3x2pt.json
     (names, center, conditional precision), pinned in cocoa_test_utils;
+  - native integration check, focused half (example1, example2): the
+    conditional LCDM summaries tests/fisher_reference/lcdm_forecast/
+    shear.json and 3x2pt.json (u.NATIVE_FOCUSED);
   - w0wa MCMC banks: the certified folders tests/fisher_reference/mcmc_w0wa/.
 
 Modes (run from the activated Cocoa/ folder):
 
   draw       redraw the focused tables from the committed summaries:
                  python projects/roman_real/tests/fisher_region.py draw
-             --tables e5,nmodels,w0wa selects tables (default e5,nmodels;
-             the w0wa banks already hold 13 + 12 rows). The E5 draw
-             builds a CAMB model for the sigma8 window (minutes); the
+             --tables e5,nmodels,native,w0wa selects tables (default
+             e5,nmodels; the w0wa banks already hold 13 + 12 rows).
+             native writes lcdm_forecast/focused_native_<probe>.npz, the
+             focused points of the native integration check, from the
+             pinned LCDM summary of each probe (seed 20137,
+             shared_test_units.suites.write_native_focused_table). The E5
+             draw builds a CAMB model for the sigma8 window (minutes); the
              others run no model. Every new digest is written into the
              pin file tests/fisher_reference/pins.json, which the readers
-             read. --output DIR writes the e5 and nmodels tables and their
-             pin file into DIR instead (no committed file changes).
+             read. --output DIR writes the e5, nmodels and native tables
+             and their pin file into DIR instead (no committed file
+             changes).
 
   dry-run    check the cheap paths of summarize and draw without a model,
              into a new folder (seconds):
@@ -38,7 +46,9 @@ Modes (run from the activated Cocoa/ folder):
                 of the drawn table; the contours written from the
                 committed summary must agree with the committed contours;
              4. the state of every committed pin is printed (the E5 draw
-                needs CAMB, so it is not run here).
+                needs CAMB, so it is not run here);
+             5. the native draws into DIR/native, each digest compared
+                with its committed pin.
 
   compute    recompute a Fisher summary with the existing Fisher routes
              (check_fom_convergence.py), for example for a new w(z) model:
@@ -57,12 +67,16 @@ Modes (run from the activated Cocoa/ folder):
              tests/fisher_reference/ and writes its pin (then run draw);
              without it no committed file changes.
 
-  summarize  write the N-models summary of an existing Fisher archive, and
-             its Omega_m-10^9 A_s contours (write_focused_contours):
+  summarize  write the conditional LCDM summary of an existing Fisher
+             archive of a probe (w and w0pwa fixed at the Fisher center),
+             and for the N-models probe (3x2pt) its Omega_m-10^9 A_s
+             contours (write_focused_contours):
                  python projects/roman_real/tests/fisher_region.py summarize \\
+                     --probe shear \\
                      --fisher projects/roman_real/chains/<run>/fisher/fisher.npz [--install]
-             --install writes the committed summary, its pin and the
-             committed contours (EXAMPLES nmodels_focused_fisher).
+             --install writes the committed summary (u.NATIVE_FOCUSED), its
+             pin and, for 3x2pt, the committed contours (EXAMPLES
+             nmodels_focused_fisher).
 
   matched-benchmark
              write tests/fisher_reference/mcmc_w0wa/<probe>/benchmark.yaml,
@@ -150,6 +164,12 @@ ROOT = PROJECT.parents[1]
 NMODELS_EXAMPLES = {
     "3x2pt": "example2",
 }
+# The frozen LCDM example of each probe: its conditional LCDM summary and
+# the focused points of the native integration check (u.NATIVE_FOCUSED).
+LCDM_EXAMPLES = {
+    "shear": "example1",
+    "3x2pt": "example2",
+}
 SIGMA8_WINDOW = (0.6, 1.0)
 
 sys.path.insert(0, str(TESTS))
@@ -209,27 +229,33 @@ def install_e5(output, probe):
 
 
 def summarize(fisher, probe, install):
-    """Write the N-models Fisher summary of a Fisher archive (no model runs).
+    """Write the conditional LCDM Fisher summary of a Fisher archive (no model runs).
 
-    Without install the summary goes next to the archive's folder; with
-    install it replaces the committed summary and its pin is written.
+    The summary is the sub-matrix of the frozen example's sampled
+    coordinates (shared_test_units.suites.write_nmodels_fisher_summary):
+    w and w0pwa sit at the Fisher center (-1, -1) and their rows and
+    columns are dropped. The 3x2pt summary also defines the N-models
+    region, so its contours are written too. Without install the files
+    go next to the archive's folder; with install the summary replaces
+    the committed one (u.NATIVE_FOCUSED) and its pin is written.
     """
     from shared_test_units.suites import write_nmodels_fisher_summary
 
-    example = NMODELS_EXAMPLES[probe]
-    output = fisher.parent.parent / f"nmodels_summary_{probe}.json"
-    relative = u.NMODELS_FOCUSED_FISHER[example][0]
+    example = LCDM_EXAMPLES[probe]
+    output = fisher.parent.parent / f"lcdm_summary_{probe}.json"
+    relative = u.NATIVE_FOCUSED[example][0]
     if install:
         output = Path(u.test_output(relative))
     digest = write_nmodels_fisher_summary(u=u, example=example,
                                           fisher_path=fisher, output=output)
-    contours = output.with_name(f"nmodels_contours_{probe}.json")
-    if install:
-        contours = Path(u.test_output(u.EXAMPLES[example]["nmodels_focused_fisher"]))
-    write_focused_contours(output, contours)
+    if probe in NMODELS_EXAMPLES:
+        contours = output.with_name(f"nmodels_contours_{probe}.json")
+        if install:
+            contours = Path(u.test_output(u.EXAMPLES[example]["nmodels_focused_fisher"]))
+        write_focused_contours(output, contours)
     if install:
         u.write_focused_pin(relative, digest)
-        print("Next: fisher_region.py draw --tables nmodels.", flush=True)
+        print("Next: fisher_region.py draw --tables nmodels,native.", flush=True)
 
 
 # The contour levels of the N-models figure and the number of points of
@@ -292,10 +318,14 @@ def draw(tables, output=None):
     """Redraw the selected focused tables from the committed summaries.
 
     Arguments:
-      tables = list of "e5", "nmodels", "w0wa".
+      tables = list of "e5", "nmodels", "native", "w0wa".
       output = None writes the committed tables and pins; a folder
                receives the e5 tables (one subfolder per probe), the
-               nmodels table and their pin file pins.json instead.
+               nmodels and native tables and their pin file pins.json
+               instead.
+
+    Raises:
+      ValueError when a native draw's summary differs from its pin.
     """
     os.chdir(ROOT)
     pins_file = u.FOCUSED_PINS_FILE
@@ -329,6 +359,26 @@ def draw(tables, output=None):
 
         for example in NMODELS_EXAMPLES.values():
             write_nmodels_focused_table(u=u, example=example, output_dir=output)
+    if "native" in tables:
+        from shared_test_units.suites import write_native_focused_table
+
+        for example in LCDM_EXAMPLES.values():
+            summary, table = u.NATIVE_FOCUSED[example]
+            # the pinned summary: the run's copy in a test run
+            summary_path = Path(u.test_input(summary))
+            if u.sha256_of(summary_path) != u.focused_pin(summary):
+                raise ValueError(f"{summary_path} differs from its pin in "
+                                 f"{u.FOCUSED_PINS_FILE}; run summarize --install.")
+            destination = Path(u.test_output(table))
+            if output is not None:
+                destination = output / Path(table).name
+            digest = write_native_focused_table(
+                u=u,
+                example=example,
+                summary_path=summary_path,
+                output=destination,
+            )
+            u.write_focused_pin(table, digest, path=pins_file)
     if "w0wa" in tables:
         # the existing bank route, redrawing each bank in place
         for probe in ("shear", "3x2pt"):
@@ -952,11 +1002,30 @@ def dry_run(output):
     # Step 4: the committed pins (the run's first stage rewrites them).
     pins = u.read_focused_pins()
     print(f"4. committed pins in {u.FOCUSED_PINS_FILE}:", flush=True)
+    native = []
+    for example in LCDM_EXAMPLES.values():
+        for relative in u.NATIVE_FOCUSED[example]:
+            # the 3x2pt summary is also the N-models one, listed above
+            if relative != u.NMODELS_FOCUSED_FISHER["example2"][0]:
+                native.append(relative)
     for relative in (u.NMODELS_FOCUSED_FISHER["example2"][0],
                      u.NMODELS_FOCUSED_POINT_TABLES["example2"][0],
                      "fisher_reference/focused_nuisance_25.npz",
-                     "fisher_reference/3x2pt/focused_nuisance_25.npz"):
+                     "fisher_reference/3x2pt/focused_nuisance_25.npz",
+                     *native):
         print(f"   {relative}: {pins.get(relative, 'not pinned yet')}", flush=True)
+
+    # Step 5: the native draws (no model), against the committed pins.
+    folder = output / "native"
+    draw(["native"], output=folder)
+    drawn = u.read_focused_pins(path=str(folder / "pins.json"))
+    for example in LCDM_EXAMPLES.values():
+        table = u.NATIVE_FOCUSED[example][1]
+        state = "differs from"
+        if pins.get(table) == drawn[table]:
+            state = "equals"
+        print(f"5. drew {Path(table).name}: {drawn[table]} {state} the committed "
+              f"pin ({pins.get(table, 'not pinned yet')})", flush=True)
 
 
 def main():
@@ -969,14 +1038,14 @@ def main():
                                          "publish", "check-receipt", "matched-benchmark",
                                          "joint-points"))
     parser.add_argument("--tables", default="e5,nmodels",
-                        help="draw: comma list of e5, nmodels, w0wa")
+                        help="draw: comma list of e5, nmodels, native, w0wa")
     parser.add_argument("--kind", choices=("e5", "nmodels", "w0wa", "fom", "run"))
     parser.add_argument("--probe", choices=("shear", "3x2pt"), default="3x2pt")
     parser.add_argument("--configuration", type=Path,
                         help="compute: benchmark yaml (default: the probe's saved one)")
     parser.add_argument("--output", type=Path,
                         help="compute: new folder below chains/; draw: folder "
-                             "for the e5/nmodels tables and pins.json instead "
+                             "for the e5/nmodels/native tables and pins.json instead "
                              "of the committed ones; dry-run: new folder; "
                              "joint-points: folder instead of the E5 folders")
     parser.add_argument("--fisher", type=Path,
@@ -1005,12 +1074,12 @@ def main():
     if "draw" == args.mode:
         tables = args.tables.split(",")
         for table in tables:
-            if table not in ("e5", "nmodels", "w0wa"):
-                parser.error(f"Unknown table {table}; use e5, nmodels or w0wa.")
+            if table not in ("e5", "nmodels", "native", "w0wa"):
+                parser.error(f"Unknown table {table}; use e5, nmodels, native or w0wa.")
         output = None
         if args.output is not None:
             if "w0wa" in tables:
-                parser.error("--output holds e5 and nmodels tables only.")
+                parser.error("--output holds e5, nmodels and native tables only.")
             output = args.output.resolve()
         draw(tables, output=output)
         return
@@ -1034,8 +1103,8 @@ def main():
         check_fom_receipt(args.probe, published=args.published)
         return
     if "summarize" == args.mode:
-        if args.fisher is None or args.probe not in NMODELS_EXAMPLES:
-            parser.error("summarize needs --fisher and a probe with an N-models example.")
+        if args.fisher is None or args.probe not in LCDM_EXAMPLES:
+            parser.error("summarize needs --fisher and a probe with a frozen LCDM example.")
         summarize(args.fisher.resolve(), args.probe, args.install)
         return
 

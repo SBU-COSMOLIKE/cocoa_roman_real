@@ -1,16 +1,196 @@
 # focused native selection: shear; keys integration_accuracy, integration_accuracy_ss, integration_accuracy_gs, integration_accuracy_gg
 # rule: walk the candidates in the node-count order (_native_selection_order) and select the first with delta chi2 < 0.2 at every focused point of every family, against the reference and against the finer reference
 # reference (7,4,4,4); finer (7,8,8,8)
-# focused_nuisance_25.npz pin ab80689b89dca30e093613c1ff8c45c74fd7141e2724e33ccf05066592d4d3f0
+# projects/roman_real/tests/fisher_reference/lcdm_forecast/focused_native_shear.npz pin 39821c3d08452909a9740055d9d4c723c178527765dc9af19c16c20fa3ab5d09
 # MCMC setting before the selection: (0,1,1,1)
 # node-count order: (0,1,1,1) (0,2,1,1) (0,4,1,1) (0,8,1,1) (0,1,2,2) (1,1,1,1) (0,4,2,2) (0,8,2,2) (0,16,2,2) (0,1,4,2) (0,2,4,2) (0,1,4,4) (1,1,2,2) (2,1,1,1) (3,1,1,1) (4,1,1,1) (5,1,1,1) (6,1,1,1) (7,1,1,1) (7,3,3,3)
-# reference to finer, largest delta chi2: shear_nla 5.92685e-13
-# reference to finer, largest delta chi2: shear_tatt 5.92883e-13
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_4_4_4_-fcf685f75b0465b1.npz recomputed key fcf685f75b0465b1c0a4d48caca49a6ac885acb53afc566f33f79bcb543ed85a (setting f593f9ff5e29c0db, points 210bc6f76af55342, identity 121d031252882c56; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_8_8_8_-17d8118ff7e534fa.npz recomputed key 17d8118ff7e534fa6f685afeabdb60a83e53c982c1beded95190210599e9abcb (setting 9d1283fd16dcb7be, points 210bc6f76af55342, identity 121d031252882c56; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_4_4_4_-82f1b3f7bf26cc27.npz recomputed key 82f1b3f7bf26cc27ad6135fc46b9dcb2b9120cd6666cd5063f4ff502db16395d (setting 89166a31f36b4eef, points 1591cda84d89f0a0, identity 121d031252882c56; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_8_8_8_-f8f63309f5712194.npz recomputed key f8f63309f571219414afdb109f10b909e63a337763d243f7e14d5197f00a17de (setting b3b46011e86a1743, points 1591cda84d89f0a0, identity 121d031252882c56; no stored entry with this key)
+# reference to finer, largest delta chi2: shear_nla 5.02136e-13
+# reference to finer, largest delta chi2: shear_tatt 5.02345e-13
+# shear_nla setting likelihood roman_real.cosmic_shear path = '$ROOTDIR/projects/roman_real/tests/frozen/data'
+# shear_nla setting likelihood roman_real.cosmic_shear data_file = 'example1.dataset'
+# shear_nla setting likelihood roman_real.cosmic_shear accuracyboost = 1.0
+# shear_nla setting likelihood roman_real.cosmic_shear internal_accuracyboost = 1.0
+# shear_nla setting likelihood roman_real.cosmic_shear nonlimber_accuracyboost = 4.0
+# shear_nla setting likelihood roman_real.cosmic_shear nonlimber_zmax = 4.5
+# shear_nla setting likelihood roman_real.cosmic_shear pk_z_refinement = 1
+# shear_nla setting likelihood roman_real.cosmic_shear nonlimber_tolerance_gg = 0.0
+# shear_nla setting likelihood roman_real.cosmic_shear nonlimber_tolerance_gs = 0.0
+# shear_nla setting likelihood roman_real.cosmic_shear lmax_nonlimber = 225
+# shear_nla setting likelihood roman_real.cosmic_shear integration_accuracy = 0
+# shear_nla setting likelihood roman_real.cosmic_shear integration_accuracy_ss = 1.0
+# shear_nla setting likelihood roman_real.cosmic_shear integration_accuracy_gs = 1.0
+# shear_nla setting likelihood roman_real.cosmic_shear integration_accuracy_gg = 1.0
+# shear_nla setting likelihood roman_real.cosmic_shear photoz_histogram_akima = 0
+# shear_nla setting likelihood roman_real.cosmic_shear photoz_histogram_akima_factor = 3
+# shear_nla setting likelihood roman_real.cosmic_shear photoz_interpolation_type = 0
+# shear_nla setting likelihood roman_real.cosmic_shear photoz_zmid_convention = 0
+# shear_nla setting likelihood roman_real.cosmic_shear adopt_limber_gs = 0
+# shear_nla setting likelihood roman_real.cosmic_shear adopt_limber_gg = 0
+# shear_nla setting likelihood roman_real.cosmic_shear include_HOD_GX = 0
+# shear_nla setting likelihood roman_real.cosmic_shear include_halo_IA = 0
+# shear_nla setting likelihood roman_real.cosmic_shear nonlimber_lowrank_gg = 0
+# shear_nla setting likelihood roman_real.cosmic_shear nonlimber_lowrank_rank = 5
+# shear_nla setting likelihood roman_real.cosmic_shear nonlimber_lowrank_lmax = 150
+# shear_nla setting likelihood roman_real.cosmic_shear lmax = 75000
+# shear_nla setting likelihood roman_real.cosmic_shear kmax_boltzmann = 7.5
+# shear_nla setting likelihood roman_real.cosmic_shear growth_k = 0.05
+# shear_nla setting likelihood roman_real.cosmic_shear speed = 3
+# shear_nla setting likelihood roman_real.cosmic_shear use_emulator = 0
+# shear_nla setting likelihood roman_real.cosmic_shear debug = False
+# shear_nla setting likelihood roman_real.cosmic_shear non_linear_emul = 2
+# shear_nla setting likelihood roman_real.cosmic_shear external_nz_modeling = 0
+# shear_nla setting likelihood roman_real.cosmic_shear IA_redshift_evolution = 3
+# shear_nla setting likelihood roman_real.cosmic_shear IA_model = 0
+# shear_nla setting likelihood roman_real.cosmic_shear IA_code = 0
+# shear_nla setting likelihood roman_real.cosmic_shear ggl_exclude = [[6, 0], [7, 0], [7, 1]]
+# shear_nla setting likelihood roman_real.cosmic_shear use_baryon_pca = False
+# shear_nla setting likelihood roman_real.cosmic_shear add_baryons_on_dv = False
+# shear_nla setting likelihood roman_real.cosmic_shear which_bsims_add_on_dv = 'antilles-2'
+# shear_nla setting likelihood roman_real.cosmic_shear create_baryon_pca = False
+# shear_nla setting likelihood roman_real.cosmic_shear baryon_pca_select_sims = 'antilles-2-99/antilles-101-378/antilles-380-400'
+# shear_nla setting likelihood roman_real.cosmic_shear filename_baryon_pca = './projects/roman_real/chains/pca.txt'
+# shear_nla setting likelihood roman_real.cosmic_shear external_baryon_suppression = False
+# shear_nla setting likelihood roman_real.cosmic_shear print_datavector = False
+# shear_nla setting likelihood roman_real.cosmic_shear print_datavector_file = './projects/roman_real/chains/theory.modelvector'
+# shear_nla setting likelihood roman_real.cosmic_shear params = {'roman_DZ_S1': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^1'}, 'roman_DZ_S2': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^2'}, 'roman_DZ_S3': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^3'}, 'roman_DZ_S4': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^4'}, 'roman_DZ_S5': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^5'}, 'roman_DZ_S6': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^6'}, 'roman_DZ_S7': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^7'}, 'roman_DZ_S8': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^8'}, 'roman_A1_1': {'prior': {'min': -5, 'max': 5}, 'ref': {'dist': 'norm', 'loc': 0.7, 'scale': 0.5}, 'proposal': 0.5, 'latex': 'A_\\mathrm{1-IA,roman}^1'}, 'roman_A1_2': {'prior': {'min': -5, 'max': 5}, 'ref': {'dist': 'norm', 'loc': -1.7, 'scale': 0.5}, 'proposal': 0.5, 'latex': 'A_\\mathrm{1-IA,roman}^2'}, 'roman_A1_3': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^3'}, 'roman_A1_4': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^4'}, 'roman_A1_5': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^5'}, 'roman_A1_6': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^6'}, 'roman_A1_7': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^7'}, 'roman_A1_8': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^8'}, 'roman_A2_1': {'value': 0.0, 'latex': 'A_\\mathrm{2-IA,Roman}^1'}, 'roman_A2_2': {'value': 0.0, 'latex': 'A_\\mathrm{2-IA,Roman}^2'}, 'roman_A2_3': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^3'}, 'roman_A2_4': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^4'}, 'roman_A2_5': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^5'}, 'roman_A2_6': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^6'}, 'roman_A2_7': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^7'}, 'roman_A2_8': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^8'}, 'roman_BTA_1': {'value': 0.0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^1'}, 'roman_BTA_2': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^2'}, 'roman_BTA_3': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^3'}, 'roman_BTA_4': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^4'}, 'roman_BTA_5': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^5'}, 'roman_BTA_6': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^6'}, 'roman_BTA_7': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^7'}, 'roman_BTA_8': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^8'}, 'roman_M1': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^1'}, 'roman_M2': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^2'}, 'roman_M3': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^3'}, 'roman_M4': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^4'}, 'roman_M5': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^5'}, 'roman_M6': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^6'}, 'roman_M7': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^7'}, 'roman_M8': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^8'}, 'roman_BARYON_Q1': {'value': 0.0, 'latex': 'Q1_\\mathrm{roman}^1'}, 'roman_BARYON_Q2': {'value': 0.0, 'latex': 'Q2_\\mathrm{roman}^2'}, 'roman_BARYON_Q3': {'value': 0.0, 'latex': 'Q3_\\mathrm{roman}^3'}, 'roman_BARYON_Q4': {'value': 0.0, 'latex': 'Q4_\\mathrm{roman}^4'}}
+# shear_nla setting likelihood roman_real.cosmic_shear type = []
+# shear_nla setting likelihood roman_real.cosmic_shear stop_at_error = False
+# shear_nla setting likelihood roman_real.cosmic_shear version = None
+# shear_nla setting likelihood roman_real.cosmic_shear input_params = ['H0', 'As', 'roman_DZ_S1', 'roman_DZ_S2', 'roman_DZ_S3', 'roman_DZ_S4', 'roman_DZ_S5', 'roman_DZ_S6', 'roman_DZ_S7', 'roman_DZ_S8', 'roman_M1', 'roman_M2', 'roman_M3', 'roman_M4', 'roman_M5', 'roman_M6', 'roman_M7', 'roman_M8', 'roman_A1_1', 'roman_A1_2', 'roman_A2_1', 'roman_A2_2', 'roman_BTA_1', 'roman_A1_3', 'roman_A1_4', 'roman_A1_5', 'roman_A1_6', 'roman_A1_7', 'roman_A1_8', 'roman_A2_3', 'roman_A2_4', 'roman_A2_5', 'roman_A2_6', 'roman_A2_7', 'roman_A2_8', 'roman_BTA_2', 'roman_BTA_3', 'roman_BTA_4', 'roman_BTA_5', 'roman_BTA_6', 'roman_BTA_7', 'roman_BTA_8', 'roman_BARYON_Q1', 'roman_BARYON_Q2', 'roman_BARYON_Q3', 'roman_BARYON_Q4']
+# shear_nla setting likelihood roman_real.cosmic_shear output_params = []
+# shear_nla setting theory camb version = '1.6.7'
+# shear_nla setting theory camb path = './external_modules/code/CAMB'
+# shear_nla setting theory camb speed = 0.3
+# shear_nla setting theory camb stop_at_error = False
+# shear_nla setting theory camb ignore_obsolete = False
+# shear_nla setting theory camb use_renames = True
+# shear_nla setting theory camb external_primordial_pk = False
+# shear_nla setting theory camb use_non_linear_ratio = False
+# shear_nla setting theory camb renames = {'omegabh2': 'ombh2', 'omegach2': 'omch2', 'omegal': 'omega_de', 'omegak': 'omk', 'yhe': 'YHe', 'yheused': 'YHe', 'YpBBN': 'Y_p', 'omegan2': 'omnuh2'}
+# shear_nla setting theory camb input_params = ['ns', 'As', 'H0', 'w', 'wa', 'mnu', 'tau', 'omegabh2', 'omegach2']
+# shear_nla setting theory camb output_params = ['omegal', 'sigma8', 'age', 'rdrag', 'yheused', 'omegan2']
+# shear_nla setting theory camb extra_args halofit_version = 'mead2020'
+# shear_nla setting theory camb extra_args AccuracyBoost = 1.05
+# shear_nla setting theory camb extra_args lens_potential_accuracy = 1.0
+# shear_nla setting theory camb extra_args kmax = 10
+# shear_nla setting theory camb extra_args k_per_logint = 10
+# shear_nla setting theory camb extra_args nnu = 3.046
+# shear_nla setting theory camb extra_args standard_neutrino_neff = 3.046
+# shear_nla setting theory camb extra_args num_massive_neutrinos = 1
+# shear_nla setting theory camb extra_args dark_energy_model = 'ppf'
+# shear_nla setting theory camb extra_args accurate_massive_neutrino_transfers = False
+# shear_nla setting theory camb extra_args neutrino_hierarchy = 'degenerate'
+# shear_nla setting theory camb extra_args MassiveNuMethod = 'Nu_best'
+# shear_nla setting theory camb extra_args meffsterile = 0.0
+# shear_nla setting theory camb extra_args TCMB = 2.7255
+# shear_nla setting theory camb extra_args bbn_predictor = 'PRIMAT_Yp_DH_ErrorMC_2021.dat'
+# shear_nla setting theory camb extra_args Alens = 1.0
+# shear_nla setting theory camb extra_args omk = 0.0
+# shear_nla setting theory camb extra_args recombination_model = 'Recfast'
+# shear_nla setting theory camb extra_args reionization_model = 'TanhReionization'
+# shear_nla setting theory camb extra_args non_linear_model = 'Halofit'
+# shear_nla setting theory camb extra_args initial_power_model = 'InitialPowerLaw'
+# shear_nla setting theory camb extra_args lSampleBoost = 1.0
+# shear_nla setting theory camb extra_args lAccuracyBoost = 1.0
+# shear_nla setting theory camb extra_args DoLateRadTruncation = True
+# shear_nla setting theory camb extra_args lens_margin = 150
+# shear_nla setting theory camb extra_args k_eta_fac = 2.5
+# shear_nla setting theory camb extra_args lens_k_eta_reference = 18000.0
+# shear_tatt setting likelihood roman_real.cosmic_shear path = '$ROOTDIR/projects/roman_real/tests/frozen/data'
+# shear_tatt setting likelihood roman_real.cosmic_shear data_file = 'tatt_roman_real.dataset'
+# shear_tatt setting likelihood roman_real.cosmic_shear accuracyboost = 1.0
+# shear_tatt setting likelihood roman_real.cosmic_shear internal_accuracyboost = 1.0
+# shear_tatt setting likelihood roman_real.cosmic_shear nonlimber_accuracyboost = 4.0
+# shear_tatt setting likelihood roman_real.cosmic_shear nonlimber_zmax = 4.5
+# shear_tatt setting likelihood roman_real.cosmic_shear pk_z_refinement = 1
+# shear_tatt setting likelihood roman_real.cosmic_shear nonlimber_tolerance_gg = 0.0
+# shear_tatt setting likelihood roman_real.cosmic_shear nonlimber_tolerance_gs = 0.0
+# shear_tatt setting likelihood roman_real.cosmic_shear lmax_nonlimber = 225
+# shear_tatt setting likelihood roman_real.cosmic_shear integration_accuracy = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear integration_accuracy_ss = 1.0
+# shear_tatt setting likelihood roman_real.cosmic_shear integration_accuracy_gs = 1.0
+# shear_tatt setting likelihood roman_real.cosmic_shear integration_accuracy_gg = 1.0
+# shear_tatt setting likelihood roman_real.cosmic_shear photoz_histogram_akima = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear photoz_histogram_akima_factor = 3
+# shear_tatt setting likelihood roman_real.cosmic_shear photoz_interpolation_type = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear photoz_zmid_convention = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear adopt_limber_gs = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear adopt_limber_gg = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear include_HOD_GX = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear include_halo_IA = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear nonlimber_lowrank_gg = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear nonlimber_lowrank_rank = 5
+# shear_tatt setting likelihood roman_real.cosmic_shear nonlimber_lowrank_lmax = 150
+# shear_tatt setting likelihood roman_real.cosmic_shear lmax = 75000
+# shear_tatt setting likelihood roman_real.cosmic_shear kmax_boltzmann = 7.5
+# shear_tatt setting likelihood roman_real.cosmic_shear growth_k = 0.05
+# shear_tatt setting likelihood roman_real.cosmic_shear speed = 3
+# shear_tatt setting likelihood roman_real.cosmic_shear use_emulator = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear debug = False
+# shear_tatt setting likelihood roman_real.cosmic_shear non_linear_emul = 2
+# shear_tatt setting likelihood roman_real.cosmic_shear external_nz_modeling = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear IA_redshift_evolution = 3
+# shear_tatt setting likelihood roman_real.cosmic_shear IA_model = 1
+# shear_tatt setting likelihood roman_real.cosmic_shear IA_code = 0
+# shear_tatt setting likelihood roman_real.cosmic_shear ggl_exclude = [[6, 0], [7, 0], [7, 1]]
+# shear_tatt setting likelihood roman_real.cosmic_shear use_baryon_pca = False
+# shear_tatt setting likelihood roman_real.cosmic_shear add_baryons_on_dv = False
+# shear_tatt setting likelihood roman_real.cosmic_shear which_bsims_add_on_dv = 'antilles-2'
+# shear_tatt setting likelihood roman_real.cosmic_shear create_baryon_pca = False
+# shear_tatt setting likelihood roman_real.cosmic_shear baryon_pca_select_sims = 'antilles-2-99/antilles-101-378/antilles-380-400'
+# shear_tatt setting likelihood roman_real.cosmic_shear filename_baryon_pca = './projects/roman_real/chains/pca.txt'
+# shear_tatt setting likelihood roman_real.cosmic_shear external_baryon_suppression = False
+# shear_tatt setting likelihood roman_real.cosmic_shear print_datavector = False
+# shear_tatt setting likelihood roman_real.cosmic_shear print_datavector_file = './projects/roman_real/chains/theory.modelvector'
+# shear_tatt setting likelihood roman_real.cosmic_shear params = {'roman_DZ_S1': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^1'}, 'roman_DZ_S2': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^2'}, 'roman_DZ_S3': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^3'}, 'roman_DZ_S4': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^4'}, 'roman_DZ_S5': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^5'}, 'roman_DZ_S6': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^6'}, 'roman_DZ_S7': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^7'}, 'roman_DZ_S8': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^8'}, 'roman_A1_1': {'prior': {'min': -5, 'max': 5}, 'ref': {'dist': 'norm', 'loc': 0.7, 'scale': 0.5}, 'proposal': 0.5, 'latex': 'A_\\mathrm{1-IA,roman}^1'}, 'roman_A1_2': {'prior': {'min': -5, 'max': 5}, 'ref': {'dist': 'norm', 'loc': -1.7, 'scale': 0.5}, 'proposal': 0.5, 'latex': 'A_\\mathrm{1-IA,roman}^2'}, 'roman_A1_3': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^3'}, 'roman_A1_4': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^4'}, 'roman_A1_5': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^5'}, 'roman_A1_6': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^6'}, 'roman_A1_7': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^7'}, 'roman_A1_8': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^8'}, 'roman_A2_1': {'value': 0.0, 'latex': 'A_\\mathrm{2-IA,Roman}^1'}, 'roman_A2_2': {'value': 0.0, 'latex': 'A_\\mathrm{2-IA,Roman}^2'}, 'roman_A2_3': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^3'}, 'roman_A2_4': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^4'}, 'roman_A2_5': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^5'}, 'roman_A2_6': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^6'}, 'roman_A2_7': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^7'}, 'roman_A2_8': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^8'}, 'roman_BTA_1': {'value': 0.0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^1'}, 'roman_BTA_2': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^2'}, 'roman_BTA_3': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^3'}, 'roman_BTA_4': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^4'}, 'roman_BTA_5': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^5'}, 'roman_BTA_6': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^6'}, 'roman_BTA_7': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^7'}, 'roman_BTA_8': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^8'}, 'roman_M1': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^1'}, 'roman_M2': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^2'}, 'roman_M3': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^3'}, 'roman_M4': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^4'}, 'roman_M5': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^5'}, 'roman_M6': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^6'}, 'roman_M7': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^7'}, 'roman_M8': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^8'}, 'roman_BARYON_Q1': {'value': 0.0, 'latex': 'Q1_\\mathrm{roman}^1'}, 'roman_BARYON_Q2': {'value': 0.0, 'latex': 'Q2_\\mathrm{roman}^2'}, 'roman_BARYON_Q3': {'value': 0.0, 'latex': 'Q3_\\mathrm{roman}^3'}, 'roman_BARYON_Q4': {'value': 0.0, 'latex': 'Q4_\\mathrm{roman}^4'}}
+# shear_tatt setting likelihood roman_real.cosmic_shear type = []
+# shear_tatt setting likelihood roman_real.cosmic_shear stop_at_error = False
+# shear_tatt setting likelihood roman_real.cosmic_shear version = None
+# shear_tatt setting likelihood roman_real.cosmic_shear input_params = ['H0', 'As', 'roman_DZ_S1', 'roman_DZ_S2', 'roman_DZ_S3', 'roman_DZ_S4', 'roman_DZ_S5', 'roman_DZ_S6', 'roman_DZ_S7', 'roman_DZ_S8', 'roman_M1', 'roman_M2', 'roman_M3', 'roman_M4', 'roman_M5', 'roman_M6', 'roman_M7', 'roman_M8', 'roman_A1_1', 'roman_A1_2', 'roman_A2_1', 'roman_A2_2', 'roman_BTA_1', 'roman_A1_3', 'roman_A1_4', 'roman_A1_5', 'roman_A1_6', 'roman_A1_7', 'roman_A1_8', 'roman_A2_3', 'roman_A2_4', 'roman_A2_5', 'roman_A2_6', 'roman_A2_7', 'roman_A2_8', 'roman_BTA_2', 'roman_BTA_3', 'roman_BTA_4', 'roman_BTA_5', 'roman_BTA_6', 'roman_BTA_7', 'roman_BTA_8', 'roman_BARYON_Q1', 'roman_BARYON_Q2', 'roman_BARYON_Q3', 'roman_BARYON_Q4']
+# shear_tatt setting likelihood roman_real.cosmic_shear output_params = []
+# shear_tatt setting theory camb version = '1.6.7'
+# shear_tatt setting theory camb path = './external_modules/code/CAMB'
+# shear_tatt setting theory camb speed = 0.3
+# shear_tatt setting theory camb stop_at_error = False
+# shear_tatt setting theory camb ignore_obsolete = False
+# shear_tatt setting theory camb use_renames = True
+# shear_tatt setting theory camb external_primordial_pk = False
+# shear_tatt setting theory camb use_non_linear_ratio = False
+# shear_tatt setting theory camb renames = {'omegabh2': 'ombh2', 'omegach2': 'omch2', 'omegal': 'omega_de', 'omegak': 'omk', 'yhe': 'YHe', 'yheused': 'YHe', 'YpBBN': 'Y_p', 'omegan2': 'omnuh2'}
+# shear_tatt setting theory camb input_params = ['ns', 'As', 'H0', 'w', 'wa', 'mnu', 'tau', 'omegabh2', 'omegach2']
+# shear_tatt setting theory camb output_params = ['omegal', 'sigma8', 'age', 'rdrag', 'yheused', 'omegan2']
+# shear_tatt setting theory camb extra_args halofit_version = 'mead2020'
+# shear_tatt setting theory camb extra_args AccuracyBoost = 1.05
+# shear_tatt setting theory camb extra_args lens_potential_accuracy = 1.0
+# shear_tatt setting theory camb extra_args kmax = 10
+# shear_tatt setting theory camb extra_args k_per_logint = 10
+# shear_tatt setting theory camb extra_args nnu = 3.046
+# shear_tatt setting theory camb extra_args standard_neutrino_neff = 3.046
+# shear_tatt setting theory camb extra_args num_massive_neutrinos = 1
+# shear_tatt setting theory camb extra_args dark_energy_model = 'ppf'
+# shear_tatt setting theory camb extra_args accurate_massive_neutrino_transfers = False
+# shear_tatt setting theory camb extra_args neutrino_hierarchy = 'degenerate'
+# shear_tatt setting theory camb extra_args MassiveNuMethod = 'Nu_best'
+# shear_tatt setting theory camb extra_args meffsterile = 0.0
+# shear_tatt setting theory camb extra_args TCMB = 2.7255
+# shear_tatt setting theory camb extra_args bbn_predictor = 'PRIMAT_Yp_DH_ErrorMC_2021.dat'
+# shear_tatt setting theory camb extra_args Alens = 1.0
+# shear_tatt setting theory camb extra_args omk = 0.0
+# shear_tatt setting theory camb extra_args recombination_model = 'Recfast'
+# shear_tatt setting theory camb extra_args reionization_model = 'TanhReionization'
+# shear_tatt setting theory camb extra_args non_linear_model = 'Halofit'
+# shear_tatt setting theory camb extra_args initial_power_model = 'InitialPowerLaw'
+# shear_tatt setting theory camb extra_args lSampleBoost = 1.0
+# shear_tatt setting theory camb extra_args lAccuracyBoost = 1.0
+# shear_tatt setting theory camb extra_args DoLateRadTruncation = True
+# shear_tatt setting theory camb extra_args lens_margin = 150
+# shear_tatt setting theory camb extra_args k_eta_fac = 2.5
+# shear_tatt setting theory camb extra_args lens_k_eta_reference = 18000.0
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_4_4_4_-6e61f73ac7d82219.npz recomputed key 6e61f73ac7d82219100ee761aa5188644ef8a3f729a26b87714da6f92affd1a9 (setting d7639ffe16867c3d, points de39249002a96b21, identity 58613fd34d9d2957; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_8_8_8_-894de41127ec207e.npz recomputed key 894de41127ec207e63429d38fdac3eca36ff6c1543ca075e0b8c859e23a378d9 (setting 6c4fa129045e5928, points de39249002a96b21, identity 58613fd34d9d2957; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_4_4_4_-b2208a8297677b55.npz recomputed key b2208a8297677b55542537b0422e56f55da9e293133fd5306dd444414c33ca78 (setting 0f6b9bd6e608736f, points de39249002a96b21, identity 6b5cc1062b614d98; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_8_8_8_-809f7a24ec66376f.npz recomputed key 809f7a24ec66376f1a509dbea82329322707e0b49c80ec22fe32155e3b3a4196 (setting 0ca7ba120ad3fd27, points de39249002a96b21, identity 6b5cc1062b614d98; no stored entry with this key)
 # level m_ss m_gs m_gg family max_to_reference max_to_finer worst_fisher_row passes
-0 1 1 1 shear_nla 0.000230626 0.000230627 8 yes
-0 1 1 1 shear_tatt 0.000230619 0.000230621 8 yes
+0 1 1 1 shear_nla 0.000250958 0.000250958 61 yes
+0 1 1 1 shear_tatt 0.000250955 0.000250955 61 yes
 # selected MCMC setting: (0,1,1,1)

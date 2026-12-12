@@ -340,6 +340,23 @@ NMODELS_POINT_TABLES = {
     ),
 }
 
+# The native integration check is a check in LCDM. Its focused half
+# evaluates each frozen example at 25 points (13 inside the joint 68%
+# region, 12 between 68% and 95%) drawn from the example's conditional
+# LCDM Fisher summary (w0 = -1 and wa = 0 fixed). Per example: (summary,
+# table), paths relative to tests/, both pinned in the pin file;
+# tests/fisher_region.py summarize and draw --tables native write them.
+NATIVE_FOCUSED = {
+    "example1": (
+        "fisher_reference/lcdm_forecast/shear.json",
+        "fisher_reference/lcdm_forecast/focused_native_shear.npz",
+    ),
+    "example2": (
+        "fisher_reference/lcdm_forecast/3x2pt.json",
+        "fisher_reference/lcdm_forecast/focused_native_3x2pt.npz",
+    ),
+}
+
 def test_yaml(
     relative,  # the example's path relative to the project
 ):

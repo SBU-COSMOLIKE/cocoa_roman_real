@@ -1,16 +1,198 @@
 # focused native selection: 3x2pt; keys integration_accuracy, integration_accuracy_ss, integration_accuracy_gs, integration_accuracy_gg
 # rule: walk the candidates in the node-count order (_native_selection_order) and select the first with delta chi2 < 0.2 at every focused point of every family, against the reference and against the finer reference
 # reference (7,4,4,4); finer (7,8,8,8)
-# focused_nuisance_25.npz pin 92f20c353c175e65e691290384e87047333e1e3614798d3e48b7b967aecccdb4
+# projects/roman_real/tests/fisher_reference/lcdm_forecast/focused_native_3x2pt.npz pin c74fb8d49904d6c74315d09d25741129c402a3fd90cd1646eda057b06da07ba9
 # MCMC setting before the selection: (0,1,1,1)
 # node-count order: (0,1,1,1) (0,2,1,1) (0,4,1,1) (0,8,1,1) (0,1,2,2) (1,1,1,1) (0,4,2,2) (0,8,2,2) (0,16,2,2) (0,1,4,2) (0,2,4,2) (0,1,4,4) (1,1,2,2) (2,1,1,1) (3,1,1,1) (4,1,1,1) (5,1,1,1) (6,1,1,1) (7,1,1,1) (7,3,3,3)
-# reference to finer, largest delta chi2: 3x2pt_nla 1.09634e-11
-# reference to finer, largest delta chi2: 3x2pt_tatt 1.09638e-11
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_4_4_4_-d4933bd263f29df4.npz recomputed key d4933bd263f29df423cc23b43b4ff0035d7d9fab7f9c18cf9167934f029456e6 (setting abc7dd71a1283fa0, points 741c609807d8ef51, identity 9b0a4cc6cdc38c0a; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_8_8_8_-41e50b4a950900d7.npz recomputed key 41e50b4a950900d7547c73fb3fa773120045ff17fe743bd4d1f7bf613a94c37d (setting b01a6b3029693380, points 741c609807d8ef51, identity 9b0a4cc6cdc38c0a; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_4_4_4_-a9ad76c6e2a12463.npz recomputed key a9ad76c6e2a124638a1e96ac5bcb21112bdbb46aa157f17f513f68e9b59e613e (setting 9ddff0e2f1e92d81, points 5a012e5ae4014f8c, identity 9b0a4cc6cdc38c0a; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_8_8_8_-6012862c2e359d75.npz recomputed key 6012862c2e359d75448780f1c28584a2a1ae9fbca54435850c411ced6041e292 (setting b0fb9dc9c8171b0d, points 5a012e5ae4014f8c, identity 9b0a4cc6cdc38c0a; no stored entry with this key)
+# reference to finer, largest delta chi2: 3x2pt_nla 1.71615e-11
+# reference to finer, largest delta chi2: 3x2pt_tatt 1.71623e-11
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt path = '$ROOTDIR/projects/roman_real/tests/frozen/data'
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt data_file = 'example1.dataset'
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt accuracyboost = 1.0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt internal_accuracyboost = 1.0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt nonlimber_accuracyboost = 4.0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt nonlimber_zmax = 4.5
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt pk_z_refinement = 1
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gg = 0.001
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gs = 0.0002
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt lmax_nonlimber = 225
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt integration_accuracy = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt integration_accuracy_ss = 1.0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt integration_accuracy_gs = 1.0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt integration_accuracy_gg = 1.0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt photoz_histogram_akima = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt photoz_histogram_akima_factor = 3
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt photoz_interpolation_type = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt photoz_zmid_convention = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt adopt_limber_gs = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt adopt_limber_gg = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt include_HOD_GX = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt include_halo_IA = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_gg = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_rank = 5
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_lmax = 200
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt lmax = 100000
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt kmax_boltzmann = 7.5
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt growth_k = 0.05
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt speed = 1
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt use_emulator = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt debug = False
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt non_linear_emul = 2
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt external_nz_modeling = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt IA_redshift_evolution = 3
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt IA_model = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt IA_code = 0
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt ggl_exclude = [[6, 0], [7, 0], [7, 1]]
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt bias_model = [0, 0, 0, 1, 0, 0]
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt use_baryon_pca = False
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt add_baryons_on_dv = False
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt which_bsims_add_on_dv = 'antilles-2'
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt create_baryon_pca = False
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt baryon_pca_select_sims = 'antilles-2-99/antilles-101-378/antilles-380-400'
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt filename_baryon_pca = './projects/roman_real/chains/pca.txt'
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt external_baryon_suppression = False
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt print_datavector = False
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt print_datavector_file = './projects/roman_real/chains/theory.modelvector'
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt params = {'roman_DZ_S1': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^1'}, 'roman_DZ_S2': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^2'}, 'roman_DZ_S3': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^3'}, 'roman_DZ_S4': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^4'}, 'roman_DZ_S5': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^5'}, 'roman_DZ_S6': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^6'}, 'roman_DZ_S7': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^7'}, 'roman_DZ_S8': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^8'}, 'roman_A1_1': {'prior': {'min': -5, 'max': 5}, 'ref': {'dist': 'norm', 'loc': 0.7, 'scale': 0.5}, 'proposal': 0.5, 'latex': 'A_\\mathrm{1-IA,roman}^1'}, 'roman_A1_2': {'prior': {'min': -5, 'max': 5}, 'ref': {'dist': 'norm', 'loc': -1.7, 'scale': 0.5}, 'proposal': 0.5, 'latex': 'A_\\mathrm{1-IA,roman}^2'}, 'roman_A1_3': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^3'}, 'roman_A1_4': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^4'}, 'roman_A1_5': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^5'}, 'roman_A1_6': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^6'}, 'roman_A1_7': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^7'}, 'roman_A1_8': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^8'}, 'roman_A2_1': {'value': 0.0, 'latex': 'A_\\mathrm{2-IA,Roman}^1'}, 'roman_A2_2': {'value': 0.0, 'latex': 'A_\\mathrm{2-IA,Roman}^2'}, 'roman_A2_3': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^3'}, 'roman_A2_4': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^4'}, 'roman_A2_5': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^5'}, 'roman_A2_6': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^6'}, 'roman_A2_7': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^7'}, 'roman_A2_8': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^8'}, 'roman_BTA_1': {'value': 0.0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^1'}, 'roman_BTA_2': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^2'}, 'roman_BTA_3': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^3'}, 'roman_BTA_4': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^4'}, 'roman_BTA_5': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^5'}, 'roman_BTA_6': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^6'}, 'roman_BTA_7': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^7'}, 'roman_BTA_8': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^8'}, 'roman_M1': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^1'}, 'roman_M2': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^2'}, 'roman_M3': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^3'}, 'roman_M4': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^4'}, 'roman_M5': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^5'}, 'roman_M6': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^6'}, 'roman_M7': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^7'}, 'roman_M8': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^8'}, 'roman_BARYON_Q1': {'value': 0.0, 'latex': 'Q1_\\mathrm{roman}^1'}, 'roman_BARYON_Q2': {'value': 0.0, 'latex': 'Q2_\\mathrm{roman}^2'}, 'roman_BARYON_Q3': {'value': 0.0, 'latex': 'Q3_\\mathrm{roman}^3'}, 'roman_BARYON_Q4': {'value': 0.0, 'latex': 'Q4_\\mathrm{roman}^4'}, 'roman_DZ_L1': {'value': 'lambda roman_DZ_S1: roman_DZ_S1', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L2': {'value': 'lambda roman_DZ_S2: roman_DZ_S2', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L3': {'value': 'lambda roman_DZ_S3: roman_DZ_S3', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L4': {'value': 'lambda roman_DZ_S4: roman_DZ_S4', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L5': {'value': 'lambda roman_DZ_S5: roman_DZ_S5', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L6': {'value': 'lambda roman_DZ_S6: roman_DZ_S6', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L7': {'value': 'lambda roman_DZ_S7: roman_DZ_S7', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L8': {'value': 'lambda roman_DZ_S8: roman_DZ_S8', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_B1_1': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.24, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^1'}, 'roman_B1_2': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.36, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^2'}, 'roman_B1_3': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.47, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^3'}, 'roman_B1_4': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.6, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^4'}, 'roman_B1_5': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.76, 'scale': 0.1}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^5'}, 'roman_B1_6': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.47, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^6'}, 'roman_B1_7': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.6, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^7'}, 'roman_B1_8': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.76, 'scale': 0.1}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^8'}, 'roman_B2_1': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^1'}, 'roman_B2_2': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^2'}, 'roman_B2_3': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^3'}, 'roman_B2_4': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^4'}, 'roman_B2_5': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^5'}, 'roman_B2_6': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^6'}, 'roman_B2_7': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^7'}, 'roman_B2_8': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^8'}, 'roman_BMAG_1': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^1'}, 'roman_BMAG_2': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^2'}, 'roman_BMAG_3': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^3'}, 'roman_BMAG_4': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^4'}, 'roman_BMAG_5': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^5'}, 'roman_BMAG_6': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^6'}, 'roman_BMAG_7': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^7'}, 'roman_BMAG_8': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^8'}, 'roman_B3NL_1': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^1'}, 'roman_B3NL_2': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^2'}, 'roman_B3NL_3': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^3'}, 'roman_B3NL_4': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^4'}, 'roman_B3NL_5': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^5'}, 'roman_B3NL_6': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^6'}, 'roman_B3NL_7': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^7'}, 'roman_B3NL_8': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^8'}, 'roman_BK_1': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^1'}, 'roman_BK_2': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^2'}, 'roman_BK_3': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^3'}, 'roman_BK_4': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^4'}, 'roman_BK_5': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^5'}, 'roman_BK_6': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^6'}, 'roman_BK_7': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^7'}, 'roman_BK_8': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^8'}, 'roman_PM1': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^1'}, 'roman_PM2': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^2'}, 'roman_PM3': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^3'}, 'roman_PM4': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^4'}, 'roman_PM5': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^5'}, 'roman_PM6': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^6'}, 'roman_PM7': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^7'}, 'roman_PM8': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^8'}}
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt type = []
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt stop_at_error = False
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt version = None
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt input_params = ['H0', 'As', 'roman_DZ_S1', 'roman_DZ_S2', 'roman_DZ_S3', 'roman_DZ_S4', 'roman_DZ_S5', 'roman_DZ_S6', 'roman_DZ_S7', 'roman_DZ_S8', 'roman_M1', 'roman_M2', 'roman_M3', 'roman_M4', 'roman_M5', 'roman_M6', 'roman_M7', 'roman_M8', 'roman_A1_1', 'roman_A1_2', 'roman_A2_1', 'roman_A2_2', 'roman_BTA_1', 'roman_DZ_L1', 'roman_DZ_L2', 'roman_DZ_L3', 'roman_DZ_L4', 'roman_DZ_L5', 'roman_DZ_L6', 'roman_DZ_L7', 'roman_DZ_L8', 'roman_B1_1', 'roman_B1_2', 'roman_B1_3', 'roman_B1_4', 'roman_B1_5', 'roman_B1_6', 'roman_B1_7', 'roman_B1_8', 'roman_PM1', 'roman_PM2', 'roman_PM3', 'roman_PM4', 'roman_PM5', 'roman_PM6', 'roman_PM7', 'roman_PM8', 'roman_BMAG_1', 'roman_BMAG_2', 'roman_A1_3', 'roman_A1_4', 'roman_A1_5', 'roman_A1_6', 'roman_A1_7', 'roman_A1_8', 'roman_A2_3', 'roman_A2_4', 'roman_A2_5', 'roman_A2_6', 'roman_A2_7', 'roman_A2_8', 'roman_BTA_2', 'roman_BTA_3', 'roman_BTA_4', 'roman_BTA_5', 'roman_BTA_6', 'roman_BTA_7', 'roman_BTA_8', 'roman_BARYON_Q1', 'roman_BARYON_Q2', 'roman_BARYON_Q3', 'roman_BARYON_Q4', 'roman_B2_1', 'roman_B2_2', 'roman_B2_3', 'roman_B2_4', 'roman_B2_5', 'roman_B2_6', 'roman_B2_7', 'roman_B2_8', 'roman_BMAG_3', 'roman_BMAG_4', 'roman_BMAG_5', 'roman_BMAG_6', 'roman_BMAG_7', 'roman_BMAG_8', 'roman_B3NL_1', 'roman_B3NL_2', 'roman_B3NL_3', 'roman_B3NL_4', 'roman_B3NL_5', 'roman_B3NL_6', 'roman_B3NL_7', 'roman_B3NL_8', 'roman_BK_1', 'roman_BK_2', 'roman_BK_3', 'roman_BK_4', 'roman_BK_5', 'roman_BK_6', 'roman_BK_7', 'roman_BK_8']
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt output_params = []
+# 3x2pt_nla setting theory camb version = '1.6.7'
+# 3x2pt_nla setting theory camb path = './external_modules/code/CAMB'
+# 3x2pt_nla setting theory camb speed = 0.3
+# 3x2pt_nla setting theory camb stop_at_error = False
+# 3x2pt_nla setting theory camb ignore_obsolete = False
+# 3x2pt_nla setting theory camb use_renames = True
+# 3x2pt_nla setting theory camb external_primordial_pk = False
+# 3x2pt_nla setting theory camb use_non_linear_ratio = False
+# 3x2pt_nla setting theory camb renames = {'omegabh2': 'ombh2', 'omegach2': 'omch2', 'omegal': 'omega_de', 'omegak': 'omk', 'yhe': 'YHe', 'yheused': 'YHe', 'YpBBN': 'Y_p', 'omegan2': 'omnuh2'}
+# 3x2pt_nla setting theory camb input_params = ['ns', 'As', 'H0', 'w', 'wa', 'mnu', 'tau', 'omegabh2', 'omegach2']
+# 3x2pt_nla setting theory camb output_params = ['omegal', 'sigma8', 'age', 'rdrag', 'yheused', 'omegan2']
+# 3x2pt_nla setting theory camb extra_args halofit_version = 'mead2020'
+# 3x2pt_nla setting theory camb extra_args AccuracyBoost = 1.05
+# 3x2pt_nla setting theory camb extra_args lens_potential_accuracy = 1.0
+# 3x2pt_nla setting theory camb extra_args kmax = 10
+# 3x2pt_nla setting theory camb extra_args k_per_logint = 10
+# 3x2pt_nla setting theory camb extra_args nnu = 3.046
+# 3x2pt_nla setting theory camb extra_args standard_neutrino_neff = 3.046
+# 3x2pt_nla setting theory camb extra_args num_massive_neutrinos = 1
+# 3x2pt_nla setting theory camb extra_args dark_energy_model = 'ppf'
+# 3x2pt_nla setting theory camb extra_args accurate_massive_neutrino_transfers = False
+# 3x2pt_nla setting theory camb extra_args neutrino_hierarchy = 'degenerate'
+# 3x2pt_nla setting theory camb extra_args MassiveNuMethod = 'Nu_best'
+# 3x2pt_nla setting theory camb extra_args meffsterile = 0.0
+# 3x2pt_nla setting theory camb extra_args TCMB = 2.7255
+# 3x2pt_nla setting theory camb extra_args bbn_predictor = 'PRIMAT_Yp_DH_ErrorMC_2021.dat'
+# 3x2pt_nla setting theory camb extra_args Alens = 1.0
+# 3x2pt_nla setting theory camb extra_args omk = 0.0
+# 3x2pt_nla setting theory camb extra_args recombination_model = 'Recfast'
+# 3x2pt_nla setting theory camb extra_args reionization_model = 'TanhReionization'
+# 3x2pt_nla setting theory camb extra_args non_linear_model = 'Halofit'
+# 3x2pt_nla setting theory camb extra_args initial_power_model = 'InitialPowerLaw'
+# 3x2pt_nla setting theory camb extra_args lSampleBoost = 1.0
+# 3x2pt_nla setting theory camb extra_args lAccuracyBoost = 1.0
+# 3x2pt_nla setting theory camb extra_args DoLateRadTruncation = True
+# 3x2pt_nla setting theory camb extra_args lens_margin = 150
+# 3x2pt_nla setting theory camb extra_args k_eta_fac = 2.5
+# 3x2pt_nla setting theory camb extra_args lens_k_eta_reference = 18000.0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt path = '$ROOTDIR/projects/roman_real/tests/frozen/data'
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt data_file = 'tatt_roman_real.dataset'
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt accuracyboost = 1.0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt internal_accuracyboost = 1.0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt nonlimber_accuracyboost = 4.0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt nonlimber_zmax = 4.5
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt pk_z_refinement = 1
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gg = 0.001
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gs = 0.0002
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt lmax_nonlimber = 225
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt integration_accuracy = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt integration_accuracy_ss = 1.0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt integration_accuracy_gs = 1.0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt integration_accuracy_gg = 1.0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt photoz_histogram_akima = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt photoz_histogram_akima_factor = 3
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt photoz_interpolation_type = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt photoz_zmid_convention = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt adopt_limber_gs = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt adopt_limber_gg = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt include_HOD_GX = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt include_halo_IA = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_gg = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_rank = 5
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_lmax = 200
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt lmax = 100000
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt kmax_boltzmann = 7.5
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt growth_k = 0.05
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt speed = 1
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt use_emulator = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt debug = False
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt non_linear_emul = 2
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt external_nz_modeling = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt IA_redshift_evolution = 3
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt IA_model = 1
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt IA_code = 0
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt ggl_exclude = [[6, 0], [7, 0], [7, 1]]
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt bias_model = [0, 0, 0, 1, 0, 0]
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt use_baryon_pca = False
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt add_baryons_on_dv = False
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt which_bsims_add_on_dv = 'antilles-2'
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt create_baryon_pca = False
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt baryon_pca_select_sims = 'antilles-2-99/antilles-101-378/antilles-380-400'
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt filename_baryon_pca = './projects/roman_real/chains/pca.txt'
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt external_baryon_suppression = False
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt print_datavector = False
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt print_datavector_file = './projects/roman_real/chains/theory.modelvector'
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt params = {'roman_DZ_S1': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^1'}, 'roman_DZ_S2': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^2'}, 'roman_DZ_S3': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^3'}, 'roman_DZ_S4': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^4'}, 'roman_DZ_S5': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^5'}, 'roman_DZ_S6': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^6'}, 'roman_DZ_S7': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^7'}, 'roman_DZ_S8': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^8'}, 'roman_A1_1': {'prior': {'min': -5, 'max': 5}, 'ref': {'dist': 'norm', 'loc': 0.7, 'scale': 0.5}, 'proposal': 0.5, 'latex': 'A_\\mathrm{1-IA,roman}^1'}, 'roman_A1_2': {'prior': {'min': -5, 'max': 5}, 'ref': {'dist': 'norm', 'loc': -1.7, 'scale': 0.5}, 'proposal': 0.5, 'latex': 'A_\\mathrm{1-IA,roman}^2'}, 'roman_A1_3': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^3'}, 'roman_A1_4': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^4'}, 'roman_A1_5': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^5'}, 'roman_A1_6': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^6'}, 'roman_A1_7': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^7'}, 'roman_A1_8': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^8'}, 'roman_A2_1': {'value': 0.0, 'latex': 'A_\\mathrm{2-IA,Roman}^1'}, 'roman_A2_2': {'value': 0.0, 'latex': 'A_\\mathrm{2-IA,Roman}^2'}, 'roman_A2_3': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^3'}, 'roman_A2_4': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^4'}, 'roman_A2_5': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^5'}, 'roman_A2_6': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^6'}, 'roman_A2_7': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^7'}, 'roman_A2_8': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^8'}, 'roman_BTA_1': {'value': 0.0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^1'}, 'roman_BTA_2': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^2'}, 'roman_BTA_3': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^3'}, 'roman_BTA_4': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^4'}, 'roman_BTA_5': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^5'}, 'roman_BTA_6': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^6'}, 'roman_BTA_7': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^7'}, 'roman_BTA_8': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^8'}, 'roman_M1': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^1'}, 'roman_M2': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^2'}, 'roman_M3': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^3'}, 'roman_M4': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^4'}, 'roman_M5': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^5'}, 'roman_M6': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^6'}, 'roman_M7': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^7'}, 'roman_M8': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^8'}, 'roman_BARYON_Q1': {'value': 0.0, 'latex': 'Q1_\\mathrm{roman}^1'}, 'roman_BARYON_Q2': {'value': 0.0, 'latex': 'Q2_\\mathrm{roman}^2'}, 'roman_BARYON_Q3': {'value': 0.0, 'latex': 'Q3_\\mathrm{roman}^3'}, 'roman_BARYON_Q4': {'value': 0.0, 'latex': 'Q4_\\mathrm{roman}^4'}, 'roman_DZ_L1': {'value': 'lambda roman_DZ_S1: roman_DZ_S1', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L2': {'value': 'lambda roman_DZ_S2: roman_DZ_S2', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L3': {'value': 'lambda roman_DZ_S3: roman_DZ_S3', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L4': {'value': 'lambda roman_DZ_S4: roman_DZ_S4', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L5': {'value': 'lambda roman_DZ_S5: roman_DZ_S5', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L6': {'value': 'lambda roman_DZ_S6: roman_DZ_S6', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L7': {'value': 'lambda roman_DZ_S7: roman_DZ_S7', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L8': {'value': 'lambda roman_DZ_S8: roman_DZ_S8', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_B1_1': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.24, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^1'}, 'roman_B1_2': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.36, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^2'}, 'roman_B1_3': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.47, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^3'}, 'roman_B1_4': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.6, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^4'}, 'roman_B1_5': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.76, 'scale': 0.1}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^5'}, 'roman_B1_6': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.47, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^6'}, 'roman_B1_7': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.6, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^7'}, 'roman_B1_8': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.76, 'scale': 0.1}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^8'}, 'roman_B2_1': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^1'}, 'roman_B2_2': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^2'}, 'roman_B2_3': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^3'}, 'roman_B2_4': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^4'}, 'roman_B2_5': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^5'}, 'roman_B2_6': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^6'}, 'roman_B2_7': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^7'}, 'roman_B2_8': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^8'}, 'roman_BMAG_1': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^1'}, 'roman_BMAG_2': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^2'}, 'roman_BMAG_3': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^3'}, 'roman_BMAG_4': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^4'}, 'roman_BMAG_5': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^5'}, 'roman_BMAG_6': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^6'}, 'roman_BMAG_7': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^7'}, 'roman_BMAG_8': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^8'}, 'roman_B3NL_1': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^1'}, 'roman_B3NL_2': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^2'}, 'roman_B3NL_3': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^3'}, 'roman_B3NL_4': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^4'}, 'roman_B3NL_5': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^5'}, 'roman_B3NL_6': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^6'}, 'roman_B3NL_7': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^7'}, 'roman_B3NL_8': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^8'}, 'roman_BK_1': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^1'}, 'roman_BK_2': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^2'}, 'roman_BK_3': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^3'}, 'roman_BK_4': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^4'}, 'roman_BK_5': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^5'}, 'roman_BK_6': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^6'}, 'roman_BK_7': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^7'}, 'roman_BK_8': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^8'}, 'roman_PM1': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^1'}, 'roman_PM2': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^2'}, 'roman_PM3': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^3'}, 'roman_PM4': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^4'}, 'roman_PM5': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^5'}, 'roman_PM6': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^6'}, 'roman_PM7': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^7'}, 'roman_PM8': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^8'}}
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt type = []
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt stop_at_error = False
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt version = None
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt input_params = ['H0', 'As', 'roman_DZ_S1', 'roman_DZ_S2', 'roman_DZ_S3', 'roman_DZ_S4', 'roman_DZ_S5', 'roman_DZ_S6', 'roman_DZ_S7', 'roman_DZ_S8', 'roman_M1', 'roman_M2', 'roman_M3', 'roman_M4', 'roman_M5', 'roman_M6', 'roman_M7', 'roman_M8', 'roman_A1_1', 'roman_A1_2', 'roman_A2_1', 'roman_A2_2', 'roman_BTA_1', 'roman_DZ_L1', 'roman_DZ_L2', 'roman_DZ_L3', 'roman_DZ_L4', 'roman_DZ_L5', 'roman_DZ_L6', 'roman_DZ_L7', 'roman_DZ_L8', 'roman_B1_1', 'roman_B1_2', 'roman_B1_3', 'roman_B1_4', 'roman_B1_5', 'roman_B1_6', 'roman_B1_7', 'roman_B1_8', 'roman_PM1', 'roman_PM2', 'roman_PM3', 'roman_PM4', 'roman_PM5', 'roman_PM6', 'roman_PM7', 'roman_PM8', 'roman_BMAG_1', 'roman_BMAG_2', 'roman_A1_3', 'roman_A1_4', 'roman_A1_5', 'roman_A1_6', 'roman_A1_7', 'roman_A1_8', 'roman_A2_3', 'roman_A2_4', 'roman_A2_5', 'roman_A2_6', 'roman_A2_7', 'roman_A2_8', 'roman_BTA_2', 'roman_BTA_3', 'roman_BTA_4', 'roman_BTA_5', 'roman_BTA_6', 'roman_BTA_7', 'roman_BTA_8', 'roman_BARYON_Q1', 'roman_BARYON_Q2', 'roman_BARYON_Q3', 'roman_BARYON_Q4', 'roman_B2_1', 'roman_B2_2', 'roman_B2_3', 'roman_B2_4', 'roman_B2_5', 'roman_B2_6', 'roman_B2_7', 'roman_B2_8', 'roman_BMAG_3', 'roman_BMAG_4', 'roman_BMAG_5', 'roman_BMAG_6', 'roman_BMAG_7', 'roman_BMAG_8', 'roman_B3NL_1', 'roman_B3NL_2', 'roman_B3NL_3', 'roman_B3NL_4', 'roman_B3NL_5', 'roman_B3NL_6', 'roman_B3NL_7', 'roman_B3NL_8', 'roman_BK_1', 'roman_BK_2', 'roman_BK_3', 'roman_BK_4', 'roman_BK_5', 'roman_BK_6', 'roman_BK_7', 'roman_BK_8']
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt output_params = []
+# 3x2pt_tatt setting theory camb version = '1.6.7'
+# 3x2pt_tatt setting theory camb path = './external_modules/code/CAMB'
+# 3x2pt_tatt setting theory camb speed = 0.3
+# 3x2pt_tatt setting theory camb stop_at_error = False
+# 3x2pt_tatt setting theory camb ignore_obsolete = False
+# 3x2pt_tatt setting theory camb use_renames = True
+# 3x2pt_tatt setting theory camb external_primordial_pk = False
+# 3x2pt_tatt setting theory camb use_non_linear_ratio = False
+# 3x2pt_tatt setting theory camb renames = {'omegabh2': 'ombh2', 'omegach2': 'omch2', 'omegal': 'omega_de', 'omegak': 'omk', 'yhe': 'YHe', 'yheused': 'YHe', 'YpBBN': 'Y_p', 'omegan2': 'omnuh2'}
+# 3x2pt_tatt setting theory camb input_params = ['ns', 'As', 'H0', 'w', 'wa', 'mnu', 'tau', 'omegabh2', 'omegach2']
+# 3x2pt_tatt setting theory camb output_params = ['omegal', 'sigma8', 'age', 'rdrag', 'yheused', 'omegan2']
+# 3x2pt_tatt setting theory camb extra_args halofit_version = 'mead2020'
+# 3x2pt_tatt setting theory camb extra_args AccuracyBoost = 1.05
+# 3x2pt_tatt setting theory camb extra_args lens_potential_accuracy = 1.0
+# 3x2pt_tatt setting theory camb extra_args kmax = 10
+# 3x2pt_tatt setting theory camb extra_args k_per_logint = 10
+# 3x2pt_tatt setting theory camb extra_args nnu = 3.046
+# 3x2pt_tatt setting theory camb extra_args standard_neutrino_neff = 3.046
+# 3x2pt_tatt setting theory camb extra_args num_massive_neutrinos = 1
+# 3x2pt_tatt setting theory camb extra_args dark_energy_model = 'ppf'
+# 3x2pt_tatt setting theory camb extra_args accurate_massive_neutrino_transfers = False
+# 3x2pt_tatt setting theory camb extra_args neutrino_hierarchy = 'degenerate'
+# 3x2pt_tatt setting theory camb extra_args MassiveNuMethod = 'Nu_best'
+# 3x2pt_tatt setting theory camb extra_args meffsterile = 0.0
+# 3x2pt_tatt setting theory camb extra_args TCMB = 2.7255
+# 3x2pt_tatt setting theory camb extra_args bbn_predictor = 'PRIMAT_Yp_DH_ErrorMC_2021.dat'
+# 3x2pt_tatt setting theory camb extra_args Alens = 1.0
+# 3x2pt_tatt setting theory camb extra_args omk = 0.0
+# 3x2pt_tatt setting theory camb extra_args recombination_model = 'Recfast'
+# 3x2pt_tatt setting theory camb extra_args reionization_model = 'TanhReionization'
+# 3x2pt_tatt setting theory camb extra_args non_linear_model = 'Halofit'
+# 3x2pt_tatt setting theory camb extra_args initial_power_model = 'InitialPowerLaw'
+# 3x2pt_tatt setting theory camb extra_args lSampleBoost = 1.0
+# 3x2pt_tatt setting theory camb extra_args lAccuracyBoost = 1.0
+# 3x2pt_tatt setting theory camb extra_args DoLateRadTruncation = True
+# 3x2pt_tatt setting theory camb extra_args lens_margin = 150
+# 3x2pt_tatt setting theory camb extra_args k_eta_fac = 2.5
+# 3x2pt_tatt setting theory camb extra_args lens_k_eta_reference = 18000.0
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_4_4_4_-d0fa0450af223074.npz recomputed key d0fa0450af223074bf0ba97fe83c9ac183539983f577ad3bc57cf3c48e204510 (setting 241dff597624a6c6, points f0f32230ce09f2fa, identity 8154550dc1c09698; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_8_8_8_-ac28287ae43cee26.npz recomputed key ac28287ae43cee264125ceb9b353bf1f1c988306232f97c94fc4621f5c6a13b9 (setting 710ac7e8daab73b3, points f0f32230ce09f2fa, identity 8154550dc1c09698; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_4_4_4_-ac1e4158f9582a01.npz recomputed key ac1e4158f9582a0149eda67e94a24f59c103276e6134dfa4ee793e66b82af76b (setting 032a9edaaef50bf5, points f0f32230ce09f2fa, identity c081934088c1e9e9; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_8_8_8_-d76f9a48b5c2caf1.npz recomputed key d76f9a48b5c2caf155ee4be30b8b532f0c0441515c8095ffec094ee7ba8adf2c (setting c836b05357314718, points f0f32230ce09f2fa, identity c081934088c1e9e9; no stored entry with this key)
 # level m_ss m_gs m_gg family max_to_reference max_to_finer worst_fisher_row passes
-0 1 1 1 3x2pt_nla 0.00415386 0.00415385 10 yes
-0 1 1 1 3x2pt_tatt 0.00415371 0.0041537 10 yes
+0 1 1 1 3x2pt_nla 0.0012426 0.00124261 5 yes
+0 1 1 1 3x2pt_tatt 0.00124255 0.00124256 5 yes
 # selected MCMC setting: (0,1,1,1)

@@ -1,0 +1,27 @@
+# nonlimber_accuracyboost scan: roman_real example2 (real space): the MCMC setting from the focused points
+# script: tests/data_vector/nonlimber_boost_scan.py
+# configuration: tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml, the N-random-models example
+# points: tests/nmodels_focused_example2.npz (sha256 8f867ea544d793fd4310587414ad8a72787f765e4af08747d0b7e94457dbca1b), 25 points: 25 drawn, 0 held
+# CAMB: halofit_version mead2020, nnu 3.046, standard_neutrino_neff 3.046, AccuracyBoost 1.05, k_per_logint 10, kmax 10.0, N_eff applied 3.046
+# likelihood, shared by every row but for the boost: accuracyboost 1.0, integration_accuracy 0, nonlimber_accuracyboost 4.0, nonlimber_lowrank_gg 0, adopt_limber_gg 0, adopt_limber_gs 0, lmax_nonlimber 225, nonlimber_tolerance_gg 0.001, nonlimber_tolerance_gs 0.0002, nonlimber_zmax 4.5
+# early-exit tolerances in use (gg, gs) (0.001, 0.0002) at every boost, read back
+# the boost sets only the radial grid, NL_Nchi = 511 m + 1 with m = accuracyboost x boost rounded up to a power of two, and the FFTLog padding that scales with it (cosmolike set_nl_nchi)
+# threads: 5 OpenMP per process, 1 process(es)
+# reference: nonlimber_accuracyboost 8; finer reference 16, evaluated at every point
+# delta chi2 = (d - d_ref)^T C^-1 (d - d_ref), C^-1 the masked inverse covariance; '>= 0.2' counts the points at or above 0.2
+# time: one cosmolike data-vector computation after the table refresh, mean +- standard error over the points; reported only
+# A/B/A at the first point: boosts 1, 8, 1: the two boost-1 vectors are identical bit for bit; boost 8 differs from them
+
+| boost | role | focused: max / median / >= 0.2 | all: max | time [ms] |
+|---|---|---|---|---|
+| 1 | candidate | 0.000135 / 2.75e-06 / 0 of 25 | 0.000135 | 117.2 +- 1.0 |
+| 2 | candidate | 8.19e-05 / 1.59e-05 / 0 of 25 | 8.19e-05 | 139.7 +- 0.3 |
+| 4 | candidate | 2.67e-05 / 2.79e-07 / 0 of 25 | 2.67e-05 | 205.0 +- 0.3 |
+| 8 | reference | 0 / 0 / 0 of 25 | 0 | 338.2 +- 0.7 |
+| 16 | finer reference, no limit | 5.67e-05 / 7.28e-07 / 0 of 25 | 5.67e-05 | 609.7 +- 1.0 |
+
+# rule: the first of 1, 2, 4 at least 1 (the smallest candidate) with delta chi2 < 0.2 at every one of the 25 points; none passing selects nothing
+# reference to finer: boost 8 against 16: maximum delta chi2 5.666e-05, median 7.282e-07; reported, no limit
+# selected MCMC setting: nonlimber_accuracyboost 1
+# reference store: projects/roman_real/tests/data_vector/references/nonlimber_boost_scan_example2_roman_real.combo_3x2pt_boost8-e8656011a016dad8.npz recomputed key e8656011a016dad8c0c30dc89b442d29ae8530d9c704b3e6a5ca36230c8b6b50 (setting 44aeed595b32001d, points 0b0229c488e1a4a5, identity 733d3ca2f6ed4325; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/nonlimber_boost_scan_example2_roman_real.combo_3x2pt_boost16-7ff66729f44823ee.npz recomputed key 7ff66729f44823ee2b9fb8b047f1bbf70f3aaaca41f22aad5be7d9b926f075da (setting 875c3fc1c54ffd3f, points 0b0229c488e1a4a5, identity 733d3ca2f6ed4325; no stored entry with this key)

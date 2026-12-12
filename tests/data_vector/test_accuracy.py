@@ -16,11 +16,14 @@ settings are defined by HIGH_ACCURACY_LIKELIHOOD and HIGH_ACCURACY_CAMB_EXTRA_AR
 
 AX99 compares ordinary predictions with the saved pushed calculation on its
 historical bank of 50 named points. It reports distances throughout that bank.
-The native stress study retains ten named extreme points from the bank and
-compares level seven to a set of local and global quadrature settings.
-These broad-prior results give postprocessing guidance.
+The native integration check compares level seven with a set of local
+and global quadrature settings at the 25 broad points of the 3x2pt Fisher
+folder; these broad-prior results select the postprocessing setting.
 
-The ordinary accuracy check uses 25 complete Fisher-focused draws per probe.
+The ordinary accuracy check uses 25 complete Fisher-focused draws per probe,
+in LCDM: the frozen example evaluated at points drawn from its conditional
+LCDM Fisher (w0 = -1, wa = 0 fixed; the tables
+fisher_reference/lcdm_forecast/focused_native_<probe>.npz).
 The same draws select the MCMC native setting (the integration_accuracy
 level and probe multipliers the class yamls ship): the first candidate,
 in node-count order, with delta chi2 < 0.2 at every focused point. From
@@ -48,10 +51,13 @@ into it. --recompute-references (with --select-focused-native or
 first row of one stored reference and compares it with the store
 (--dry-run: checks the stored files only, no model).
 
-Test the cost of a refinement separately with eight OpenMP threads and
-single-threaded BLAS, from the Cocoa directory:
+Test the cost of a refinement separately with the timing thread count
+(five OpenMP threads, or every core of a machine with fewer than five;
+shared_test_units.common.TIMING_OMP_THREADS) and single-threaded BLAS,
+from the Cocoa directory:
 
-    COCOA_TEST_OMP_THREADS=8 COCOA_NATIVE_COST_SEARCH=1 python -m pytest -s \\
+    OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 COCOA_NATIVE_COST_SEARCH=1 \\
+        python -m pytest -s \\
         projects/roman_real/tests/data_vector/test_accuracy.py -k native_cost_search
 
 The cost search uses 25 focused and 25 broad joint cosmology and nuisance
@@ -107,9 +113,7 @@ import cocoa_test_utils as u
 # cocoa_test_utils put the core folder on the import path, so the
 # shared package (largest_amplitude_ratio) resolves here
 from shared_test_units import reference_store
-from shared_test_units.suites import nmodels_draw
 from shared_test_units import projection_suites
-import shared_test_units as cct
 import numpy as np
 import pytest
 
@@ -287,41 +291,40 @@ NATIVE_FAMILIES = {
 
 
 def _native_points():
-    """Return the ten N-random-models points of the native check.
+    """Return the 25 broad points of the native check.
 
-    The named AX99 input fixes the 50 cosmologies and their actual seeds.
-    Rank each group by its physical stress variable. Equal scores retain
-    the order of the named input table.
+    The points are the rows of fisher_reference/3x2pt/prior_25_joint.txt,
+    the broad table of the hybrid-emulator check and Figure 1 of the
+    README, checked against the SHA-256 that joint_points.json records.
+    Their ids are 1000 + the row number (1001 to 1025). Each likelihood
+    keeps only the parameters it samples (projection_suites._family_point):
+    the native models are LCDM, so the rows' w and w0pwa are not used.
 
     Returns:
-      Ten (seed, point) pairs, drawn first and held second.
+      25 (id, point) pairs in table order.
     """
-    points, held = nmodels_draw(u=u, example="example2")
-    table, _ = u.NMODELS_POINT_TABLES["example2"]
-    with np.load(os.path.join(u.TESTS_DIR, table), allow_pickle=False) as data:
-        seeds = data["seeds"].copy()
-    fiducial = u.load_frozen_point("example2")
+    import json
+
+    folder = os.path.join(u.test_input("fisher_reference"), "3x2pt")
+    table = os.path.join(folder, "prior_25_joint.txt")
+    with open(os.path.join(folder, "joint_points.json")) as stream:
+        expected = json.load(stream)["sha256"]["prior_25_joint.txt"]
+    if expected != u.sha256_of(table):
+        raise ValueError(f"{table} differs from the digest of joint_points.json.")
+    with open(table) as stream:
+        names = stream.readline().removeprefix("#").split()
+    rows = np.loadtxt(table, ndmin=2)
+    if rows.shape != (25, len(names)):
+        raise ValueError(f"{table} must hold 25 rows of {len(names)} columns.")
     selected = []
-    print("\n  Native integration points from the AX99 input table:", flush=True)
-    for group in (False, True):
-        scores = []
-        for index, point in enumerate(points):
-            if held[index] == group:
-                if group:
-                    score = point["roman_A1_2"]
-                else:
-                    score = cct.largest_amplitude_ratio(point=point, fiducial=fiducial)
-                scores.append((score, index))
-        assert len(scores) == 25
-        for score, index in sorted(scores, key=lambda row: -row[0])[:5]:
-            seed = int(seeds[index])
-            point = points[index]
-            print(
-                f"    seed {seed}: held {group}, Omega_m {point['omegam']:.4f}, "
-                f"n_s {point['ns']:.4f}, stress score {score:.3f}",
-                flush=True,
-            )
-            selected.append((seed, point))
+    print("\n  Native integration points: the 25 broad points", flush=True)
+    for row, values in enumerate(rows, start=1):
+        point = {}
+        for name, value in zip(names, values, strict=True):
+            point[name] = float(value)
+        print(f"    broad row {row} (id {1000 + row}): Omega_m "
+              f"{point['omegam']:.4f}, n_s {point['ns']:.4f}", flush=True)
+        selected.append((1000 + row, point))
     return selected
 
 
@@ -379,12 +382,37 @@ TestNativeIntegrationAccuracy = projection_suites.native_integration_suite(
 )
 
 
+def _native_focused_table(
+    example,  # frozen example of the probe (example1 or example2)
+):
+    """Return the LCDM focused table of the native check and its pin.
+
+    The native integration check is a check in LCDM: the 25 focused
+    points of a probe (13 inside the joint 68% region, 12 between 68%
+    and 95%) are drawn from the frozen example's conditional LCDM Fisher
+    summary (w0 = -1, wa = 0 fixed; u.NATIVE_FOCUSED), and the trials
+    build the frozen example
+    (projection_suites._focused_native_table_inputs). The pin is the
+    digest of the table's payload (names, values, seed) in
+    tests/fisher_reference/pins.json; tests/fisher_region.py draw
+    --tables native writes both.
+
+    Returns:
+      (table path, pin); the run's copy of the table in a run of
+      run_end_to_end.sh, else the committed one.
+    """
+    relative = u.NATIVE_FOCUSED[example][1]
+    return u.test_input(relative), u.focused_pin(relative)
+
+
 def _native_reference(
     example,  # example key selecting the probe's Fisher reference
 ):
-    """Return the directory and pin of the probe's 25 saved joint draws.
+    """Return the directory and pin of the probe's 25 saved w0wa joint draws.
 
-    The pin keeps every quadrature candidate at the same cosmologies and
+    These are the E5 focused draws of the w0wa Fisher benchmark; of the
+    native checks only the cost search (test_native_cost_search) reads
+    them. The pin keeps every quadrature candidate at the same cosmologies and
     nuisance parameters. It is the digest of the table's payload (names,
     values, seed; shared_test_units.common.focused_table_digest), not of
     its file bytes. The returned directory holds the full draws and the
@@ -506,62 +534,23 @@ def test_focused_native_accuracy(
 ):
     """Require ordinary quadrature to agree with level seven on the 25 full draws.
 
-    Each probe uses its own CPL Fisher calibration. NLA and TATT compare the
-    same cosmologies and nuisances, with the extra TATT coefficients fixed at
-    the project's test values.
+    Each probe evaluates its frozen LCDM example at points drawn from the
+    example's conditional LCDM Fisher (_native_focused_table). NLA and TATT
+    compare the same cosmologies and nuisances, with the extra TATT
+    coefficients fixed at the project's test values.
     """
-    directory, table_hash = _native_reference(NATIVE_FAMILIES[family]["example"])
+    table, table_hash = _native_focused_table(NATIVE_FAMILIES[family]["example"])
     projection_suites.check_focused_native_accuracy(
         u=u,
         family=family,
         config=NATIVE_FAMILIES[family],
-        directory=directory,
+        directory=None,
+        table=table,
         table_hash=table_hash,
         reference_setting=NATIVE_REFERENCE,
         finer_setting=NATIVE_FINER,
         store=_open_reference_store(),
     )
-
-
-def cost_diagnostic_seed(
-    record,  # the installed native record of 3x2pt NLA (native_integration_3x2pt_nla.txt)
-):
-    """Return the seed of the point the complete-model cost diagnostic studies.
-
-    The rule: among the native stress points, the one with the largest 3x2pt
-    NLA delta chi2 at level 0 with unit multipliers (the row 0 1 1 1 of the
-    record); a tie goes to the lowest seed. The native scan of the end-to-end
-    run writes the record, so the point follows the current point table.
-
-    Arguments:
-      record = path of native_integration_3x2pt_nla.txt.
-
-    Returns:
-      the seed, an int.
-
-    Raises:
-      ValueError when the record has no column header or no row 0 1 1 1.
-    """
-    names = None
-    with open(record) as handle:
-        for line in handle:
-            words = line.split()
-            if 2 <= len(words) and "#" == words[0] and "integration_accuracy" == words[1]:
-                names = words[1:]
-            elif names is not None and words and not line.startswith("#"):
-                if [0, 1, 1, 1] == [int(float(word)) for word in words[:4]]:
-                    best = None
-                    for name, value in zip(names, words, strict=True):
-                        if not name.startswith("delta_chi2_seed"):
-                            continue
-                        seed = int(name[len("delta_chi2_seed"):])
-                        # largest value; on a tie the lowest seed
-                        if (best is None or float(value) > best[0]
-                                or (float(value) == best[0] and seed < best[1])):
-                            best = (float(value), seed)
-                    if best is not None:
-                        return best[1]
-    raise ValueError(f"{record} has no column header or no row 0 1 1 1.")
 
 
 # The stored reference the agreement check recomputes: the level-7
@@ -616,12 +605,13 @@ def check_reference_store(
         return 0
     family = AGREEMENT_FAMILY
     config = NATIVE_FAMILIES[family]
-    directory, table_hash = _native_reference(config["example"])
+    table, table_hash = _native_focused_table(config["example"])
     common, _ = projection_suites._focused_native_inputs(
         u=u,
         family=family,
         config=config,
-        directory=directory,
+        directory=None,
+        table=table,
         table_hash=table_hash,
     )
     store = _open_reference_store()
@@ -634,7 +624,7 @@ def check_reference_store(
         family=family,
         setting=setting,
         points=common["points"],
-        inputs=common["inputs"],
+        inputs=common.get("inputs"),
     )
     entry = reference_store.lookup(context=store, key=key)
     if entry is None:
@@ -683,7 +673,10 @@ def select_focused_native(
 ):
     """Select the MCMC native setting of one probe on its 25 focused points.
 
-    The NLA and TATT families of the probe walk the candidates of
+    The points and the model are LCDM (_native_focused_table): the frozen
+    example at 25 draws of its conditional LCDM Fisher. Every control
+    other than the native keys is the MCMC example's. The NLA and TATT
+    families of the probe walk the candidates of
     projection_suites.NATIVE_EXTENDED_CANDIDATES in node-count order and
     stop at the first one with delta chi2 < 0.2 at every focused point,
     against level 7 with multipliers 4 (NATIVE_REFERENCE) and against the
@@ -705,12 +698,13 @@ def select_focused_native(
     for ia in ("nla", "tatt"):
         family = f"{probe}_{ia}"
         families[family] = NATIVE_FAMILIES[family]
-    directory, table_hash = _native_reference(families[f"{probe}_nla"]["example"])
+    table, table_hash = _native_focused_table(families[f"{probe}_nla"]["example"])
     setting = projection_suites.select_focused_native_setting(
         u=u,
         label=probe,
         families=families,
-        directory=directory,
+        directory=None,
+        table=table,
         table_hash=table_hash,
         candidates=projection_suites.NATIVE_EXTENDED_CANDIDATES,
         reference_setting=NATIVE_REFERENCE,
@@ -903,6 +897,52 @@ def test_native_cost_ranking():
             )
 
 
+# The rules of diagnose --cost-point. "largest": the broad N-models point
+# with the largest delta chi2 of the MCMC settings against the pushed
+# settings, in the score record the diagnosis itself reads.
+COST_POINT_RULES = ("largest",)
+
+
+def cost_point_seed(
+    rule,  # a name of COST_POINT_RULES
+):
+    """Return the seed of the cost-diagnostic point that a rule selects.
+
+    The record is the broad score record of the N-random-models check
+    (EXAMPLES["example2"]["nmodels_broad_scores"]; in a test run the
+    run's copy, which stage 4 of run_end_to_end.sh writes at today's
+    defaults). Its row i is the broad point of seed seeds[i] of the
+    broad point table, and its third column is the delta chi2 of the
+    MCMC settings. The diagnosis reads the same row as its expected
+    ordinary distance.
+
+    Arguments:
+      rule = "largest": the row with the largest delta chi2 (on a tie,
+             the first row; numpy.argmax returns the first maximum).
+
+    Returns:
+      (seed, row, delta chi2, record path relative to tests/).
+
+    Raises:
+      ValueError for an unknown rule, or when the record and the point
+      table have different row counts.
+    """
+    from shared_test_units.baseline_yamls import tests_path
+
+    if rule not in COST_POINT_RULES:
+        raise ValueError(f"unknown --cost-point rule {rule!r}; use one of {COST_POINT_RULES}")
+    relative = u.EXAMPLES["example2"]["nmodels_broad_scores"]
+    scores = np.loadtxt(tests_path(u, relative), ndmin=2)
+    table = tests_path(u, u.NMODELS_POINT_TABLES["example2"][0])
+    with np.load(table, allow_pickle=False) as saved:
+        seeds = saved["seeds"].tolist()
+    if len(seeds) != len(scores):
+        raise ValueError(f"{relative} has {len(scores)} rows, the point table "
+                         f"{len(seeds)}")
+    row = int(np.argmax(scores[:, 2]))
+    return int(seeds[row]), row, float(scores[row, 2]), relative
+
+
 # __name__ is "__main__" only when this file runs directly as a
 # script; pytest imports the module instead, so this block stays
 # idle under pytest
@@ -927,7 +967,21 @@ if "__main__" == __name__:
     elif sys.argv[1:2] == ["diagnose"]:
         from shared_test_units.accuracy_diagnostic import main
 
-        main(u=u, argv=sys.argv[2:])
+        # --cost-point RULE: the point chosen by a rule (cost_point_seed),
+        # passed on to the diagnosis as --seed
+        argv = sys.argv[2:]
+        if "--cost-point" in argv:
+            if "--seed" in argv:
+                raise SystemExit("Use --cost-point or --seed, not both.")
+            position = argv.index("--cost-point")
+            if position + 1 == len(argv):
+                raise SystemExit(f"--cost-point needs a rule: {COST_POINT_RULES}")
+            rule = argv[position + 1]
+            seed, row, value, record = cost_point_seed(rule=rule)
+            print(f"cost-diagnostic point: --cost-point {rule} is seed {seed} (broad "
+                  f"row {row}, MCMC delta chi2 {value:.3g} in {record})", flush=True)
+            argv[position:position + 2] = ["--seed", str(seed)]
+        main(u=u, argv=argv)
     elif sys.argv[1:2] == ["--redraw-native"]:
         import argparse
         from shared_test_units.figures import plot_native_integration
@@ -1013,15 +1067,6 @@ if "__main__" == __name__:
             write=args.write_yamls,
             yamls=args.yamls,
         ))
-    elif sys.argv[1:2] == ["--cost-seed"]:
-        import argparse
-
-        parser = argparse.ArgumentParser(
-            description="Print the seed of the cost-diagnostic point: the native "
-                        "point with the largest 3x2pt NLA delta chi2 at level 0.")
-        parser.add_argument("--cost-seed", required=True, metavar="NATIVE_3X2PT_NLA_RECORD")
-        args = parser.parse_args()
-        print(cost_diagnostic_seed(record=args.cost_seed))
     elif sys.argv[1:2] == ["--check-reference-store"]:
         import argparse
 
