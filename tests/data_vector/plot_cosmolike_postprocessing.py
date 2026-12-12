@@ -24,7 +24,12 @@ row the scan selected.
 
 --records is the folder that holds <probe>/cosmolike_postprocessing.json
 (default w0wa_accuracy next to this script); the figures go to
---output/cosmolike_postprocessing_<probe>.png and .pdf (default: --records).
+--output/cosmolike_postprocessing_<probe>.png and .pdf (default
+projects/roman_real/chains/plot_cosmolike_postprocessing, which git does not
+track). To redraw the published figures, name their folder:
+
+    python projects/roman_real/tests/data_vector/plot_cosmolike_postprocessing.py \\
+      --output projects/roman_real/tests/data_vector/w0wa_accuracy
 """
 
 from argparse import ArgumentParser
@@ -60,6 +65,9 @@ import numpy as np
 
 
 RECORDS = Path(__file__).resolve().with_name("w0wa_accuracy")
+# The default folder of the figures, in the project's chains/ (git does
+# not track it); --output names the published folder to redraw those.
+OUTPUT = Path(__file__).resolve().parents[2] / "chains" / "plot_cosmolike_postprocessing"
 # probe -> (name, color, marker); Okabe-Ito colors as in the native
 # integration figure
 PROBES = {
@@ -371,9 +379,11 @@ if "__main__" == __name__:
     parser.add_argument("--records", type=Path, default=RECORDS,
                         help="folder of <probe>/cosmolike_postprocessing.json "
                              "(default w0wa_accuracy next to this script)")
-    parser.add_argument("--output", type=Path, default=None,
-                        help="folder of the figure (default: --records)")
+    parser.add_argument("--output", type=Path, default=OUTPUT,
+                        help="folder of the figure (default chains/"
+                             "plot_cosmolike_postprocessing in the project; "
+                             "tests/data_vector/w0wa_accuracy redraws the "
+                             "published figures)")
     args = parser.parse_args()
-    output = args.records if args.output is None else args.output
-    plot(args.records, output)
-    print(f"wrote {output}/cosmolike_postprocessing_<probe>.png and .pdf")
+    plot(args.records, args.output)
+    print(f"wrote {args.output}/cosmolike_postprocessing_<probe>.png and .pdf")

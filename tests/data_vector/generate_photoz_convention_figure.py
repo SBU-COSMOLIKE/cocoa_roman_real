@@ -1,4 +1,4 @@
-"""Regenerate the photo-z convention figures in tests/data_vector/figures/.
+"""Draw the photo-z convention figures.
 
 The machinery and its documentation live in
 cosmolike_core/shared_test_units/figures.py (photoz_convention_figures):
@@ -12,6 +12,12 @@ To run (from the Cocoa/ folder, cocoa environment active,
 start_cocoa.sh sourced):
 
     python ./projects/roman_real/tests/data_vector/generate_photoz_convention_figure.py
+
+The two PNGs go to projects/roman_real/chains/generate_photoz_convention_figure/,
+which git does not track. To redraw the published PNGs, name their folder:
+
+    python ./projects/roman_real/tests/data_vector/generate_photoz_convention_figure.py \\
+        --output-dir ./projects/roman_real/tests/data_vector/figures
 """
 
 import os
@@ -23,13 +29,18 @@ os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 
 import sys
 
-# Figures belong in figures/ beside these data-vector checks. The
-# shared harness and frozen inputs remain one folder above, in tests/.
-# Resolve both from this script so it can be launched from any working
-# directory.
+# The shared harness and frozen inputs live one folder above, in tests/.
+# By default the figures go to the project's chains/ folder, which git
+# does not track; the published PNGs in figures/ beside this script change
+# only when --output-dir names that folder. Every path is resolved from
+# this script, so it can be launched from any working directory.
 DATA_VECTOR = os.path.dirname(os.path.abspath(__file__))
-FIGURES = os.path.join(DATA_VECTOR, "figures")
 TESTS = os.path.dirname(DATA_VECTOR)
+OUTPUT = os.path.join(
+    os.path.dirname(TESTS),
+    "chains",
+    "generate_photoz_convention_figure",
+)
 sys.path.insert(0, TESTS)
 import cocoa_test_utils as u
 
@@ -44,8 +55,10 @@ if "__main__" == __name__:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--output-dir",
-        default=FIGURES,
-        help="folder for the two PNGs (default: figures/ beside this script)",
+        default=OUTPUT,
+        help="folder for the two PNGs (default: chains/"
+             "generate_photoz_convention_figure in the project; "
+             "tests/data_vector/figures redraws the published PNGs)",
     )
     args = parser.parse_args()
     os.makedirs(args.output_dir, exist_ok=True)

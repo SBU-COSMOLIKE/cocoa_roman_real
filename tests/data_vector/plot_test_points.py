@@ -6,7 +6,7 @@ and 95% regions of the Fisher forecast the focused points are drawn
 from. The panels are the cosmological parameters and the two NLA
 intrinsic-alignment parameters (amplitude and redshift slope).
 
-Figure 1, figures/test_points.png (Lambda-CDM): the focused points and
+Figure 1, test_points.png (Lambda-CDM): the focused points and
 the Fisher regions come from the focused tables
 tests/fisher_reference/lcdm_forecast/focused_native_<probe>.npz (rows,
 Fisher center and the conditional Lambda-CDM Fisher precision, whose
@@ -14,28 +14,46 @@ inverse is the drawn covariance); the broad points of both triangles
 are the 3x2pt broad table tests/fisher_reference/3x2pt/prior_25_joint.txt,
 which every likelihood of the check evaluates at w0 = -1, wa = 0.
 
-Second figure, figures/test_points_w0wa.png: the points of the w0wa
+Second figure, test_points_w0wa.png: the points of the w0wa
 checks over the w0wa Fisher regions, from tests/fisher_reference/mcmc_w0wa/
 (reference.json, bounded_covariance.txt, focused_25_joint.txt and the
 broad table prior_25.txt).
 
 Cosmic shear is in the lower triangle and 3x2pt in the upper triangle.
 
+Every panel with a parameter that sigma8 depends on also shades where
+sigma8 < 0.6 and where sigma8 > 1, the window the broad draws apply. That
+sigma8 is the Eisenstein & Hu approximation of sigma8_eisenstein_hu.py,
+on a grid over the panel with every other parameter at the Fisher center.
+
+Both figures go to --output (default
+projects/PROJECT/chains/plot_test_points/, which git does not track).
+In a run of run_end_to_end.sh (COCOA_TEST_RUN set) the tables are read
+from the run's copy of tests/ (RUN/tests/), which holds the run's points.
 To run (from the Cocoa/ folder, cocoa environment active):
 
     python projects/PROJECT/tests/data_vector/plot_test_points.py
+
+and to redraw the published figures in tests/data_vector/figures:
+
+    python projects/PROJECT/tests/data_vector/plot_test_points.py \\
+        --output projects/PROJECT/tests/data_vector/figures
 """
 
 import json
 import os
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
 import numpy as np
 from getdist import plots
 from getdist.gaussian_mixtures import GaussianND
+from matplotlib.colors import to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
+
+from sigma8_eisenstein_hu import SIGMA8_WINDOW, sigma8
 
 # Figure style of the whole notebook: the shared plotting functions never change
 # rcParams, so these lines set every font, tick and grid default.
@@ -61,6 +79,13 @@ matplotlib.rcParams['savefig.format'] = 'pdf'
 # The folders of this file and of the saved point tables.
 HERE = os.path.dirname(os.path.abspath(__file__))
 TESTS = os.path.dirname(HERE)
+# The default folder of the figures, in the project's chains/ (git does
+# not track it); --output names the published folder to redraw those.
+OUTPUT = os.path.join(os.path.dirname(TESTS), "chains", "plot_test_points")
+# The folder of the shared test helpers: Cocoa/ is three levels above
+# tests/ (tests -> roman_real -> projects -> Cocoa).
+CORE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(TESTS))),
+                    "external_modules", "code", "cosmolike_core")
 
 # The cosmological parameters of the panels and their labels; the two
 # intrinsic-alignment parameters are found by name (..._A1_1, ..._A1_2).
@@ -73,6 +98,42 @@ FOCUSED_COLOR = "#0072B2"
 BROAD_COLOR = "#E69F00"
 # reddish purple: the regions the prior excludes
 EXCLUDED_COLOR = "#CC79A7"
+
+# The sigma8 window of the broad draws, shaded where sigma8 leaves it:
+# light sky blue with backslash hatching below 0.6, light yellow with
+# slash hatching above 1 (the hatching tells them apart in grayscale).
+# Each entry holds the fill color, the hatch color and the hatch pattern.
+SIGMA8_LOW_STYLE = (to_rgba("#56B4E9", 0.16), to_rgba("#56B4E9", 0.55), "\\\\\\")
+SIGMA8_HIGH_STYLE = (to_rgba("#F0E442", 0.30), to_rgba("#C9B800", 0.55), "///")
+
+# The parameters sigma8 depends on, with the values of the Lambda-CDM
+# examples for those a figure does not draw (w0 = -1, w0 + wa = -1).
+SIGMA8_PARAMS = {"omegam": None, "As_1e9": None, "ns": None, "H0": None,
+                 "omegab": None, "w": -1.0, "w0pwa": -1.0}
+
+
+def tests_input(relative):
+    """Return the path of a saved input under tests/, the run's copy first.
+
+    A run of run_end_to_end.sh copies the published inputs into its run
+    folder (RUN/tests/, named by COCOA_TEST_RUN) and redraws some of them,
+    for example the focused tables; its figures must show the run's
+    points. shared_test_units.baseline_yamls.test_input returns
+    RUN/tests/<relative> when that path exists, else tests/<relative>.
+
+    Arguments:
+      relative = the path relative to tests/, for example "fisher_reference".
+
+    Returns:
+      the absolute path (str).
+    """
+    # this script runs without the project's test utilities, which
+    # otherwise put the cosmolike_core folder on the import path
+    if CORE not in sys.path:
+        sys.path.insert(0, CORE)
+    from shared_test_units.baseline_yamls import test_input
+
+    return test_input(tests_dir=TESTS, relative=relative)
 
 
 def read_table(path):
@@ -117,6 +178,62 @@ def allowed_region(folder):
         if match:
             omegabh2 = float(match.group(1))
     return raw, box, omegabh2
+
+
+def sigma8_handles():
+    """Return the two legend entries of the sigma8 shading."""
+    low, high = SIGMA8_WINDOW
+    return [Patch(facecolor=SIGMA8_LOW_STYLE[0], edgecolor=SIGMA8_LOW_STYLE[1],
+                  hatch=SIGMA8_LOW_STYLE[2], lw=0, label=rf"$\sigma_8 < {low:g}$"),
+            Patch(facecolor=SIGMA8_HIGH_STYLE[0], edgecolor=SIGMA8_HIGH_STYLE[1],
+                  hatch=SIGMA8_HIGH_STYLE[2], lw=0, label=rf"$\sigma_8 > {high:g}$")]
+
+
+def shade_sigma8(ax, x, y, xlim, ylim, center, points=90):
+    """Shade where sigma8 leaves the window of the broad draws in one panel.
+
+    sigma8 is the Eisenstein & Hu approximation, on a points x points
+    grid over the panel; every parameter other than x and y sits at
+    center (missing ones at the SIGMA8_PARAMS values). A panel whose
+    two parameters sigma8 does not depend on stays unshaded. The shading
+    sits behind the contours and the points (zorder 0).
+
+    Arguments:
+      ax = the panel; x, y = its parameter names; xlim, ylim = its ranges.
+      center = {parameter: value} of the panel's Fisher center.
+    """
+    if x not in SIGMA8_PARAMS and y not in SIGMA8_PARAMS:
+        return
+
+    # Step 1: the grid over the panel and every sigma8 parameter on it.
+    grid_x, grid_y = np.meshgrid(np.linspace(xlim[0], xlim[1], points),
+                                 np.linspace(ylim[0], ylim[1], points))
+    values = {}
+    for name, default in SIGMA8_PARAMS.items():
+        value = center.get(name, default)
+        values[name] = np.full(grid_x.shape, np.nan if value is None else value)
+    for name, grid in ((x, grid_x), (y, grid_y)):
+        if name in values:
+            values[name] = grid
+    if any(np.isnan(v).any() for v in values.values()):
+        raise ValueError(f"shade_sigma8: the center lacks a sigma8 parameter: {center}")
+
+    # Step 2: sigma8 on the grid (wa = (w0 + wa) - w0).
+    result = sigma8(values["As_1e9"], values["ns"], values["H0"], values["omegab"],
+                    values["omegam"], values["w"], values["w0pwa"] - values["w"])
+
+    # Step 3: the two regions, each filled and hatched.
+    low, high = SIGMA8_WINDOW
+    for (fill, hatch_color, hatch), region in ((SIGMA8_LOW_STYLE, (0.0, low)),
+                                               (SIGMA8_HIGH_STYLE, (high, np.inf))):
+        inside = (result >= region[0]) & (result <= region[1])
+        if not inside.any():
+            continue
+        levels = [region[0], min(region[1], 1.0 + result.max())]
+        shading = ax.contourf(grid_x, grid_y, result, levels=levels, colors=[fill],
+                              hatches=[hatch], zorder=0, antialiased=True)
+        shading.set_edgecolor(hatch_color)
+        shading.set_linewidth(0.0)
 
 
 def probe_inputs(folder, broad_table="prior_25_joint.txt", focused_npz=None):
@@ -209,7 +326,9 @@ def draw(shear_folder, joint_folder, output, broad_table="prior_25_joint.txt",
     # Step 6b: the regions the prior excludes inside the axis ranges (which
     # stop at the parameter box), shaded in every panel: the emulator caps
     # and the Omega_b h^2 cap in the H0-Omega_b panels. Both probes share
-    # these limits.
+    # these limits. Then the sigma8 shading, with the center of the
+    # panel's own triangle.
+    centers = [dict(zip(params, probe[5])) for probe in (lower, upper)]
     for i in range(n):
         for j in range(n):
             ax = g.subplots[i, j]
@@ -217,6 +336,7 @@ def draw(shear_folder, joint_folder, output, broad_table="prior_25_joint.txt",
                 continue
             x, y = params[j], params[i]
             xlim, ylim = limits[x], limits[y]
+            shade_sigma8(ax, x, y, xlim, ylim, centers[0] if i > j else centers[1])
             for name, (low, high), axis in ((x, xlim, "x"), (y, ylim, "y")):
                 if name not in box:
                     continue
@@ -261,14 +381,18 @@ def draw(shear_folder, joint_folder, output, broad_table="prior_25_joint.txt",
         legend.remove()
     handles = [Patch(color="gray", alpha=0.6, label="Fisher 68% and 95%"),
                Line2D([], [], ls="none", marker="o", color=FOCUSED_COLOR,
-                      label="25 focused points"),
+                      label="focused points"),
                Line2D([], [], ls="none", marker="s", color=BROAD_COLOR,
-                      label="25 broad points"),
-               Patch(color=EXCLUDED_COLOR, alpha=0.18, label="excluded by the prior")]
+                      label="broad points"),
+               Patch(color=EXCLUDED_COLOR, alpha=0.18, label="excluded by the prior"),
+               *sigma8_handles()]
     legend = g.fig.legend(handles=handles, loc="lower center",
-                          bbox_to_anchor=(0.5, 1.0), ncol=4, frameon=False,
+                          bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False,
                           fontsize=13)
-    title = g.fig.text(0.5, 1.05, "lower triangle: cosmic shear;  upper triangle: 3×2pt",
+    # the title sits just above the legend's measured top edge
+    g.fig.canvas.draw()
+    top = legend.get_window_extent().transformed(g.fig.transFigure.inverted()).y1
+    title = g.fig.text(0.5, top + 0.01, "lower triangle: cosmic shear;  upper triangle: 3×2pt",
                        fontsize=14, ha="center", va="bottom",
                        transform=g.fig.transFigure)
 
@@ -290,18 +414,31 @@ def draw(shear_folder, joint_folder, output, broad_table="prior_25_joint.txt",
 
 
 if "__main__" == __name__:
-    os.makedirs(os.path.join(HERE, "figures"), exist_ok=True)
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument(
+        "--output",
+        default=OUTPUT,
+        help="folder of the two figures (default chains/plot_test_points in "
+             "the project; tests/data_vector/figures redraws the published "
+             "figures)",
+    )
+    args = parser.parse_args()
+    os.makedirs(args.output, exist_ok=True)
     # Figure 1: the Lambda-CDM native check; both triangles take the 3x2pt
     # broad points, which every likelihood of the check evaluates
-    lcdm = os.path.join(TESTS, "fisher_reference", "lcdm_forecast")
-    draw(shear_folder=os.path.join(TESTS, "fisher_reference"),
-         joint_folder=os.path.join(TESTS, "fisher_reference", "3x2pt"),
-         output=os.path.join(HERE, "figures", "test_points.png"),
+    # (the run's copy of fisher_reference/ in a run of run_end_to_end.sh)
+    fisher = tests_input("fisher_reference")
+    lcdm = os.path.join(fisher, "lcdm_forecast")
+    draw(shear_folder=fisher,
+         joint_folder=os.path.join(fisher, "3x2pt"),
+         output=os.path.join(args.output, "test_points.png"),
          focused_tables=(os.path.join(lcdm, "focused_native_shear.npz"),
                          os.path.join(lcdm, "focused_native_3x2pt.npz")))
     # the w0waCDM checks: the points of the w0wa examples over the w0wa
     # Fisher regions (fisher_reference/mcmc_w0wa/; broad table prior_25.txt)
-    draw(shear_folder=os.path.join(TESTS, "fisher_reference", "mcmc_w0wa", "shear"),
-         joint_folder=os.path.join(TESTS, "fisher_reference", "mcmc_w0wa", "3x2pt"),
-         output=os.path.join(HERE, "figures", "test_points_w0wa.png"),
+    draw(shear_folder=os.path.join(fisher, "mcmc_w0wa", "shear"),
+         joint_folder=os.path.join(fisher, "mcmc_w0wa", "3x2pt"),
+         output=os.path.join(args.output, "test_points_w0wa.png"),
          broad_table="prior_25.txt")

@@ -36,7 +36,10 @@ The selection, in the fixed order 1, 2, 4; it never reads a timing:
     setting is read from the focused record in --output-dir; without it
     the example's own value is the lower bound, and the record says so.
 When no candidate passes, nothing is selected and the record says so. The
-script never edits a yaml.
+scan never edits a yaml. --apply-selection RECORD --yamls DIR (no model)
+writes the MCMC setting of a focused record into the working copies DIR
+of a test run of run_end_to_end.sh, as nonlimber_settings_scan.py
+--apply-selection does for the cap and the early exits.
 
 The leftover-state check. The boost setter redraws cosmolike's table
 nonce (Ntable.random), so every cached table rebuilds. At the first point
@@ -248,6 +251,53 @@ def select_boost(
         if np.all(column < scan.DELTA_CHI2_LIMIT):
             return candidate
     return None
+
+
+def apply_selection(
+    source,  # a focused record of this scan
+    yamls,  # the working copies of a test run (RUN/yamls)
+    change_log,  # tab-separated log of every yaml change, or None
+):
+    """Write the MCMC setting of a focused record into the working copies.
+
+    The likelihoods are those of the non-Limber settings scan
+    (nonlimber_settings_scan.NONLIMBER_DEFAULTS, the classes with
+    non-Limber spectra); apply_selected_settings.apply_working writes
+    nonlimber_accuracyboost into every block of the working copies that
+    states it, so a later step of the run computes with the choice.
+
+    Arguments:
+      source = the focused record (nonlimber_boost_scan_focused.txt).
+      yamls = the working copies of the run.
+      change_log = the run's working_changes.tsv, or None.
+
+    Returns:
+      0.
+
+    Raises:
+      ValueError when the record names no selected MCMC setting.
+    """
+    # apply_selected_settings.py sits next to this script (the folder
+    # Python puts first on the import path when it runs a script)
+    from apply_selected_settings import apply_working
+
+    value = None
+    with open(source) as f:
+        for line in f:
+            if line.startswith(MCMC_PREFIX):
+                value = line[len(MCMC_PREFIX):].split()[0]
+    if value is None or "none" == value:
+        raise ValueError(f"{source} names no selected MCMC setting; rerun --bank focused")
+    made = apply_working(
+        folder=yamls,
+        likelihoods=scan.NONLIMBER_DEFAULTS,
+        values={"nonlimber_accuracyboost": float(value)},
+        selection="nonlimber_boost_scan.py --bank focused",
+        change_log=change_log,
+    )
+    print(f"working copies: MCMC nonlimber_accuracyboost {value} ({len(made)} yaml "
+          f"lines changed in {yamls})", flush=True)
+    return 0
 
 
 def mcmc_lower_bound(
@@ -562,7 +612,23 @@ def main():
                              "write nothing")
     parser.add_argument("--mpi", action="store_true",
                         help="split the points over the MPI processes of mpirun")
+    parser.add_argument("--apply-selection", default=None, metavar="RECORD",
+                        help="write the MCMC setting of a focused record into the "
+                             "working copies --yamls (no model)")
+    parser.add_argument("--yamls", default=None,
+                        help="--apply-selection: the working copies of a test run")
+    parser.add_argument("--change-log", default=None,
+                        help="--apply-selection: tab-separated log of every yaml change")
     args = parser.parse_args()
+    if args.apply_selection is not None:
+        if args.yamls is None:
+            parser.error("--apply-selection needs --yamls, the working copies "
+                         "of a test run")
+        return apply_selection(
+            source=args.apply_selection,
+            yamls=args.yamls,
+            change_log=args.change_log,
+        )
     output_dir = args.output_dir
     if output_dir is None:
         output_dir = os.path.join(os.path.dirname(scan.TESTS_DIR), "chains",

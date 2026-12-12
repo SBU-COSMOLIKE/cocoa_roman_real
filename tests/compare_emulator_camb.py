@@ -415,7 +415,18 @@ def main(
             action="store_true",
             help="Fix w0 = -1 and wa = 0 (the benchmark samples w0 and wa)",
         )
+        parser.add_argument(
+            "--tatt",
+            action="store_true",
+            help="The standard forecast with TATT (IA_model 1): the TATT "
+                 "coefficients are free, centered at TATT_POINT",
+        )
+    else:
+        parser.set_defaults(tatt=False)
     args = parser.parse_args()
+    if args.tatt and (args.lcdm or args.save_fisher_contours or args.ladder
+                      or args.validate_fisher_steps or args.mcmc_w0wa):
+        parser.error("--tatt belongs to the standard forecast only.")
     if args.ladder and args.validate_fisher_steps:
         parser.error("--ladder belongs to the cheap screen, not --validate-fisher-steps.")
     if args.mcmc_w0wa:
@@ -587,6 +598,33 @@ def main(
         # fiducial. Its full CPL matrix also gives the conditional ΛCDM
         # amplitude–matter target when w0 = -1 and wa = 0.
         fisher_center = standard_fisher_center(probe=args.probe)
+    if args.tatt:
+        # The TATT forecast: the standard forecast of the probe with
+        # IA_model 1. The benchmark samples the TATT coefficients
+        # (roman_A2_1, roman_A2_2, roman_BTA_1) with their example priors;
+        # the center puts them at TATT_POINT, the TATT point of the frozen
+        # snapshot. The shared Fisher then differentiates them too
+        # (fisher._fisher_parameter_names). The copy keeps the standard
+        # center, steps and accuracy ladder; its folder is removed when
+        # the process ends.
+        from tempfile import TemporaryDirectory
+        from cobaya.yaml import yaml_dump, yaml_load_file
+        import cocoa_test_utils as u
+
+        if not standard_configuration:
+            parser.error("--tatt runs on the probe's standard benchmark only.")
+        settings = yaml_load_file(str(project / args.configuration))
+        for block in settings["likelihood"].values():
+            block["IA_model"] = 1
+        for name, value in u.TATT_POINT.items():
+            if "prior" not in settings["params"][name]:
+                parser.error(f"--tatt: the benchmark does not sample {name}.")
+            settings["sampler"]["evaluate"]["override"][name] = value
+            fisher_center[name] = value
+        scratch = TemporaryDirectory(prefix=f"{project.name}_tatt_")
+        tatt_configuration = Path(scratch.name) / Path(args.configuration).name
+        tatt_configuration.write_text(yaml_dump(settings))
+        args.configuration = str(tatt_configuration)
     if args.lcdm:
         # The CPL benchmark samples w0 and wa (fiducial w0 = -1, wa = 0),
         # so its Fisher matrix marginalizes over them; the LCDM FoM target

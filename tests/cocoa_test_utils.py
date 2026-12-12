@@ -128,6 +128,18 @@ TATT_POINT = {
     "roman_A2_2": -1.51541,
 }
 
+# The TATT variants of the point-set tests (native integration, grid
+# checks, cost search) evaluate TATT at TATT points: the trials sample
+# these coefficients with these priors, the priors the examples write
+# (commented) and the E5 benchmarks sample, instead of fixing them at
+# TATT_POINT. The focused TATT points come from a TATT Fisher
+# (NATIVE_FOCUSED_TATT); the broad points already draw them.
+TATT_PRIORS = {
+    "roman_A2_1": {"min": -5, "max": 5},
+    "roman_A2_2": {"min": -5, "max": 5},
+    "roman_BTA_1": {"min": 0, "max": 2},
+}
+
 # The TATT variants evaluate against a data vector generated with TATT
 # itself at the fiducial point (written by the generator into
 # frozen/data/tatt_roman_real.modelvector and named on the data_file line
@@ -340,6 +352,23 @@ NMODELS_POINT_TABLES = {
     ),
 }
 
+# The replacement draws of that table (generate_frozen_reference.py
+# --replace-nmodels-rows) use the frozen box: its Omega_m and n_s bounds
+# already hold the analysis cuts, so no box is narrowed here.
+NMODELS_REPLACEMENT_BOX = {}
+
+# ---- the sigma8 window of the broad samples --------------------------------
+
+# Every broad test sample keeps only points with CAMB sigma8 inside this
+# window (the N-models table, the bias-study points, the w0wa banks and
+# the E5 draws). sigma8 comes from the CAMB block of the sample's yaml;
+# the parameters with this prefix (the survey nuisances) are left out.
+SIGMA8_WINDOW = (0.6, 1.0)
+SIGMA8_NUISANCE_PREFIX = "roman_"
+# The quadratic-bias engine study (data_vector/nonlimber_bias.py) takes
+# sigma8 from the CAMB block of this example's yaml.
+BIAS_STUDY_SIGMA8_EXAMPLE = "example2"
+
 # The native integration check is a check in LCDM. Its focused half
 # evaluates each frozen example at 25 points (13 inside the joint 68%
 # region, 12 between 68% and 95%) drawn from the example's conditional
@@ -355,6 +384,15 @@ NATIVE_FOCUSED = {
         "fisher_reference/lcdm_forecast/3x2pt.json",
         "fisher_reference/lcdm_forecast/focused_native_3x2pt.npz",
     ),
+}
+# The TATT Fisher summary of each frozen LCDM example (TATT_PRIORS free,
+# centered at TATT_POINT), pinned in the pin file. The table of
+# NATIVE_FOCUSED holds a second set of 25 rows drawn from it (tatt_names,
+# tatt_values), which the TATT variants read. tests/fisher_region.py
+# compute --kind nmodels --model tatt writes the summary.
+NATIVE_FOCUSED_TATT = {
+    "example1": "fisher_reference/lcdm_forecast/shear_tatt.json",
+    "example2": "fisher_reference/lcdm_forecast/3x2pt_tatt.json",
 }
 
 def test_yaml(

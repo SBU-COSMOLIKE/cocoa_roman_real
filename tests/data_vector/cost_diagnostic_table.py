@@ -17,8 +17,12 @@ check covers them.
 To run (from the Cocoa/ folder, cocoa environment active):
 
     python projects/PROJECT/tests/data_vector/cost_diagnostic_table.py
+
+--record names another diagnostic.json, for example the copy a run of
+run_end_to_end.sh installs in its run folder.
 """
 
+import argparse
 import json
 import os
 
@@ -55,9 +59,13 @@ def label(name):
     return None
 
 
-def main():
-    """Print the Markdown table of the record's search configurations."""
-    with open(RECORD) as stream:
+def main(record):
+    """Print the Markdown table of the record's search configurations.
+
+    Arguments:
+      record = path of the diagnostic.json to read.
+    """
+    with open(record) as stream:
         results = json.load(stream)["results"]
     wall = results["reference"]["mean_wall_seconds"]
     native = results["reference"]["mean_likelihood_seconds"]
@@ -77,4 +85,8 @@ def main():
 
 
 if "__main__" == __name__:
-    main()
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--record", default=RECORD,
+                        help="diagnostic.json to read (default the published "
+                             "figures/accuracy_diagnostic/diagnostic.json)")
+    main(record=parser.parse_args().record)

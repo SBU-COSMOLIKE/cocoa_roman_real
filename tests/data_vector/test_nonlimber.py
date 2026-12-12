@@ -515,6 +515,81 @@ def test_scan_postprocessing_fallback():
     assert "smallest median delta chi2" in focused["warning"][0]
 
 
+def _limber_scan():
+    """Import nonlimber_limber_scan and undo its environment settings.
+
+    The module (and the settings scan it imports) sets OpenMP, BLAS and
+    Cobaya variables when it loads; the environment is saved before the
+    import and written back after it, as in _settings_scan.
+    """
+    saved = dict(os.environ)
+    try:
+        import nonlimber_limber_scan
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+    return nonlimber_limber_scan
+
+
+def test_limber_scan_decision(tmp_path):
+    """One point at or above 0.2 keeps the non-Limber calculation; post bounds by MCMC."""
+    import numpy as np
+
+    limber = _limber_scan()
+    # lensing: every point below 0.2, the largest just below; clustering:
+    # one point exactly at 0.2 (at or above the limit fails)
+    deltas = {
+        "adopt_limber_gs": np.array([0.01, 0.199999, 0.05]),
+        "adopt_limber_gg": np.array([0.0, 0.2, 0.0]),
+    }
+    focused = limber.decide(deltas=deltas, bank="focused")
+    assert {"adopt_limber_gs": 1, "adopt_limber_gg": 0} == focused
+    # broad: the same scores with Limber allowed for both in MCMC give the
+    # same answer; an MCMC value 0 keeps 0 even when every point passes
+    broad = limber.decide(
+        deltas=deltas,
+        bank="broad",
+        mcmc={"adopt_limber_gs": 1, "adopt_limber_gg": 1},
+    )
+    assert focused == broad
+    passing = {
+        "adopt_limber_gs": np.array([0.01, 0.02]),
+        "adopt_limber_gg": np.array([0.01, 0.02]),
+    }
+    bounded = limber.decide(
+        deltas=passing,
+        bank="broad",
+        mcmc={"adopt_limber_gs": 0, "adopt_limber_gg": 1},
+    )
+    assert {"adopt_limber_gs": 0, "adopt_limber_gg": 1} == bounded
+    # refusals: no MCMC value on the broad sample, an unknown sample, a
+    # non-finite score
+    for bad in (
+        {"deltas": passing, "bank": "broad", "mcmc": None},
+        {"deltas": passing, "bank": "held", "mcmc": None},
+        {"deltas": {"adopt_limber_gs": np.array([np.nan]),
+                    "adopt_limber_gg": np.array([0.0])},
+         "bank": "focused", "mcmc": None},
+    ):
+        try:
+            limber.decide(**bad)
+        except ValueError:
+            continue
+        raise AssertionError(f"decide accepted {bad}")
+    # the record line round trip, read back as the broad run and the
+    # installer read it
+    text = limber.format_selection(focused)
+    assert "adopt_limber_gs 1, adopt_limber_gg 0" == text
+    record = tmp_path / limber.RECORD_NAMES["focused"]
+    record.write_text("# a header\n" + limber.SELECTION_PREFIXES["focused"] + text + "\n")
+    bound, source = limber.mcmc_bound(output_dir=str(tmp_path))
+    assert focused == bound and "MCMC decision" in source
+    record.unlink()
+    bound, source = limber.mcmc_bound(output_dir=str(tmp_path))
+    assert {"adopt_limber_gs": 0, "adopt_limber_gg": 0} == bound
+    assert "absent" in source and "default" in source
+
+
 def test_selected_settings_report(tmp_path):
     """Report mode writes no yaml; --from-report applies it or refuses an edited file."""
     from apply_selected_settings import apply_report, apply_settings

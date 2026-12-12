@@ -21,8 +21,8 @@ and global quadrature settings at the 25 broad points of the 3x2pt Fisher
 folder; these broad-prior results select the postprocessing setting.
 
 The ordinary accuracy check uses 25 complete Fisher-focused draws per probe,
-in LCDM: the frozen example evaluated at points drawn from its conditional
-LCDM Fisher (w0 = -1, wa = 0 fixed; the tables
+in LCDM like the broad half: the frozen example evaluated at points drawn
+from its conditional LCDM Fisher (w0 = -1, wa = 0 fixed; the tables
 fisher_reference/lcdm_forecast/focused_native_<probe>.npz).
 The same draws select the MCMC native setting (the integration_accuracy
 level and probe multipliers the class yamls ship): the first candidate,
@@ -60,8 +60,11 @@ from the Cocoa directory:
         python -m pytest -s \\
         projects/roman_real/tests/data_vector/test_accuracy.py -k native_cost_search
 
-The cost search uses 25 focused and 25 broad joint cosmology and nuisance
-rows. If level zero and unit local factors cover both groups, it stops.
+The cost search uses the LCDM points of the native check: the 25 focused
+rows of the probe (u.NATIVE_FOCUSED) and the 25 broad points, scored
+against the reference of the native check (NATIVE_REFERENCE); it writes
+cost_shear.txt and cost_3x2pt.txt. If level zero and unit local factors
+cover both groups, it stops.
 Otherwise it measures the relevant shear, galaxy–shear and clustering
 factors separately, then tries combined local factors and a global
 refinement as needed. Each stage ranks passing choices by their measured
@@ -391,7 +394,7 @@ def _native_focused_table(
     points of a probe (13 inside the joint 68% region, 12 between 68%
     and 95%) are drawn from the frozen example's conditional LCDM Fisher
     summary (w0 = -1, wa = 0 fixed; u.NATIVE_FOCUSED), and the trials
-    build the frozen example
+    build the frozen example, as the broad half does
     (projection_suites._focused_native_table_inputs). The pin is the
     digest of the table's payload (names, values, seed) in
     tests/fisher_reference/pins.json; tests/fisher_region.py draw
@@ -403,36 +406,6 @@ def _native_focused_table(
     """
     relative = u.NATIVE_FOCUSED[example][1]
     return u.test_input(relative), u.focused_pin(relative)
-
-
-def _native_reference(
-    example,  # example key selecting the probe's Fisher reference
-):
-    """Return the directory and pin of the probe's 25 saved w0wa joint draws.
-
-    These are the E5 focused draws of the w0wa Fisher benchmark; of the
-    native checks only the cost search (test_native_cost_search) reads
-    them. The pin keeps every quadrature candidate at the same cosmologies and
-    nuisance parameters. It is the digest of the table's payload (names,
-    values, seed; shared_test_units.common.focused_table_digest), not of
-    its file bytes. The returned directory holds the full draws and the
-    Fisher summary (reference.json, bounded_covariance.txt) that defines
-    their region; tests/fisher_region.py draw writes the draws and their
-    pins into tests/fisher_reference/pins.json.
-    """
-    # the run's copy in a run of run_end_to_end.sh (its benchmark yamls
-    # follow the run's selections), else the committed folder
-    directory = u.test_input("fisher_reference")
-    if "example2" == example:
-        return (
-            os.path.join(directory, "3x2pt"),
-            u.focused_pin("fisher_reference/3x2pt/focused_nuisance_25.npz"),
-        )
-    assert "example1" == example
-    return (
-        directory,
-        u.focused_pin("fisher_reference/focused_nuisance_25.npz"),
-    )
 
 
 # The published place of the native scan records (Figure 2 of the README);
@@ -483,9 +456,13 @@ def install_native(
       "CHANGED" (git diff shows the new records).
 
     Raises:
-      FileNotFoundError when a record of the scan is missing.
+      FileNotFoundError when a record of the scan is missing;
+      ValueError when a per-likelihood table holds times measured at a
+      count other than the timing count (common.timing_record_problem).
     """
     import shutil
+
+    from shared_test_units.common import timing_record_problem
 
     names = []
     for family in NATIVE_FAMILIES:
@@ -496,6 +473,14 @@ def install_native(
     for name in names:
         if not os.path.isfile(os.path.join(directory, name)):
             raise FileNotFoundError(f"{directory} lacks {name}; rerun the native scan.")
+    # the published times (Figure 2) must come from the timing count
+    for name in names[:-1]:
+        problem = timing_record_problem(
+            path=os.path.join(directory, name),
+            pattern=r"time = .*?, (\d+) OpenMP threads",
+        )
+        if problem is not None:
+            raise ValueError(problem)
     selection = "native_integration_selection.txt"
     old = _native_selected_setting(os.path.join(published, selection))
     new = _native_selected_setting(os.path.join(directory, selection))
@@ -535,9 +520,9 @@ def test_focused_native_accuracy(
     """Require ordinary quadrature to agree with level seven on the 25 full draws.
 
     Each probe evaluates its frozen LCDM example at points drawn from the
-    example's conditional LCDM Fisher (_native_focused_table). NLA and TATT
-    compare the same cosmologies and nuisances, with the extra TATT
-    coefficients fixed at the project's test values.
+    example's conditional LCDM Fisher (_native_focused_table). The TATT
+    families read the TATT rows of the table, drawn from the example's
+    TATT Fisher with every TATT coefficient free (u.NATIVE_FOCUSED_TATT).
     """
     table, table_hash = _native_focused_table(NATIVE_FAMILIES[family]["example"])
     projection_suites.check_focused_native_accuracy(
@@ -841,7 +826,9 @@ def test_native_cost_search(
     for ia in ("nla", "tatt"):
         family = f"{probe}_{ia}"
         families[family] = NATIVE_FAMILIES[family]
-    directory, table_hash = _native_reference(families[f"{probe}_nla"]["example"])
+    # the LCDM points of the native check: the probe's focused table and
+    # the 25 broad points, scored against the reference of Table 2
+    table, table_hash = _native_focused_table(families[f"{probe}_nla"]["example"])
     active = ("integration_accuracy_ss",)
     if "3x2pt" == probe:
         active = projection_suites.NATIVE_KEYS[1:]
@@ -849,8 +836,12 @@ def test_native_cost_search(
         u=u,
         families=families,
         active_keys=active,
-        directory=directory,
+        directory=None,
         table_hash=table_hash,
+        table=table,
+        broad_points=_native_points(),
+        reference_setting=projection_suites.NATIVE_EXTENDED_REFERENCE,
+        report_name=probe,
     )
 
 

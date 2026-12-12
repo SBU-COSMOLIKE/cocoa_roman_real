@@ -27,7 +27,8 @@ state against the manifest, then re-pins it):
   --halo rewrites the halo.c reference;
   --nmodels [example ...] computes the stored high-accuracy
     vectors of the N-random-models check (all of its examples
-    when none is listed).
+    when none is listed); with --changed-rows only the rows whose
+    point differs from the stored archive.
   --draw-nmodels-points example2 draws the 50 broad points of the
     N-random-models check (tests/nmodels_points_example2.npz) from the
     prior of the baseline copy tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml
@@ -47,6 +48,14 @@ state against the manifest, then re-pins it):
     inner and 12 shell rows without running a cosmological model.
   --nmodels-focused example2 [--mpi] adds the 25 pushed vectors for
     the joint Fisher-region check, preserving the original 50 rows.
+  --replace-nmodels-rows example2 replaces the broad N-models rows whose
+    CAMB sigma8 lies outside SIGMA8_WINDOW with the next fresh seeds
+    inside it and pins the new table; only CAMB runs.
+  --draw-nmodels-gaussians example2 [--output PATH] draws the
+    Gaussian-prior columns (shear calibrations, photo-z shifts) of the
+    broad N-models rows from the priors of the example yaml, with each
+    row's seed, and pins the new table; --output PATH writes PATH only.
+    No cosmological model runs.
 
 The baseline yamls of the tests (tests/baseline_yamls/, listed in
 cocoa_test_utils.BASELINE_YAMLS; shared_test_units/baseline_yamls.py).

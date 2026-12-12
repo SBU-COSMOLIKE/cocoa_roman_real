@@ -12,6 +12,11 @@ stored) are computed here from the committed Fisher summaries
 
     python projects/roman_real/tests/data_vector/plot_lcdm_w0wa_accuracy.py \
       [--pairs omegam:As_1e9] [--w0wa-record PATH] [--output PATH]
+
+The figure goes to --output (default projects/roman_real/chains/
+plot_lcdm_w0wa_accuracy/lcdm_w0wa_accuracy.png, which git does not
+track); --output projects/roman_real/tests/data_vector/w0wa_accuracy/3x2pt/
+lcdm_w0wa_accuracy.png redraws the published figure.
 """
 
 import argparse
@@ -23,6 +28,7 @@ import matplotlib
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 from matplotlib.colors import LogNorm
+from matplotlib.lines import Line2D
 import numpy as np
 
 from test_w0wa_accuracy import (
@@ -117,8 +123,7 @@ def draw(
 
     Raises:
       ValueError when a record has the wrong model, a score or a plotted
-      coordinate is not finite, a plane does not resolve, or the legend
-      covers the score panel.
+      coordinate is not finite, or a plane does not resolve.
     """
     _, pair_coordinates = figure_helpers()
     # figure_helpers put cosmolike_core on the path
@@ -130,7 +135,8 @@ def draw(
     if pairs is None:
         # the default planes, then the intrinsic-alignment plane
         planes += record_planes(records, ':'.join(IA_PAIR))
-    score_arrays = []
+    # the scores of each row: its score panel fits its own range
+    score_arrays = [[], []]
     for row, record in enumerate(records):
         focused = record['points']['focused']
         broad = record['points']['broad']
@@ -153,11 +159,16 @@ def draw(
         for score in (focused_scores, broad_scores):
             if not np.isfinite(score).all() or (score < 0).any():
                 raise ValueError('Prediction distances must be finite and nonnegative')
-        score_arrays.extend((focused_scores, broad_scores))
+        score_arrays[row].extend((focused_scores, broad_scores))
+        if 'post' in record['broad']:
+            # the postprocessing squares share the score axis
+            score_arrays[row].append(np.asarray(record['broad']['post']['delta_chi2']))
 
-    all_scores = np.concatenate(score_arrays)
-    floor = max(min(float(all_scores.min()), 0.2) / 3, 1.e-12)
-    ceiling = max(float(all_scores.max()), 0.2) * 3
+    floors, ceilings = [], []
+    for arrays in score_arrays:
+        row_scores = np.concatenate(arrays)
+        floors.append(max(min(float(row_scores.min()), 0.2) / 3, 1.e-12))
+        ceilings.append(max(float(row_scores.max()), 0.2) * 3)
     # the shared delta chi2 color scale of the accuracy figures
     norm = LogNorm(vmin=DELTA_CHI2_COLOR_RANGE[0], vmax=DELTA_CHI2_COLOR_RANGE[1])
     # one score column and one column per plane, each as wide as in the
@@ -166,6 +177,7 @@ def draw(
     fig, axes = plt.subplots(2, ncols, figsize=(11.25 * ncols / 2, 8.34),
                              squeeze=False, constrained_layout=True)
     for row, record in enumerate(records):
+        floor = floors[row]
         focused = record['points']['focused']
         broad = record['points']['broad']
         selected = record['selected']
@@ -178,11 +190,9 @@ def draw(
         focused_x, _ = pair_coordinates(pair=first, values=focused_values)
         focused_scores = np.asarray(record['focused_delta_chi2'][selected])
         broad_scores = np.asarray(record['broad']['selected']['delta_chi2'])
-        broad_label = record.get('broad_label', 'Broad prior')
         axes[row, 0].scatter(
             broad_x, np.maximum(broad_scores, floor),
-            c=broad_scores, norm=norm, cmap='viridis', marker='o',
-            label=broad_label + ' (MCMC)')
+            c=broad_scores, norm=norm, cmap='viridis', marker='o')
         if 'post' in record['broad']:
             post_scores = np.asarray(record['broad']['post']['delta_chi2'])
             if (post_scores.shape != (len(broad),) or not np.isfinite(post_scores).all()
@@ -190,12 +200,10 @@ def draw(
                 raise ValueError('Postprocessing scores need one finite nonnegative value per broad point')
             axes[row, 0].scatter(
                 broad_x, np.maximum(post_scores, floor),
-                c=post_scores, norm=norm, cmap='viridis', marker='s',
-                label='Broad prior (postprocess)')
+                c=post_scores, norm=norm, cmap='viridis', marker='s')
         axes[row, 0].scatter(
             focused_x, np.maximum(focused_scores, floor),
-            c=focused_scores, norm=norm, cmap='viridis', marker='^',
-            label='Fisher-focused (MCMC)')
+            c=focused_scores, norm=norm, cmap='viridis', marker='^')
         saved = saved_record_contours(record)
         for column, plane in enumerate(planes, start=1):
             entry = plane['per_record'][row]
@@ -218,7 +226,7 @@ def draw(
                                        linewidth=1.8, linestyle=style)
         axes[row, 0].axhline(0.2, color='black', linestyle='--')
         axes[row, 0].set_yscale('log')
-        axes[row, 0].set_ylim(floor, ceiling)
+        axes[row, 0].set_ylim(floor, ceilings[row])
         axes[row, 0].set_ylabel(r'$\Delta\chi^2$', fontsize=24)
         axes[row, 0].set_title(
             r'$\Lambda$CDM 3×2pt' if row == 0 else r'$w_0w_a$CDM 3×2pt',
@@ -229,12 +237,19 @@ def draw(
             axes[row, column].set_xlabel(plane['labels'][0], fontsize=24)
         for axis in axes[row]:
             axis.tick_params(axis='both', labelsize=19)
-        legend = axes[row, 0].legend(loc='lower center', bbox_to_anchor=(.5, 1.06),
-                                     frameon=False, fontsize=12, ncol=3)
-        fig.canvas.draw()
-        if legend.get_window_extent().overlaps(axes[row, 0].get_window_extent()):
-            raise ValueError('Legend overlaps the score panel')
     fig.colorbar(colored, ax=axes[:, 1:], label=r'$\Delta\chi^2$', extend='both')
+    # One shared legend above the panels, in gray: the marker shape names the
+    # point set, the color of a drawn point is its delta chi2. The
+    # postprocessing squares are listed only when a record holds them.
+    entries = [('o', 'broad draws (MCMC)')]
+    if any('post' in record['broad'] for record in records):
+        entries.append(('s', 'broad draws (postprocessing)'))
+    entries.append(('^', 'focused draws (MCMC)'))
+    handles = [Line2D([], [], color='gray', marker=marker, linestyle='none',
+                      markersize=10, label=label)
+               for marker, label in entries]
+    fig.legend(handles=handles, loc='outside upper center', ncol=len(handles),
+               frameon=False, fontsize=17)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, dpi=180)
     plt.close(fig)
@@ -244,8 +259,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--w0wa-record', type=Path,
                         default=HERE / 'w0wa_accuracy/3x2pt/results.json')
+    # the default figure goes to the project's chains/, which git does
+    # not track; the published one changes only when --output names it
     parser.add_argument('--output', type=Path,
-                        default=HERE / 'w0wa_accuracy/3x2pt/lcdm_w0wa_accuracy.png')
+                        default=(HERE.parents[1] / 'chains' / 'plot_lcdm_w0wa_accuracy'
+                                 / 'lcdm_w0wa_accuracy.png'),
+                        help='Figure path (default chains/plot_lcdm_w0wa_accuracy/'
+                             'lcdm_w0wa_accuracy.png in the project; w0wa_accuracy/'
+                             '3x2pt/lcdm_w0wa_accuracy.png beside this script redraws '
+                             'the published figure)')
     parser.add_argument('--pairs', default=None,
                         help='Parameter planes x:y,... (default omegam:As_1e9,w:wa, '
                              'planes the points of a record lack left out, then the '

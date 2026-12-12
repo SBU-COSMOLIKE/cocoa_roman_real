@@ -14,10 +14,13 @@ with d the masked theory data vector and C^-1 the masked inverse
 covariance of the example's data set (as in nonlimber_settings_scan.py).
 
 The settings. The candidate is the MCMC setting, read back from the
-initialized likelihood and checked against MCMC_SETTING: level 0,
-accuracyboost 1, cap 225, exits gg 0.001 and gs 0.0002, the FKEM
-projection, nonlimber_accuracyboost 4. The reference is level 7 at cap
-400 with both early exits off. The rows (Table 8 of the README):
+initialized likelihood (MCMC_KEYS): the integration level, the cap, the
+exits gg and gs and nonlimber_accuracyboost of the example yaml, which
+in a run of run_end_to_end.sh holds the selections of the earlier steps
+(the shipped yaml: level 0, cap 225, exits gg 0.001 and gs 0.0002,
+boost 4). The projection must be FKEM (REQUIRED_PROJECTION). The
+reference is level 7 at cap 400 with both early exits off. The rows
+(Table 8 of the README):
   - joint: the candidate against the reference;
   - cap only: level 7 at cap 225 (MCMC exits) against the reference;
   - level only at the MCMC cap: level 0 against level 7, both at cap 225
@@ -52,12 +55,18 @@ in every process:
 
 The level-7 vectors (the reference and the cap-only setting) go to the
 project's reference store, one entry per setting, so a rerun reuses
-them; --recompute-references computes them again.
+them; --recompute-references computes them again. After rows of the
+broad table were replaced, --reuse-rows-from OLD_TABLE (the previous
+nmodels_points_example2.npz) takes the level-7 vectors of the kept rows
+from the entries of the old points (reference_store.reuse_rows) and
+computes them only at the new rows.
 
-Output, in --output-dir (default tests/data_vector/figures/):
+Output, in --output-dir (default projects/<project>/chains/
+nonlimber_joint_refinement/, which git does not track):
 nonlimber_cap_reference.json (the record plot_nonlimber_points.py reads),
 nonlimber_cap_reference.npz (the detail vectors and the precision) and
-nonlimber_cap_reference.txt (the tables as text).
+nonlimber_cap_reference.txt (the tables as text). The published records
+change only with --output-dir projects/<project>/tests/data_vector/figures.
 
 Run from the Cocoa/ folder with start_cocoa.sh sourced:
 
@@ -98,14 +107,22 @@ import nonlimber_settings_scan as scan
 
 import numpy as np
 
-# The MCMC setting the candidate must have, read back from the likelihood.
-MCMC_SETTING = {
-    "integration_accuracy": 0,
-    "accuracyboost": 1.0,
-    "lmax_nonlimber": 225,
-    "nonlimber_tolerance_gg": 0.001,
-    "nonlimber_tolerance_gs": 0.0002,
-    "nonlimber_accuracyboost": 4.0,
+# The likelihood keys of the MCMC setting, read back from the initialized
+# likelihood: the candidate takes its level, cap, exits and radial boost.
+MCMC_KEYS = (
+    "integration_accuracy",
+    "accuracyboost",
+    "lmax_nonlimber",
+    "nonlimber_tolerance_gg",
+    "nonlimber_tolerance_gs",
+    "nonlimber_accuracyboost",
+    "nonlimber_lowrank_gg",
+    "adopt_limber_gg",
+    "adopt_limber_gs",
+)
+# The projection every row compares: FKEM below the cap, no Limber-only
+# switch. Another projection is a different study.
+REQUIRED_PROJECTION = {
     "nonlimber_lowrank_gg": 0,
     "adopt_limber_gg": 0,
     "adopt_limber_gs": 0,
@@ -116,18 +133,19 @@ REFERENCE_LEVEL = 7
 REFERENCE_CAP = 400
 
 # The evaluated settings: (name, level, cap, gg tolerance, gs tolerance,
-# nonlimber_accuracyboost; b1 is the MCMC radial boost 4 and b2 its double,
-# 8). "mcmc" stands for the MCMC level, cap and
-# exits, filled in from the read-back. The names give the vector keys of
-# the npz: row<N>_<name>.
+# nonlimber_accuracyboost; b1 is the shipped MCMC radial boost 4 and b2
+# its double, 8). "mcmc" stands for the MCMC level, cap, exits or radial
+# boost, filled in from the read-back (b1 names the MCMC boost in the two
+# rows at the MCMC cap, 4 in the shipped yaml). The names give the vector
+# keys of the npz: row<N>_<name>.
 SETTINGS = (
-    ("b1_c225", "mcmc", "mcmc", "mcmc", "mcmc", 4.0),
+    ("b1_c225", "mcmc", "mcmc", "mcmc", "mcmc", "mcmc"),
     ("b1_c400", "mcmc", 400, 0.0, 0.0, 4.0),
     ("b1_c500", "mcmc", 500, 0.0, 0.0, 4.0),
     ("b1_c600", "mcmc", 600, 0.0, 0.0, 4.0),
     ("b2_c400", "mcmc", 400, 0.0, 0.0, 8.0),
     ("b2_c600", "mcmc", 600, 0.0, 0.0, 8.0),
-    ("l7_b1_c225", REFERENCE_LEVEL, "mcmc", "mcmc", "mcmc", 4.0),
+    ("l7_b1_c225", REFERENCE_LEVEL, "mcmc", "mcmc", "mcmc", "mcmc"),
     ("l7_b1_c400", REFERENCE_LEVEL, REFERENCE_CAP, 0.0, 0.0, 4.0),
 )
 # The candidate (the MCMC setting) and the reference, by name.
@@ -203,12 +221,12 @@ RECORD_NAME = "nonlimber_cap_reference"
 
 
 def resolve_settings(
-    mcmc,  # the read-back MCMC values, {MCMC_SETTING key: value}
+    mcmc,  # the read-back MCMC values, {MCMC_KEYS key: value}
 ):
     """Fill the "mcmc" entries of SETTINGS with the read-back values.
 
     Arguments:
-      mcmc = the read-back MCMC values (the keys of MCMC_SETTING).
+      mcmc = the read-back MCMC values (the keys of MCMC_KEYS).
 
     Returns:
       {name: {"level", "cap", "gg_tol", "gs_tol", "boost"}} in SETTINGS
@@ -224,6 +242,8 @@ def resolve_settings(
             gg_tol = float(mcmc["nonlimber_tolerance_gg"])
         if "mcmc" == gs_tol:
             gs_tol = float(mcmc["nonlimber_tolerance_gs"])
+        if "mcmc" == boost:
+            boost = float(mcmc["nonlimber_accuracyboost"])
         resolved[name] = {
             "level": level,
             "cap": cap,
@@ -863,6 +883,7 @@ def look_up_references(
     settings,  # the resolve_settings dictionary
     precision,  # (n_data, n_data) masked inverse covariance
     recompute,  # True: --recompute-references
+    old_points=None,  # the 53 points of an older table, or None
 ):
     """Open the store and look up the STORED settings (rank 0 only).
 
@@ -871,9 +892,14 @@ def look_up_references(
       precision = the masked inverse covariance of the model.
       recompute = True turns every lookup into a miss.
 
+      old_points = with --reuse-rows-from, the 53 points of the old table;
+                   a missing entry then takes the stored vectors of the
+                   rows both tables share (reference_store.reuse_rows).
+
     Returns:
-      (store, keys, stored): the store context, {name: key} and
-      {name: entry or None}.
+      (store, keys, stored, partial): the store context, {name: key},
+      {name: entry or None} and {name: {row index: vector}} of the rows
+      reused from the old entries (empty without old_points).
 
     Raises:
       ValueError from reference_store.check_entry when a stored entry
@@ -888,6 +914,7 @@ def look_up_references(
     )
     keys = {}
     stored = {}
+    partial = {}
     for name in STORED:
         keys[name] = reference_key(
             store=store,
@@ -908,7 +935,31 @@ def look_up_references(
                 mask=reference_store.mask_from_precision(precision=precision),
                 count=len(points),
             )
-    return store, keys, stored
+        elif old_points is not None:
+            old_key = reference_key(
+                store=store,
+                inputs=inputs,
+                points=old_points,
+                setting=settings[name],
+                name=name,
+            )
+            reused = reference_store.reuse_rows(
+                context=store,
+                old_key=old_key,
+                old_points=old_points,
+                new_points=points,
+            )
+            if reused is not None:
+                if (reused["precision_sha256"]
+                        != reference_store.precision_digest(precision=precision)
+                        or not np.array_equal(
+                            reused["mask"],
+                            reference_store.mask_from_precision(precision=precision))):
+                    raise ValueError(f"{reused['file']} belongs to other data")
+                partial[name] = reused["rows"]
+            print(f"reference store, {name}: {len(partial.get(name, {}))} rows "
+                  f"reused from the old points ({old_key['reason']})", flush=True)
+    return store, keys, stored, partial
 
 
 def dry_run(
@@ -1009,9 +1060,11 @@ def main():
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--output-dir",
-                        default=os.path.join(scan.TESTS_DIR, "data_vector", "figures"),
-                        help="folder of the three records "
-                             "(default tests/data_vector/figures)")
+                        default=os.path.join(os.path.dirname(scan.TESTS_DIR), "chains",
+                                             "nonlimber_joint_refinement"),
+                        help="folder of the three records (default "
+                             "chains/nonlimber_joint_refinement in the project; "
+                             "tests/data_vector/figures writes the published records)")
     parser.add_argument("--recompute-references", action="store_true",
                         help="compute the level-7 vectors again")
     parser.add_argument("--dry-run", action="store_true",
@@ -1019,6 +1072,9 @@ def main():
                              "write nothing")
     parser.add_argument("--mpi", action="store_true",
                         help="split the points over the MPI processes of mpirun")
+    parser.add_argument("--reuse-rows-from", default=None,
+                        help="previous broad point table: reuse the stored level-7 "
+                             "vectors of the rows it shares with the current one")
     args = parser.parse_args()
     if args.dry_run and args.mpi:
         parser.error("--dry-run runs in one process; drop --mpi")
@@ -1068,13 +1124,13 @@ def main():
     with scan.build_model(info=inputs["info"]) as model:
         like = model.likelihood[inputs["likelihood"]]
         recorded = {}
-        for key in MCMC_SETTING:
+        for key in MCMC_KEYS:
             recorded[key] = getattr(like, key)
-        for key, expected in MCMC_SETTING.items():
+        for key, expected in REQUIRED_PROJECTION.items():
             if recorded[key] != expected:
-                raise ValueError(f"the example runs {key} = {recorded[key]}, the "
-                                 f"MCMC setting of this record is {expected}; "
-                                 "update MCMC_SETTING deliberately")
+                raise ValueError(f"the example runs {key} = {recorded[key]}; the joint "
+                                 f"refinement compares the FKEM projection ({key} = "
+                                 f"{expected})")
         settings = resolve_settings(mcmc=recorded)
         (
             ci,
@@ -1098,8 +1154,16 @@ def main():
         store = None
         keys = {}
         stored = {}
+        partial = {}
         for name in STORED:
             stored[name] = None
+        old_points = None
+        if args.reuse_rows_from is not None:
+            from shared_test_units.reference_store import read_point_table
+
+            old_points = read_point_table(args.reuse_rows_from)
+            for boundary in boundary_points(info=inputs["info"]):
+                old_points.append(boundary)
         failure = None
         if 0 == rank:
             try:
@@ -1107,12 +1171,14 @@ def main():
                     store,
                     keys,
                     stored,
+                    partial,
                 ) = look_up_references(
                     inputs=inputs,
                     points=points,
                     settings=settings,
                     precision=precision,
                     recompute=args.recompute_references,
+                    old_points=old_points,
                 )
             except Exception as error:
                 if communicator is None:
@@ -1120,7 +1186,8 @@ def main():
                 traceback.print_exc()
                 failure = f"rank 0: {type(error).__name__}: {error}"
         if communicator is not None:
-            stored, failure = communicator.bcast((stored, failure), root=0)
+            stored, partial, failure = communicator.bcast((stored, partial, failure),
+                                                          root=0)
         if failure is not None:
             raise RuntimeError(f"the reference lookup failed: {failure}")
         print(f"plan: {len(points)} points (50 broad of {inputs['archive']} + 3 "
@@ -1158,6 +1225,8 @@ def main():
                 for name in STORED:
                     if stored[name] is not None:
                         row[name] = stored[name]["vectors"][index]
+                    elif index in partial.get(name, {}):
+                        row[name] = partial[name][index]
                 if not local:
                     checks.append(check_initialization(
                         model=model,

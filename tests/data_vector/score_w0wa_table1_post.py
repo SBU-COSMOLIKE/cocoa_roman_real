@@ -7,9 +7,11 @@ recommended settings") joins two scans:
     (w0wa_accuracy/<probe>/cosmolike_postprocessing.json);
   - kmax_boltzmann and the CAMB keys come from the "high" candidate of
     the w0wa scan (test_w0wa_accuracy.py, candidates()).
-Neither scan evaluated this combination. This script evaluates it at the
-25 broad and the 25 focused w0wa points and scores it with the scan's
-prediction distance,
+The setting must be at least as strict as the LCDM postprocessing setting
+in every key, CosmoLike (test_w0wa_accuracy.lcdm_post_floor) and CAMB;
+otherwise the script stops before any evaluation. Neither scan evaluated
+this combination. This script evaluates it at the 25 broad and the 25
+focused w0wa points and scores it with the scan's prediction distance,
 
     delta chi2 = (d - d_finer)^T C^-1 (d - d_finer),
 
@@ -29,8 +31,20 @@ To run (from Cocoa/, start_cocoa.sh sourced, OMP_NUM_THREADS set):
     python projects/roman_real/tests/data_vector/score_w0wa_table1_post.py --probe shear
     python projects/roman_real/tests/data_vector/score_w0wa_table1_post.py --probe 3x2pt
 
---dry-run builds the setting and looks up the references; it evaluates
-nothing and writes nothing.
+Before any evaluation the script checks the determinism record of the
+probe, the preflight receipt <output>/<probe>/preflight/runtime_preflight.json
+(test_w0wa_accuracy.py --preflight), as the scoring run (--run) does.
+
+--dry-run builds the setting, checks the receipt and looks up the
+references; it evaluates nothing and writes nothing.
+
+After rows of the broad bank were replaced, --reuse-rows-from OLD_TABLE
+(the previous prior_25.txt) keeps the rows of the existing record whose
+broad point is unchanged, and every focused row, when the record holds
+the same setting, finer reference and focused points; the setting is
+evaluated only at the new broad rows. The MCMC setting still runs at all
+25 broad rows for the time ratios, which use the recorded times of the
+kept rows.
 """
 
 import argparse
@@ -45,11 +59,11 @@ import test_w0wa_accuracy as accuracy
 
 # The keys taken from the selected row of the CosmoLike postprocessing
 # scan: the four integration keys, the non-Limber cap and both early exits
-# (the 3x2pt row may raise the cap above the one of "high").
+# (the 3x2pt row may keep the MCMC cap and exits, or raise the cap).
 ROW_KEYS = ("integration_accuracy", "integration_accuracy_ss",
-                    "integration_accuracy_gs", "integration_accuracy_gg",
-                    "lmax_nonlimber", "nonlimber_tolerance_gg",
-                    "nonlimber_tolerance_gs")
+            "integration_accuracy_gs", "integration_accuracy_gg",
+            "lmax_nonlimber", "nonlimber_tolerance_gg",
+            "nonlimber_tolerance_gs")
 
 
 def table1_setting(probe, ladder, output_root):
@@ -99,7 +113,36 @@ def summary(distance):
             int(np.count_nonzero(distance >= accuracy.LIMIT)))
 
 
-def score(probe, output_root, work_root, dry_run):
+def old_record_rows(path, setting_sha, finer_sha, focused_sha):
+    """Return {(bank, row): (delta_chi2, cosmolike_s, camb_s)} of an existing record.
+
+    Raises:
+      ValueError when the record holds another setting, finer reference or
+      focused points, or times of another OpenMP thread count (then every
+      row must be evaluated again).
+    """
+    text = path.read_text()
+    # kept times mix with new ones only at the same thread count
+    threads = os.environ["OMP_NUM_THREADS"]
+    if f"(report only, {threads} OpenMP threads)" not in text:
+        raise ValueError(f"{path} holds times of another thread count than {threads}; "
+                         "run without --reuse-rows-from")
+    for label, value in (("setting sha256 (canonical JSON)", setting_sha),
+                         ("finer reference setting sha256 (canonical JSON)", finer_sha)):
+        if f"# {label}: {value}\n" not in text:
+            raise ValueError(f"{path} holds another {label}; run without --reuse-rows-from")
+    if f"rows sha256 {focused_sha}\n" not in text:
+        raise ValueError(f"{path} holds other focused points; run without --reuse-rows-from")
+    rows = {}
+    for line in text.splitlines():
+        if line.startswith("#"):
+            continue
+        bank, row, delta, cosmolike, camb = line.split()
+        rows[(bank, int(row))] = (float(delta), float(cosmolike), float(camb))
+    return rows
+
+
+def score(probe, output_root, work_root, dry_run, old_table=None):
     """Evaluate and score the Table 1 setting of one probe; write its record."""
     # Step 1: the w0wa example, the ladder, the finer reference and the
     # certified point banks, exactly as the w0wa scan builds them.
@@ -108,6 +151,31 @@ def score(probe, output_root, work_root, dry_run):
     accuracy.verify_lcdm_start(probe)
     points = accuracy.bank(probe, info)
     setting, row_label = table1_setting(probe, ladder, output_root)
+    # The setting must be at least as strict as the LCDM postprocessing
+    # setting in every key, so it also serves LCDM chains.
+    floor = accuracy.lcdm_post_floor(probe)
+    problems = accuracy.lcdm_floor_problems(setting["likelihood"], floor)
+    print(f"{probe} LCDM postprocessing floor: {floor}", flush=True)
+    # CAMB: no key below the LCDM example's, and the k range CAMB computes
+    # no smaller. Cobaya's CAMB runs to the larger of the k the likelihood
+    # asks for (kmax_boltzmann x accuracyboost) and extra_args kmax.
+    lcdm_camb = accuracy.verify_lcdm_start(probe)["CAMB"]
+    for key, value in lcdm_camb.items():
+        if setting["camb"][key] < value:
+            problems.append(f"CAMB {key} {setting['camb'][key]} (floor {value})")
+    likelihood = setting["likelihood"]
+    asked = likelihood["kmax_boltzmann"] * likelihood["accuracyboost"]
+    k_range = max(asked, setting["camb"]["kmax"])
+    lcdm_asked = floor["kmax_boltzmann"] * floor["accuracyboost"]
+    lcdm_k_range = max(lcdm_asked, lcdm_camb["kmax"])
+    if k_range < lcdm_k_range:
+        problems.append(f"CAMB k range {k_range} (floor {lcdm_k_range})")
+    if problems:
+        raise ValueError("The Table 1 setting is looser than the LCDM postprocessing "
+                         "setting in " + "; ".join(problems) + "; run "
+                         "test_w0wa_accuracy.py --cosmolike-postprocessing --reselect "
+                         "(stored distances, no model) or --cosmolike-postprocessing "
+                         "again")
     # The score measures the setting only when the reference computes the
     # non-Limber terms over at least as many multipoles as the setting.
     cap = setting["likelihood"].get("lmax_nonlimber")
@@ -116,6 +184,12 @@ def score(probe, output_root, work_root, dry_run):
         raise ValueError(f"The Table 1 setting has the non-Limber cap {cap}, above the "
                          f"cap {reference_cap} of the finer reference; the score would "
                          "measure the reference's truncation, not the setting.")
+    # the determinism record of the probe, as the scoring run (--run) checks it
+    problem = accuracy.receipt_problem(
+        output_root / probe / "preflight" / "runtime_preflight.json",
+        accuracy.provenance(probe, info, ladder, finer), ladder, finer)
+    if problem is not None:
+        raise ValueError(problem)
 
     # Step 2: the finer references of the scan at both banks, from the
     # store: "finer" at the focused rows, "broad_finer" at the broad rows.
@@ -144,6 +218,17 @@ def score(probe, output_root, work_root, dry_run):
     print(f"{probe} Table 1 setting, likelihood keys that differ from MCMC: {changed}; "
           f"CAMB AccuracyBoost {setting['camb']['AccuracyBoost']}, k_per_logint "
           f"{setting['camb']['k_per_logint']}, kmax {setting['camb']['kmax']}", flush=True)
+    # The committed record (the default --output) holds the time ratios
+    # of Table 1, so it is written only at the timing count.
+    from shared_test_units.common import TIMING_OMP_THREADS
+    if (output_root.resolve() == accuracy.OUTPUT.resolve()
+            and os.environ.get("OMP_NUM_THREADS") != TIMING_OMP_THREADS):
+        raise ValueError(
+            f"The committed record holds Table 1 time ratios, and this run uses "
+            f"{os.environ.get('OMP_NUM_THREADS', 'unset')} OpenMP threads. Published times use "
+            "the timing count: five threads, or every usable core of a machine "
+            f"with fewer than five ({TIMING_OMP_THREADS} here). Rerun with "
+            f"OMP_NUM_THREADS={TIMING_OMP_THREADS}, or give --output another folder.")
     if dry_run:
         return
 
@@ -151,10 +236,34 @@ def score(probe, output_root, work_root, dry_run):
     # broad bank; each evaluate() call runs in a new process.
     work = work_root.resolve() / probe
     work.mkdir(parents=True, exist_ok=True)
+    # with --reuse-rows-from: the kept rows of the existing record, and the
+    # broad rows to evaluate (indices into the bank)
+    evaluated = {"broad": list(range(len(points["broad"]))),
+                 "focused": list(range(len(points["focused"])))}
+    kept = {}
+    if old_table is not None:
+        from shared_test_units.reference_store import read_point_table
+        old_points = read_point_table(old_table)
+        old_rows = old_record_rows(output_root / probe / "table1_postprocessing.txt",
+                                   accuracy.canonical(setting), accuracy.canonical(finer),
+                                   accuracy.canonical(points["focused"]))
+        evaluated["focused"] = []
+        for index in range(len(points["focused"])):
+            kept[("focused", index)] = old_rows[("focused", index)]
+        evaluated["broad"] = []
+        for index, point in enumerate(points["broad"]):
+            if point in old_points:
+                kept[("broad", index)] = old_rows[("broad", old_points.index(point))]
+            else:
+                evaluated["broad"].append(index)
+        print(f"{probe}: {len(kept)} rows kept from the record; broad rows evaluated: "
+              f"{evaluated['broad']}", flush=True)
     measured = {}
     for rows in ("broad", "focused"):
-        measured[rows] = accuracy.evaluate(probe, setting, points[rows],
-                                           work / f"table1_post_{rows}.npz")
+        if evaluated[rows]:
+            measured[rows] = accuracy.evaluate(
+                probe, setting, [points[rows][index] for index in evaluated[rows]],
+                work / f"table1_post_{rows}.npz")
     mcmc = accuracy.evaluate(probe, dict(ladder)["base"], points["broad"],
                              work / "table1_mcmc_broad.npz")
 
@@ -165,6 +274,8 @@ def score(probe, output_root, work_root, dry_run):
     # row count against the measured setting before lending them.
     distance = {}
     for rows, label in labels.items():
+        if not evaluated[rows]:
+            continue
         entry = stored[label]["entry"]
 
         def finer_row(row):
@@ -180,14 +291,34 @@ def score(probe, output_root, work_root, dry_run):
         if not passed:
             raise ValueError(f"The stored {label} reference failed its row check; "
                              "run test_w0wa_accuracy.py --run to compute it again")
-        reference = accuracy.reference_result(stored[label], None, measured[rows],
-                                              store, True)
+        # the reference rows of the evaluated points; the anchor of the
+        # stored entry's checks has one row per point of the bank
+        anchor = measured[rows]
+        if "broad" == rows:
+            anchor = mcmc
+        reference = accuracy.reference_result(stored[label], None, anchor, store, True)
+        reference = dict(reference)
+        reference["vectors"] = reference["vectors"][evaluated[rows]]
         distance[rows] = accuracy.distances(measured[rows], reference)
+
+    # the rows of every bank, in bank order: (delta chi2, CosmoLike s, CAMB s)
+    table = {}
+    for rows in ("broad", "focused"):
+        table[rows] = []
+        for index in range(len(points[rows])):
+            if index in evaluated[rows]:
+                position = evaluated[rows].index(index)
+                cost = measured[rows]["costs"][position]
+                table[rows].append((float(distance[rows][position]), float(cost[0]),
+                                    float(cost[1])))
+            else:
+                table[rows].append(kept[(rows, index)])
+        distance[rows] = np.array([row[0] for row in table[rows]])
 
     # Step 5: time ratios over the broad rows (report only), defined as in
     # Table 1: CosmoLike = ratio of the mean times, CAMB = median of the
     # per-row ratios. Column 0 of costs is CosmoLike, column 1 CAMB.
-    post_costs = measured["broad"]["costs"]
+    post_costs = np.array([row[1:] for row in table["broad"]])
     mcmc_costs = mcmc["costs"]
     cosmolike_ratio = float(np.mean(post_costs[:, 0]) / np.mean(mcmc_costs[:, 0]))
     camb_ratio = float(np.median(post_costs[:, 1] / mcmc_costs[:, 1]))
@@ -226,12 +357,20 @@ def score(probe, output_root, work_root, dry_run):
                  f"{cosmolike_ratio:.3g} (ratio of the means), CAMB {camb_ratio:.3g} "
                  f"(median of the per-point ratios), CosmoLike + CAMB {total_ratio:.3g} "
                  f"(median of the per-point ratios)")
+    from shared_test_units.common import TIMING_OMP_THREADS
+    if os.environ["OMP_NUM_THREADS"] != TIMING_OMP_THREADS:
+        lines.append(f"# not the timing count {TIMING_OMP_THREADS}: these ratios are "
+                     "not Table 1 timings")
     lines.append("# bank row delta_chi2 cosmolike_s camb_s")
+    if old_table is not None:
+        lines.insert(-1, f"# rows kept from the previous record (same setting, finer "
+                         f"reference and focused points): every focused row and the broad "
+                         f"rows not in {sorted(evaluated['broad'])}; their times come from "
+                         f"that run")
     for rows in ("broad", "focused"):
-        for index in range(len(distance[rows])):
-            cost = measured[rows]["costs"][index]
-            lines.append(f"{rows} {index} {distance[rows][index]:.17g} "
-                         f"{cost[0]:.6g} {cost[1]:.6g}")
+        for index in range(len(table[rows])):
+            delta, cosmolike, camb = table[rows][index]
+            lines.append(f"{rows} {index} {delta:.17g} {cosmolike:.6g} {camb:.6g}")
     output = output_root / probe / "table1_postprocessing.txt"
     output.write_text("\n".join(lines) + "\n")
     for line in lines:
@@ -248,5 +387,9 @@ if __name__ == "__main__":
                         help="Folder of the evaluation files (default chains/w0wa_accuracy)")
     parser.add_argument("--dry-run", action="store_true",
                         help="Build the setting and look up the references only")
+    parser.add_argument("--reuse-rows-from", type=Path, default=None,
+                        help="previous broad bank (prior_25.txt): keep the rows of the "
+                             "existing record whose point is unchanged")
     arguments = parser.parse_args()
-    score(arguments.probe, arguments.output, arguments.work, arguments.dry_run)
+    score(arguments.probe, arguments.output, arguments.work, arguments.dry_run,
+          arguments.reuse_rows_from)

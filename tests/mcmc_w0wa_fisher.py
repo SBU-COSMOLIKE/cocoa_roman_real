@@ -332,6 +332,7 @@ def mcmc_support_hash(probe, mcmc=None):
                  'integration_accuracy_ss', 'integration_accuracy_gs', 'integration_accuracy_gg',
                  'nonlimber_accuracyboost', 'nonlimber_tolerance_gg', 'nonlimber_tolerance_gs',
                  'lmax_nonlimber', 'lmax', 'kmax_boltzmann', 'pk_z_refinement',
+                 'pk_k_refinement', 'fastpt_refinement', 'lensing_efficiency_refinement',
                  'nonlimber_zmax', 'speed', 'debug', 'print_datavector', 'print_datavector_file')
     for name in numerical:
         options.pop(name, None)
@@ -679,6 +680,46 @@ def bank(probe, reference, output, folder=None, mcmc=None):
     actual = {'params': current['params'], 'prior': current.get('prior', {})}
     broad_names, broad = draw_nmodels_prior_rows(actual, n_models=25, seed=seed + 10000)
     broad = broad[:, [broad_names.index(n) for n in names]]
+    # The sigma8 window (tests/cocoa_test_utils.py SIGMA8_WINDOW, CAMB
+    # sigma8 from benchmark.yaml): row i keeps the seed broad_seed + i
+    # when its point lies inside; each other row, in row order, takes the
+    # next seed broad_seed + 25, + 26, ... whose point lies inside. A seed
+    # whose point lies outside is skipped and recorded. The rows of a seed
+    # are exactly draw_nmodels_prior_rows(n_models=1, seed=seed).
+    import cocoa_test_utils as u
+    from shared_test_units.common import (
+        camb_sigma8,
+        inside_sigma8_window,
+        sigma8_window_model,
+    )
+    window = tuple(float(value) for value in u.SIGMA8_WINDOW)
+    model = sigma8_window_model(directory / 'benchmark.yaml', u.SIGMA8_NUISANCE_PREFIX)
+    broad_seeds = [seed + 10000 + i for i in range(25)]
+    broad_sigma8 = [camb_sigma8(model, dict(zip(names, row))) for row in broad]
+    replacements = []
+    skipped = []
+    next_seed = seed + 10000 + 25
+    for i in range(25):
+        if inside_sigma8_window(broad_sigma8[i], window):
+            continue
+        while True:
+            _, row = draw_nmodels_prior_rows(actual, n_models=1, seed=next_seed)
+            row = row[0, [broad_names.index(n) for n in names]]
+            value = camb_sigma8(model, dict(zip(names, row)))
+            if inside_sigma8_window(value, window):
+                break
+            skipped.append({'seed': next_seed, 'sigma8': value})
+            next_seed += 1
+        replacements.append({'row': i, 'old_seed': broad_seeds[i], 'new_seed': next_seed,
+                             'reason': 'sigma8', 'old_sigma8': broad_sigma8[i],
+                             'new_sigma8': value})
+        print(f'broad row {i}: seed {broad_seeds[i]} (sigma8 {broad_sigma8[i]:.4f}) -> '
+              f'{next_seed} (sigma8 {value:.4f})', flush=True)
+        broad[i] = row
+        broad_seeds[i] = next_seed
+        broad_sigma8[i] = value
+        next_seed += 1
+    model.close()
     if len(np.unique(broad, axis=0)) != 25:
         raise ValueError('Broad bank contains duplicate rows')
     output = Path(output)
@@ -692,7 +733,11 @@ def bank(probe, reference, output, folder=None, mcmc=None):
                   'shell_count': FOCUSED_SHELL, 'joint_95_limit': drawn['joint_95_limit'],
                   'benchmark_sha256': digest, 'focused_rows': np.asarray(accepted).tolist(),
                   'reference_sha256': hashlib.sha256((reference / 'reference.json').read_bytes()).hexdigest(),
-                  'covariance_sha256': hashlib.sha256((reference / 'bounded_covariance.txt').read_bytes()).hexdigest()}
+                  'covariance_sha256': hashlib.sha256((reference / 'bounded_covariance.txt').read_bytes()).hexdigest(),
+                  'broad_seeds': broad_seeds, 'broad_sigma8': broad_sigma8,
+                  'broad_replacement': replacements, 'broad_rejected_seeds': skipped,
+                  'sigma8_window': list(window),
+                  'sigma8_yaml': str((directory / 'benchmark.yaml').relative_to(PROJECT))}
     metadata['bank_metadata'] = provenance
     (output / 'reference.json').write_text(json.dumps(metadata, indent=2) + '\n')
     for filename in certification_paths():

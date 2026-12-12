@@ -156,6 +156,7 @@ def test_rf_xi(shear_state):
     XP, XM = np.asarray(XP), np.asarray(XM)
     assert np.isfinite(XP).all() and np.isfinite(XM).all()
     assert (-1e-6 < XP).all() and (XP < 1.0 + 1e-2).all()
+    assert (-1e-6 < XM).all() and (XM < 1.0 + 1e-2).all()
     (xp, xm) = ci.rf_xi_tomo_limber(
         k=float(KK[0]),
         nt=5,

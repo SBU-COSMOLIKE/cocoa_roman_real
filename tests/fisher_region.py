@@ -19,7 +19,7 @@ archive:
 Modes (run from the activated Cocoa/ folder):
 
   draw       redraw the focused tables from the committed summaries:
-                 python projects/roman_real/tests/fisher_region.py draw
+                 python projects/roman_real/tests/fisher_region.py draw [--install]
              --tables e5,nmodels,native,w0wa selects tables (default
              e5,nmodels; the w0wa banks already hold 13 + 12 rows).
              native writes lcdm_forecast/focused_native_<probe>.npz, the
@@ -27,11 +27,13 @@ Modes (run from the activated Cocoa/ folder):
              pinned LCDM summary of each probe (seed 20137,
              shared_test_units.suites.write_native_focused_table). The E5
              draw builds a CAMB model for the sigma8 window (minutes); the
-             others run no model. Every new digest is written into the
-             pin file tests/fisher_reference/pins.json, which the readers
-             read. --output DIR writes the e5, nmodels and native tables
-             and their pin file into DIR instead (no committed file
-             changes).
+             others run no model. The e5, nmodels and native tables and
+             their pin file pins.json go to chains/fisher_region/draw/
+             (--output DIR: into DIR); no committed file changes.
+             --install writes the committed tables instead and every new
+             digest into the pin file tests/fisher_reference/pins.json,
+             which the readers read. The w0wa banks are redrawn in place,
+             so --tables w0wa needs --install.
 
   dry-run    check the cheap paths of summarize and draw without a model,
              into a new folder (seconds):
@@ -59,6 +61,12 @@ Modes (run from the activated Cocoa/ folder):
              --kind e5      Fisher plus bounded contours (hours);
              --kind nmodels the forecast Fisher at the example's fiducial,
                             then its summary (hours);
+                            --model tatt: the same forecast with TATT
+                            and the TATT coefficients free
+                            (u.TATT_PRIORS, centered at u.TATT_POINT),
+                            for shear or 3x2pt; its summary
+                            (u.NATIVE_FOCUSED_TATT) defines the focused
+                            points of the TATT variants;
              --kind w0wa    the matched w0wa MCMC Fisher (hours; the
                             project MCMC yaml only, no --configuration);
                             it writes the matched benchmark first
@@ -76,27 +84,33 @@ Modes (run from the activated Cocoa/ folder):
                      --fisher projects/roman_real/chains/<run>/fisher/fisher.npz [--install]
              --install writes the committed summary (u.NATIVE_FOCUSED), its
              pin and, for 3x2pt, the committed contours (EXAMPLES
-             nmodels_focused_fisher).
+             nmodels_focused_fisher). --model tatt summarizes a TATT
+             Fisher into u.NATIVE_FOCUSED_TATT (no contours).
 
   matched-benchmark
-             write tests/fisher_reference/mcmc_w0wa/<probe>/benchmark.yaml,
-             the matched w0wa benchmark the w0wa Fisher and its bank read,
-             from the w0wa MCMC example (seconds, no model):
+             write the matched w0wa benchmark the w0wa Fisher and its bank
+             read, from the w0wa MCMC example (seconds, no model):
                  python projects/<project>/tests/fisher_region.py \
-                     matched-benchmark --probe 3x2pt
+                     matched-benchmark --probe 3x2pt [--install]
+             It goes to chains/fisher_region/matched-benchmark/<probe>/
+             benchmark.yaml (--output PATH: to PATH); --install writes
+             tests/fisher_reference/mcmc_w0wa/<probe>/benchmark.yaml.
              compute --kind w0wa --install writes it first (matched_benchmark).
 
   joint-points
              write joint_points.json, the provenance file of the two point
              tables of an E5 folder, for each E5 folder that has none
              (seconds, no model):
-                 python projects/roman_real/tests/fisher_region.py joint-points
+                 python projects/roman_real/tests/fisher_region.py joint-points \\
+                     [--install]
              It records the columns and the digest of the committed broad
              table prior_25_joint.txt (whose header must name the sampled
              parameters of the folder's benchmark.yaml) and the digest of
-             benchmark.yaml; draw then adds the focused table. An existing
-             file is never replaced. --output DIR writes DIR/<probe>/
-             joint_points.json instead (dry runs).
+             benchmark.yaml; draw then adds the focused table. The files
+             go to chains/fisher_region/joint-points/<probe>/
+             joint_points.json (--output DIR: DIR/<probe>/); --install
+             writes them into the E5 folders. An existing file is never
+             replaced.
 
   publish    copy the small text records of a finished E5 comparison or
              FoM screen (compare_emulator_camb.py / check_fom_convergence.py
@@ -170,15 +184,20 @@ LCDM_EXAMPLES = {
     "shear": "example1",
     "3x2pt": "example2",
 }
-SIGMA8_WINDOW = (0.6, 1.0)
 
 sys.path.insert(0, str(TESTS))
 import cocoa_test_utils as u  # noqa: E402  (puts cosmolike_core on the path)
+
+# the sigma8 window of every broad test sample (one definition)
+SIGMA8_WINDOW = u.SIGMA8_WINDOW
 
 # The saved Fisher references: in a run of run_end_to_end.sh its copy in
 # RUN/tests/ (u.test_output), which the draws and publish write; else the
 # committed folder.
 REFERENCE = Path(u.test_output("fisher_reference"))
+# Without --install, draw, joint-points and matched-benchmark write into
+# CHAINS/<mode>/ (the project's chains/, which git does not track).
+CHAINS = PROJECT / "chains" / "fisher_region"
 # The saved E5 reference folder of each probe.
 E5_FOLDERS = {
     "shear": REFERENCE,
@@ -228,8 +247,12 @@ def install_e5(output, probe):
         print(f"Installed {target / name}", flush=True)
 
 
-def summarize(fisher, probe, install):
+def summarize(fisher, probe, install, model="nla"):
     """Write the conditional LCDM Fisher summary of a Fisher archive (no model runs).
+
+    model "tatt" summarizes a TATT Fisher (compute --model tatt): the
+    TATT coefficients are sampled coordinates, the summary goes to
+    u.NATIVE_FOCUSED_TATT and no contours are written.
 
     The summary is the sub-matrix of the frozen example's sampled
     coordinates (shared_test_units.suites.write_nmodels_fisher_summary):
@@ -242,6 +265,17 @@ def summarize(fisher, probe, install):
     from shared_test_units.suites import write_nmodels_fisher_summary
 
     example = LCDM_EXAMPLES[probe]
+    if "tatt" == model:
+        relative = u.NATIVE_FOCUSED_TATT[example]
+        output = fisher.parent.parent / f"lcdm_summary_{probe}_tatt.json"
+        if install:
+            output = Path(u.test_output(relative))
+        digest = write_nmodels_fisher_summary(u=u, example=example, fisher_path=fisher,
+                                              output=output, tatt=True)
+        if install:
+            u.write_focused_pin(relative, digest)
+            print("Next: fisher_region.py draw --tables native.", flush=True)
+        return
     output = fisher.parent.parent / f"lcdm_summary_{probe}.json"
     relative = u.NATIVE_FOCUSED[example][0]
     if install:
@@ -618,6 +652,13 @@ PUBLISH_FOLDERS = {
     "fom": "fisher_reference/forecast_{probe}",
 }
 PUBLISH_SUFFIXES = (".txt", ".tsv", ".yaml", ".json")
+# The README figures of an E5 run (Figures 11 and 12), which publish
+# --kind e5 writes beside the published folder: copies of the run's
+# fisher/emulator_fisher.png.
+E5_FIGURES = {
+    "shear": "emulator_precision.png",
+    "3x2pt": "emulator_precision_3x2pt.png",
+}
 # A text record above this size (bytes) is refused: the published files
 # are meant to be read and reviewed in git diff.
 PUBLISH_LARGEST_FILE = 2 * 1024 * 1024
@@ -637,7 +678,10 @@ def publish(kind, probe, run, published=None):
          sorted order, and refuse one above PUBLISH_LARGEST_FILE;
       3. replace the published folder: an existing folder is removed only
          when it holds PUBLISH_RECORD (it was written by publish);
-      4. copy the files with their layout and write PUBLISH_RECORD.
+      4. copy the files with their layout and write PUBLISH_RECORD;
+         for kind e5, also copy the run's fisher/emulator_fisher.png to
+         E5_FIGURES[probe] beside the published folder (a note when the
+         run has no figure).
 
     Arguments:
       kind = "e5" or "fom".
@@ -701,6 +745,20 @@ def publish(kind, probe, run, published=None):
         shutil.copyfile(path, target)
         new[str(relative)] = path.read_bytes()
         lines.append(f"{u.sha256_of(target)}  {relative}")
+    if "e5" == kind:
+        # the README figure: compare_emulator_camb.py drew it from the
+        # records copied above (points.txt, distances.txt, local/ and
+        # fisher/contours.json)
+        figure = run / "fisher" / "emulator_fisher.png"
+        name = E5_FIGURES[probe]
+        if figure.is_file():
+            target = published.parent / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(figure, target)
+            lines.append(f"{u.sha256_of(target)}  ../{name}")
+            print(f"Installed {target}", flush=True)
+        else:
+            print(f"{figure} does not exist; {name} is not written", flush=True)
     published.mkdir(parents=True, exist_ok=True)
     (published / PUBLISH_RECORD).write_text("\n".join(lines) + "\n")
     if "fom" == kind:
@@ -1008,6 +1066,7 @@ def dry_run(output):
             # the 3x2pt summary is also the N-models one, listed above
             if relative != u.NMODELS_FOCUSED_FISHER["example2"][0]:
                 native.append(relative)
+        native.append(u.NATIVE_FOCUSED_TATT[example])
     for relative in (u.NMODELS_FOCUSED_FISHER["example2"][0],
                      u.NMODELS_FOCUSED_POINT_TABLES["example2"][0],
                      "fisher_reference/focused_nuisance_25.npz",
@@ -1016,6 +1075,16 @@ def dry_run(output):
         print(f"   {relative}: {pins.get(relative, 'not pinned yet')}", flush=True)
 
     # Step 5: the native draws (no model), against the committed pins.
+    # They need the TATT summaries (compute --kind nmodels --model tatt).
+    missing = []
+    for example in LCDM_EXAMPLES.values():
+        relative = u.NATIVE_FOCUSED_TATT[example]
+        if not Path(u.test_input(relative)).is_file():
+            missing.append(relative)
+    if missing:
+        print(f"5. native draws skipped: no TATT summary {missing}; run compute "
+              "--kind nmodels --model tatt --install first", flush=True)
+        return
     folder = output / "native"
     draw(["native"], output=folder)
     drawn = u.read_focused_pins(path=str(folder / "pins.json"))
@@ -1041,19 +1110,26 @@ def main():
                         help="draw: comma list of e5, nmodels, native, w0wa")
     parser.add_argument("--kind", choices=("e5", "nmodels", "w0wa", "fom", "run"))
     parser.add_argument("--probe", choices=("shear", "3x2pt"), default="3x2pt")
+    parser.add_argument("--model", choices=("nla", "tatt"), default="nla",
+                        help="compute --kind nmodels, summarize: the IA model of "
+                             "the Fisher (tatt: the TATT summary of the probe)")
     parser.add_argument("--configuration", type=Path,
                         help="compute: benchmark yaml (default: the probe's saved one)")
     parser.add_argument("--output", type=Path,
                         help="compute: new folder below chains/; draw: folder "
-                             "for the e5/nmodels/native tables and pins.json instead "
-                             "of the committed ones; dry-run: new folder; "
-                             "joint-points: folder instead of the E5 folders")
+                             "for the e5/nmodels/native tables and pins.json; "
+                             "dry-run: new folder; joint-points: folder of "
+                             "<probe>/joint_points.json; matched-benchmark: the "
+                             "yaml (draw, joint-points, matched-benchmark default: "
+                             "chains/fisher_region/<mode>)")
     parser.add_argument("--fisher", type=Path,
                         help="summarize: Fisher archive fisher.npz")
     parser.add_argument("--launcher", default=None,
                         help='compute: MPI launcher, e.g. "mpirun -n 2 --bind-to none"')
     parser.add_argument("--install", action="store_true",
-                        help="copy the new summary into tests/fisher_reference/")
+                        help="compute, summarize: copy the new summary into "
+                             "tests/fisher_reference/; draw, joint-points, "
+                             "matched-benchmark: write the committed files")
     parser.add_argument("--run", type=Path,
                         help="publish: the --output folder of a finished E5 or FoM "
                              "run; --kind run: a run folder of run_end_to_end.sh")
@@ -1062,13 +1138,25 @@ def main():
                              "project's (dry runs)")
     args = parser.parse_args()
 
+    # draw, joint-points and matched-benchmark write the committed files
+    # only with --install (output None below); otherwise into --output, by
+    # default CHAINS/<mode>
+    output = None
+    if args.mode in ("draw", "joint-points", "matched-benchmark"):
+        if args.install and args.output is not None:
+            parser.error(f"{args.mode}: --install writes the committed files; "
+                         "drop --output.")
+        if not args.install:
+            output = CHAINS / args.mode
+            if "matched-benchmark" == args.mode:
+                output = output / args.probe / "benchmark.yaml"
+            if args.output is not None:
+                output = args.output
+            output = output.resolve()
     if "matched-benchmark" == args.mode:
-        matched_benchmark(args.probe, output=args.output)
+        matched_benchmark(args.probe, output=output)
         return
     if "joint-points" == args.mode:
-        output = None
-        if args.output is not None:
-            output = args.output.resolve()
         write_joint_points(output=output)
         return
     if "draw" == args.mode:
@@ -1076,11 +1164,9 @@ def main():
         for table in tables:
             if table not in ("e5", "nmodels", "native", "w0wa"):
                 parser.error(f"Unknown table {table}; use e5, nmodels, native or w0wa.")
-        output = None
-        if args.output is not None:
-            if "w0wa" in tables:
-                parser.error("--output holds e5, nmodels and native tables only.")
-            output = args.output.resolve()
+        if output is not None and "w0wa" in tables:
+            parser.error("The w0wa banks are redrawn in place: --tables w0wa "
+                         "needs --install.")
         draw(tables, output=output)
         return
     if "dry-run" == args.mode:
@@ -1105,7 +1191,7 @@ def main():
     if "summarize" == args.mode:
         if args.fisher is None or args.probe not in LCDM_EXAMPLES:
             parser.error("summarize needs --fisher and a probe with a frozen LCDM example.")
-        summarize(args.fisher.resolve(), args.probe, args.install)
+        summarize(args.fisher.resolve(), args.probe, args.install, model=args.model)
         return
 
     # compute: the existing route writes everything into --output
@@ -1144,6 +1230,12 @@ def main():
         run_existing([*arguments, "--save-fisher-contours"], args.launcher)
         if args.install:
             install_e5(output, args.probe)
+        return
+    if "tatt" == args.model:
+        if "nmodels" != args.kind or args.configuration is not None:
+            parser.error("--model tatt: compute --kind nmodels on the standard benchmark.")
+        run_existing([*arguments, "--tatt"], args.launcher)
+        summarize(output / "fisher" / "fisher.npz", args.probe, args.install, model="tatt")
         return
     if args.probe not in NMODELS_EXAMPLES:
         parser.error("No N-models example uses this probe's Fisher summary.")

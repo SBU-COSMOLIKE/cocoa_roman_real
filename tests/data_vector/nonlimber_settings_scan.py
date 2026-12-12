@@ -148,10 +148,13 @@ measured); otherwise the scan computes the row and writes the entry.
 whether it was reused.
 
 Output: a text record with the settings of the run, the table and the
-choice; the same text is printed. The default record of each sample:
-tests/data_vector/figures/nonlimber_settings_scan_focused.txt (focused)
-and tests/data_vector/figures/nonlimber_settings_scan.txt (broad);
---record PATH writes another file (for example in a run folder).
+choice; the same text is printed. A scan writes it into
+projects/<project>/chains/nonlimber_settings_scan/ (git does not track
+it): nonlimber_settings_scan_focused.txt (focused) or
+nonlimber_settings_scan.txt (broad); --record PATH writes another file
+(for example in a run folder). The published records, the files of the
+same names in tests/data_vector/figures/, are written only by the two
+publishing modes below.
 
 Publishing without a copy step (no scan, no model):
   - --apply-selection PATH: compares the MCMC setting of a focused record
@@ -174,7 +177,12 @@ Publishing without a copy step (no scan, no model):
 
 Run from the Cocoa/ folder, with the cocoa environment active and
 start_cocoa.sh sourced, either in one process or with the points split over
-MPI processes:
+MPI processes. Without --bank the scan runs the focused sample, then the
+broad one, each into its own record. It stops after the focused sample
+when no setting passes there, or when the focused selection differs from
+the shipped MCMC setting: the broad scan chooses among the settings at
+least as strict as the shipped one, so --apply-selection must ship the
+new setting first (run_end_to_end.sh does the same):
 
     python projects/<project>/tests/data_vector/nonlimber_settings_scan.py \\
         --bank focused
@@ -294,6 +302,14 @@ RECORDED_LIKELIHOOD_KEYS = (
     "nonlimber_tolerance_gg",
 )
 
+# A scan without --record writes into this folder of the project's
+# chains/, which git does not track; the publishing modes write
+# RECORD_FILES.
+SCAN_OUTPUT = os.path.join(
+    os.path.dirname(TESTS_DIR),
+    "chains",
+    "nonlimber_settings_scan",
+)
 # The published record of each test sample, in figures/ beside this
 # script.
 RECORD_FILES = {
@@ -336,13 +352,24 @@ def install_record(
       printed on a line that starts with "CHANGED".
 
     Raises:
-      ValueError when source names no selected postprocessing setting.
+      ValueError when source names no selected postprocessing setting, or
+      holds times measured at a count other than the timing count
+      (common.timing_record_problem).
     """
     import shutil
+
+    from shared_test_units.common import timing_record_problem
 
     new = recorded_selection(path=source, bank="broad")
     if new is None:
         raise ValueError(f"{source} names no selected postprocessing setting")
+    # the published times (Table 7) must come from the timing count
+    problem = timing_record_problem(
+        path=source,
+        pattern=r"^# threads: (\d+) OpenMP per process",
+    )
+    if problem is not None:
+        raise ValueError(problem)
     old = recorded_selection(path=target, bank="broad")
     if os.path.abspath(source) != os.path.abspath(target):
         shutil.copyfile(source, target)
@@ -1417,7 +1444,8 @@ def write_record(
                         "chosen" and "passing" fill the last two columns.
       reference_index = position of the reference in settings.
       footer          = list of lines after the table.
-      record          = path of the record (RECORD_FILES[bank] by default).
+      record          = path of the record (by default the file of
+                        RECORD_FILES[bank] with the same name in SCAN_OUTPUT).
 
     Returns:
       nothing. Side effect: record is rewritten.
@@ -1836,13 +1864,22 @@ def summarize_scan(
     return status
 
 
-def main():
+def main(
+    argv=None,  # the command-line arguments, or None for sys.argv[1:]
+):
     """Run the scan, choose the setting and write the record, or publish one.
+
+    Without --bank a scan runs the focused sample, then the broad one
+    (one call of main per sample, with --bank added). It stops after the
+    focused sample when that scan fails or when its selection differs
+    from the shipped MCMC setting (--apply-selection first).
 
     Returns:
       the process exit status: on the focused sample 0 when a setting
       passes at every focused point, 1 otherwise; 0 on the broad sample
-      and for --apply-selection and --install-record.
+      and for --apply-selection and --install-record; without --bank the
+      focused status when it is not 0, 1 when the focused selection is
+      not shipped, else the broad status.
     """
     parser = argparse.ArgumentParser(
         description="Scan the non-Limber early exit and cap on the "
@@ -1856,16 +1893,18 @@ def main():
     parser.add_argument(
         "--bank",
         choices=("broad", "focused"),
-        default="broad",
+        default=None,
         help="the test sample: the 50 broad (postprocessing setting) or the "
-             "25 focused N-models points (MCMC setting)",
+             "25 focused N-models points (MCMC setting); without --bank a "
+             "scan runs the focused sample, then the broad one",
     )
     parser.add_argument(
         "--record",
         default=None,
-        help="record to write (default tests/data_vector/figures/"
+        help="record to write (scan default chains/nonlimber_settings_scan/"
              "nonlimber_settings_scan_focused.txt for --bank focused, "
-             "nonlimber_settings_scan.txt for --bank broad)",
+             "nonlimber_settings_scan.txt for --bank broad; publishing modes "
+             "default to the published record in tests/data_vector/figures)",
     )
     parser.add_argument(
         "--install-record",
@@ -1914,11 +1953,13 @@ def main():
         help="scan: compute the reference rows again and rewrite their "
              "reference-store entry",
     )
-    args = parser.parse_args()
+    if argv is None:
+        argv = sys.argv[1:]
+    args = parser.parse_args(argv)
     if args.install_record is not None and args.apply_selection is not None:
         parser.error("--install-record and --apply-selection are separate steps")
     if args.install_record is not None:
-        if "broad" != args.bank:
+        if args.bank not in (None, "broad"):
             parser.error("--install-record publishes a broad record; a focused "
                          "record is published by --apply-selection")
         target = args.record
@@ -1946,9 +1987,39 @@ def main():
     if args.recompute_references and (args.install_record is not None
                                       or args.apply_selection is not None):
         parser.error("--recompute-references belongs to a scan")
+    if args.bank is None:
+        # the README order: the focused sample (MCMC setting), then the
+        # broad one (postprocessing setting)
+        if args.record is not None:
+            parser.error("--record names the record of one sample; give --bank "
+                         "focused or --bank broad with it")
+        status = main(argv=[*argv, "--bank", "focused"])
+        if 0 != status:
+            print("No setting passes at the focused points; the broad scan "
+                  "does not run.", flush=True)
+            return status
+        # The broad scan chooses among the settings at least as strict as
+        # the shipped MCMC setting, so a new MCMC setting is shipped first.
+        focused = os.path.join(SCAN_OUTPUT, os.path.basename(RECORD_FILES["focused"]))
+        text = recorded_selection(path=focused, bank="focused")
+        if text is None:
+            raise ValueError(f"{focused} names no selected MCMC setting")
+        likelihood = load_scan_inputs(bank="broad")["likelihood"]
+        shipped, _ = read_shipped_values(likelihood_name=likelihood)
+        if parse_selection(text) != shipped:
+            print(f"The focused selection ({text}) differs from the shipped MCMC "
+                  f"setting {shipped}. Run --apply-selection {focused} "
+                  "--write-yamls first (as run_end_to_end.sh does), then "
+                  "--bank broad.", flush=True)
+            return 1
+        return main(argv=[*argv, "--bank", "broad"])
+    # a scan writes into chains/ unless --record names a file; only
+    # --install-record and --apply-selection write the published records
     record = args.record
     if record is None:
-        record = RECORD_FILES[args.bank]
+        name = os.path.basename(RECORD_FILES[args.bank])
+        record = os.path.join(SCAN_OUTPUT, name)
+        os.makedirs(SCAN_OUTPUT, exist_ok=True)
     communicator = None
     rank = 0
     size = 1

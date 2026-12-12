@@ -6,6 +6,11 @@ a name is a column of the w0wa Fisher or the alias wa = w0pwa - w.
 
     python projects/roman_real/tests/data_vector/plot_lcdm_w0wa_space.py \
       [--pairs omegam:As_1e9,w:wa] [--fisher FOLDER] [--output PATH]
+
+The figure and its <name>_focused_points.npz go to --output (default
+projects/roman_real/chains/plot_lcdm_w0wa_space/lcdm_w0wa_space.png, which
+git does not track); --output projects/roman_real/tests/data_vector/figures/
+lcdm_w0wa_space.png redraws the published figure.
 """
 
 from argparse import ArgumentParser
@@ -334,8 +339,14 @@ def plot(output, pairs=None, fisher=W0WA_FISHER, lcdm_points=None, lcdm_contours
 
 if __name__ == "__main__":
     parser = ArgumentParser()
+    # the default figure goes to the project's chains/, which git does
+    # not track; the published one changes only when --output names it
     parser.add_argument("--output", type=Path,
-                        default=Path(__file__).parent / "figures" / "lcdm_w0wa_space.png")
+                        default=(TESTS.parent / "chains" / "plot_lcdm_w0wa_space"
+                                 / "lcdm_w0wa_space.png"),
+                        help="Figure path (default chains/plot_lcdm_w0wa_space/"
+                             "lcdm_w0wa_space.png in the project; tests/data_vector/"
+                             "figures/lcdm_w0wa_space.png redraws the published figure)")
     parser.add_argument("--pairs", default=None,
                         help="Parameter planes x:y,... (default omegam:As_1e9,w:wa)")
     parser.add_argument("--fisher", type=Path, default=W0WA_FISHER,
