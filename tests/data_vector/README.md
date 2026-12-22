@@ -250,7 +250,11 @@ all of them raised.
 The search runs on 3×2pt with NLA, and the cosmic-shear column takes
 the same values. The 3×2pt times come from the same search, which times
 only 3×2pt, so the cosmic-shear time cells hold a dash. That search keeps the MCMC non-Limber settings, so the
-times leave out the cost of the post non-Limber setting. Each change
+times leave out the cost of the post non-Limber setting. An estimate
+across that search and the
+[postprocessing scan record](w0wa_accuracy/3x2pt/cosmolike_postprocessing.txt)
+puts the CosmoLike ratio near 49 and the total near 14 with the cap of
+600 and both early exits off. Each change
 passes in its own check; the column as a whole is not scored as one
 setting.
 
@@ -560,7 +564,7 @@ tolerance are more accurate; a tolerance of `0` turns the early exit off.
 | --- | --- | ---: | ---: | --- |
 | `adopt_limber_gs` | galaxy–galaxy lensing: Limber everywhere (1) or FKEM until the switch (0) | `0` | `0` | [Limber at every multipole](#nonlimber_fiducial) |
 | `adopt_limber_gg` | clustering: Limber everywhere (1) or FKEM until the switch (0) | `0` | `0` | [Limber at every multipole](#nonlimber_fiducial) |
-| `lmax_nonlimber` | highest multipole of the non-Limber calculation | `225` | `600` | [Transition](#nonlimber_projection) |
+| `lmax_nonlimber` | first Limber multipole; the non-Limber calculation covers those below | `225` | `600` | [Transition](#nonlimber_projection) |
 | `nonlimber_tolerance_gg` | early exit of clustering | `0.001` | `0` | [Transition](#nonlimber_projection) |
 | `nonlimber_tolerance_gs` | early exit of galaxy–galaxy lensing | `0.0002` | `0` | [Transition](#nonlimber_projection) |
 | `nonlimber_lowrank_gg` | clustering engine: FKEM (0) or low-rank SVD (1) | `0` | `0` | [Low-rank clustering](#nonlimber_lowrank) |

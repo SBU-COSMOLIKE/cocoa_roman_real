@@ -297,11 +297,8 @@ DLOGNU_TEST_M = np.logspace(
 
 # sigma2 vs an independent numpy integral of the same p_lin (dense
 # trapezoid in ln x; 2e6 and 4e6 nodes agree). The masses sit on the
-# table's own ln M nodes, so the table read is exact and only the lobe
-# quadrature is tested. Measured at hdi (integration_accuracy) = 0:
-# 6.2e-6 max (N_M_internal = 192) and 5.0e-6 (exact branch); a head
-# segment integrated uniformly in x instead of ln x would be off by
-# ~6e-3.
+# table's own ln M nodes, so the table read is exact and only the
+# FFTLog calculation of the table is tested.
 SIGMA2_REF_RTOL = 2.0e-5
 SIGMA2_REF_NODES = (
     0,

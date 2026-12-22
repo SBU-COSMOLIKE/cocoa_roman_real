@@ -10,7 +10,7 @@ masked chi2. This module holds those steps once, so every notebook of
 this project imports the same wrappers instead of redefining them:
 
     import cosmolike_roman_real_notebook_wrappers as nw
-    nw.configure(lmax=70000)          # this notebook's yaml values
+    nw.configure(lmax=75000)          # this notebook's yaml values
     nw.init_cosmolike(CLprobe="xi", with_data=True)
     nw.get_chi2(omegam=0.31)
 
@@ -155,13 +155,15 @@ PM_FID = [roman_PM1, roman_PM2, roman_PM3, roman_PM4,
 # ----------------------------------------------------------------------
 # Per-notebook configuration
 # ----------------------------------------------------------------------
-# Every notebook mirrors its own yaml, and these are the values that
-# differ between them: EXAMPLE_EVALUATE1 (cosmic shear) uses
-# lmax = 70000, EXAMPLE_EVALUATE2/3 (3x2pt) use lmax = 100000. The
-# remaining entries are shared by the current notebooks and sit here
-# so a future notebook can change them the same way.
+# The notebooks share these values, except lmax: EXAMPLE_EVALUATE1
+# (cosmic shear) uses 75000, EXAMPLE_EVALUATE2/3 (3x2pt) use 100000.
+# Two choices are more accurate than likelihood/combo_3x2pt.yaml. They
+# stay until a check in tests/data_vector supports a change:
+#   - nonlimber_accuracyboost is 4.0 here and 1.0 in the yaml;
+#   - both early exits are off here (0.0); the yaml uses 0.001 (gg) and
+#     0.0002 (gs).
 _CONFIG = {
-    # Galaxy projection choices of the likelihood YAML.
+    # Galaxy projection choices (nonlimber_accuracyboost: see above).
     "nonlimber_accuracyboost": 4.0,
     "adopt_limber_gs": 0,
     "adopt_limber_gg": 0,
@@ -188,7 +190,7 @@ _CONFIG = {
     "IA_model": 0,
     "IA_redshift_evolution": 3,
     "IA_code": 0,               # 0 = C FASTPT (NLA always uses 0)
-    "bias_model": [0, 0, 0, 1, 0, 0],    # n(z) photo-z conventions (mirror the likelihood yaml keys):
+    "bias_model": [0, 0, 0, 1, 0, 0],
     # n(z) conventions, mirroring the likelihood yaml keys: interpolation
     # 0 = cubic spline, 1 = linear, 2+ = Steffen (monotone); z column
     # 0 = Z_LOW (left bin edges), 1 = Z_MID (sample points)
@@ -280,7 +282,9 @@ def configure(**overrides):
 
     Every keyword must already exist in _CONFIG; an unknown name is
     almost always a typo, so it raises instead of being stored
-    silently.
+    silently. Options read by init_cosmolike (the dataset, the
+    intrinsic-alignment model and the Limber choices, for example) take
+    effect at the next init_cosmolike call.
 
     The endpoint can also change after initialization. Updating the compiled
     setting here makes the next prediction rebuild the affected projections,
@@ -416,7 +420,7 @@ def init_cosmolike(
         int(_CONFIG["photoz_zmid_convention"]),
     )
     # init_fpt_internal_boost comes first, as in the likelihood: this is
-    # normally the first init_accuracy_boost of the process, which stores
+    # the first init_accuracy_boost after initial_setup, which stores
     # the C-FAST-PT internal grid fraction (internal_accuracyboost) it
     # finds as the base every later call multiplies by the boost; called
     # the other way round, the base would be the C default 0.5 that
@@ -712,7 +716,7 @@ def C_ss_tomo_limber(
 
     Returns:
       (EE, BB): two 3D arrays (n_ell, n_bin, n_bin), the E- and B-mode
-      spectra of every source-bin pair.
+      spectra; only the pairs (i, j) with i <= j are filled.
     """
     if non_linear_emul is None:
         non_linear_emul = _CONFIG["non_linear_emul"]

@@ -115,6 +115,9 @@ def with_omp_threads(fn):
 # params_lens.yaml: roman_M1, roman_DZ_S1, roman_B1_1, roman_PM1, ...
 survey = "roman"
 
+# id() of the likelihood object whose initialize ran ci.initial_setup last.
+# The compiled module holds one set of native state, so only that object
+# may compute or score a data vector; an older instance is refused.
 ACTIVE_LIKELIHOOD_ID = None
 
 
@@ -204,6 +207,10 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     self.cov_file = ini.relativeFileName('cov_file')
     self.mask_file = ini.relativeFileName('mask_file')
     self.source_file = ini.relativeFileName('nz_source_file')
+    # A source-only dataset may omit lens_ntomo and
+    # nz_lens_file: the bin count then reads 0, no lens file is opened, and
+    # the mask, data vector and covariance hold zero-length gs and gg
+    # blocks.
     self.lens_ntomo = ini.int("lens_ntomo", 0)
     self.lens_file = (ini.relativeFileName('nz_lens_file')
                       if self.lens_ntomo > 0 else "")
@@ -253,6 +260,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     # arcmin) and the lens-source pairs left out of galaxy-galaxy lensing
     # (ggl_exclude: [lens, source] pairs counted from 0, flattened to
     # lens0, source0, lens1, source1, ... as cosmolike expects).
+    # This object takes the native state before initial_setup runs: if the
+    # setup fails halfway, an older instance is already refused.
     global ACTIVE_LIKELIHOOD_ID
     ACTIVE_LIKELIHOOD_ID = id(self)
     ci.initial_setup()
@@ -531,6 +540,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
             source_multihisto_file = self.source_file,
             source_ntomo = int(self.source_ntomo),
         )
+        # With lens_ntomo = 0, self.lens_nz is an empty (0, 0) array and
+        # no lens sample is declared.
         if self.lens_ntomo > 0:
           ci.init_lens_sample_size(int(self.lens_ntomo))
         ci.init_source_sample_size(int(self.source_ntomo))
@@ -1350,7 +1361,13 @@ class _cosmolike_prototype_base(DataSetLikelihood):
 
     Returns:
       float, the log-likelihood up to an additive constant
+
+    Raises:
+      LoggedError when another likelihood instance ran initialize after
+      this one (the compiled module holds one set of native state).
     """
+    # A shared test may call this through the class with self = None; the
+    # ownership check applies only to a real instance.
     if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
       raise LoggedError(
           self.log,
@@ -1395,7 +1412,13 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     Returns:
       float64 numpy array in the layout [xi_+ and xi_- | gamma_t | w], one
       entry per data point, masked entries set to 0
+
+    Raises:
+      LoggedError when another likelihood instance ran initialize after
+      this one (the compiled module holds one set of native state).
     """
+    # A shared test may call this through the class with self = None; the
+    # ownership check applies only to a real instance.
     if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
       raise LoggedError(
           self.log,
