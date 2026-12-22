@@ -374,7 +374,7 @@ U_NFW_REF_RTOL = 2.0e-6
 U_NFW_REF_ATOL = 1.0e-10
 
 # Cache checks: an omegam step of 0.02 moves sigma(M) at the percent
-# level; a relative change below the floor means a stale table.
+# level; a relative change below the floor means the table was not rebuilt.
 OMEGAM_STEP = 0.02
 HOD_LGMMIN_STEP = 0.1
 CACHE_CHANGE_FLOOR = 1.0e-6
@@ -1532,7 +1532,7 @@ class TestCacheConsistency:
     halo.c keeps its tables in C statics keyed on the global cache keys
     (cosmology.random, Ntable.random, nuisance.random_galaxy_bias).
     Each test changes one input, checks that the
-    halo quantities move (a stale table would not), changes it back and
+    halo quantities move (an out-of-date table would not), changes it back and
     checks that every value returns bit for bit (a rebuild that reads
     leftover state would not). The contract belongs to the caching
     design, not to the integration method, so it survives every
