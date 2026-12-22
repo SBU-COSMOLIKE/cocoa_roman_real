@@ -1555,7 +1555,7 @@ class TestCacheConsistency:
         for name in COSMOLOGY_PROBES:
             change = _max_relative_change(moved[name], before[name])
             assert change > CACHE_CHANGE_FLOOR, (
-                f"{name} did not move with omegam (stale table?)")
+                f"{name} did not change with omegam. Check the table rebuild.")
         for name in FAST_PROBES:
             assert np.array_equal(
                 after[name],

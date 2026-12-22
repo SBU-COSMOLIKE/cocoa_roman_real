@@ -420,13 +420,13 @@ class TestHaloIACacheConsistency(unittest.TestCase):
                 self.assertFalse(
                     np.array_equal(dv, prev_dv),
                     f"{order}: {sector} step {r} left the data vector "
-                    "unchanged (dead sector flag or stale cache)",
+                    "unchanged. Check the sector flag and data vector cache.",
                 )
                 if "changed" == IA_RESPONSE[sector]:
                     self.assertFalse(
                         np.array_equal(ia, prev_ia),
                         f"{order}: {sector} step {r} left the IA probes "
-                        "unchanged (dead sector flag or stale IA table)",
+                        "unchanged. Check the sector flag and IA table.",
                     )
                 elif "unchanged" == IA_RESPONSE[sector]:
                     self.assertTrue(

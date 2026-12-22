@@ -501,7 +501,7 @@ class TestHaloIARace(unittest.TestCase):
         self.assertTrue(
             np.all(result["away_changed"]),
             "a moved IA input left the IA probes unchanged: "
-            "the tables were not refilled (stale cache key)",
+            "the IA table refill or cache key update may have failed",
         )
         self.assertTrue(
             np.all(0 != result["probes"][0]),

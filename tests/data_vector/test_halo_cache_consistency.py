@@ -410,7 +410,7 @@ class TestHaloCacheConsistency(unittest.TestCase):
                 self.assertTrue(
                     changed,
                     f"{order}: {sector} step {r} left the {what} "
-                    "unchanged (dead sector flag or stale cache)",
+                    "unchanged. Check the sector flag and data vector cache.",
                 )
                 prev_dv, prev_halo = dv, halo
 
