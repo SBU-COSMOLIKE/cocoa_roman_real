@@ -17,7 +17,7 @@ autocorrelation time tau of the chains sets the burn-in (the first
 5 max(tau) steps are discarded) and the thinning (every 0.5 min(tau)-th
 step is kept).
 
-Outputs in <root>chains/: <outroot>.1.txt (columns: weight 1, ln
+Outputs in <root>chains/: <outroot>.1.txt (columns: weight 1, -ln
 posterior, the sampled parameters, chi2 = -2 ln posterior), .ranges,
 .paramnames and .covmat (for getdist), and the emcee checkpoint
 <outroot>.h5.
@@ -537,7 +537,7 @@ def chain(
 
     Returns:
       [samples, tau]: samples is an [nsamples, ndim + 3] array with columns
-      (weight 1, ln posterior, the parameters, chi2 = -2 ln posterior);
+      (weight 1, -ln posterior, the parameters, chi2 = -2 ln posterior);
       tau holds the autocorrelation time of each parameter.
     """
     def logprob(
@@ -665,7 +665,7 @@ if '__main__' == __name__:
             checkpoint=checkpoint,
         )
 
-        # the samples: weight, ln posterior, parameters, chi2 ----------------
+        # the samples: weight, -ln posterior, parameters, chi2 ---------------
         os.makedirs(os.path.dirname(f"{args.root}chains/"),exist_ok=True)
         hd=f"nwalkers={nwalkers}, maxfeval={args.maxfeval}, max tau={res[1]}\n"
         np.savetxt(

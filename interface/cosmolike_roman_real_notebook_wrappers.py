@@ -2041,8 +2041,6 @@ def plot_Fisher(
 # ----------------------------------------------------------------------
 # Fisher forecasting with free dark energy (w0, wa)
 # ----------------------------------------------------------------------
-# DRAFT comments (Fable rewrites the final text).
-#
 # The FoM-noise estimate of the notebooks (cnu.get_stencil_noise,
 # cnu.get_fom_noise_weights, cnu.predict_fom_noise) is quoted for the
 # dark-energy figure of merit FoM(w0, wa), so its Fisher matrices need
