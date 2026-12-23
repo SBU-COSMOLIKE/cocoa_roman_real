@@ -86,6 +86,22 @@ if begin_stage 1 "samples"; then
   #     RUN/incomplete/fisher_summary_nmodels_YYYYMMDDTHHMMSS,
   #   then run_step computes the summary again into RUN/fisher_nmodels
   source "${CORE_DIR:?}/shared_test_units/archive_incomplete_step.sh" || return 1
+  # fisher_resume.sh (same folder) defines run_fisher_step STEP FOLDER
+  # KIND ARGS..., which every Fisher summary below calls in place of
+  # run_step. KIND names the files of a complete FOLDER: contours (the
+  # E5 summary, with reference/) or nmodels (N-models and TATT). A
+  # complete FOLDER whose FoM verdict failed (a "failed" line in
+  # fisher/fom_accuracy.tsv: the last two settings differ by 1% or more)
+  # is a failed test, not a stopped run:
+  #   - on --resume, when STEP is unfinished and FOLDER is complete and
+  #     failed: keep FOLDER, add a failed line for STEP to summary.txt
+  #     when it has none, and go on without running STEP again;
+  #   - otherwise: archive_incomplete_step STEP FOLDER, then run_step;
+  #   - run_step fails, but FOLDER is complete and failed: a warning,
+  #     and the run goes on;
+  #   - any other failure: "STEP FAILED", and the run stops.
+  # In each failed case progress.txt keeps "STEP 0", so the run ends
+  # with status 1.
   source "${CORE_DIR:?}/shared_test_units/fisher_resume.sh" || return 1
 
   STEP_THREADS="${THREADS:?}"
@@ -540,6 +556,9 @@ if begin_stage 4 "N-random-models check"; then
     --nmodels-focused example2 \
     --mpi || { error "STEP FAILED: nmodels_frozen"; return 1; }
 
+  # The check itself is a test: a failure gives a warning, the later
+  # stages still run, and progress.txt keeps "nmodels 0", so the run
+  # ends with status 1.
   COCOA_ACCURACY_NMODELS_FIGURES="${RUN_FIGURES_DIR:?}" \
     run_step nmodels "${RANKS:?}" -m pytest \
     --mpi-nmodels \

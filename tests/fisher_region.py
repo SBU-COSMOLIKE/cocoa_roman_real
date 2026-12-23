@@ -28,6 +28,12 @@ Modes:
 
 Without --install no committed file changes. Details: the FAQs of
 tests/data_vector/README.md and the function of each mode.
+
+A compute whose FoM verdict fails (the last two settings differ by 1% or
+more) exits with a nonzero status. With --kind e5 or nmodels inside a
+test run (COCOA_TEST_RUN set) and an output that holds every file,
+--install first copies the new summary into the run's copy of tests/.
+Outside a run a failed compute installs nothing.
 """
 
 import os

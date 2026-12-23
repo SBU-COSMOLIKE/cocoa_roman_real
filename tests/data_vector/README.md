@@ -357,6 +357,19 @@ setting it selects. The scans on the broad points, Limber at every
 multipole, the galaxy-bias engines and the joint refinement are tests:
 the run records a failure in `summary.txt` and goes on.
 
+**Failures in Stages 1 and 4.** Two more failures are test failures.
+`summary.txt` lists each of them, the later steps still run, and the run
+ends with status 1.
+
+- **A Fisher summary of Stage 1 with a failed FoM verdict.** A Fisher
+  summary (`fisher_region.py compute`) fails its FoM verdict when its
+  last two accuracy settings differ by 1% or more in a figure of merit
+  (FoM). When the output folder of the summary still holds every file,
+  the run installs the summary into its copy of `tests/` and uses it in
+  the later steps of Stage 1. Any other failure of a Fisher summary
+  stops the run.
+- **The N-random-models check of Stage 4.** The later stages still run.
+
 ## Running only the pytest checks <a name="run_pytest"></a>
 
 Run the commands of the shared test units README of Cosmolike Core,
@@ -2407,6 +2420,24 @@ On a resume, the run of this project repeats two kinds of work by itself:
   integration, non-Limber, Limber, bias and grid scans into the run's
   copy of `tests/`, and the grid figure; in Stage 3, the HMCode2020
   against EE2 figure after the pytest step.
+
+A resume does not repeat a Fisher summary that wrote every file but
+failed its FoM verdict (part "Failures in Stages 1 and 4" of the section
+[Running the tests](#run_tests)):
+
+- Every file means `fisher/fisher.npz`, `fisher/fom_accuracy.tsv` and
+  `wall_time.txt`, none of them empty, and for a hybrid-emulator (E5)
+  summary also the three files of `reference/`. `fom_accuracy.tsv`
+  marks the failed target.
+- The folder stays where it is. The resume does not move it to
+  `incomplete/` and does not compute it again.
+- `summary.txt` lists the step as failed, so the run still ends with
+  status 1.
+
+A Fisher summary computed by hand, outside a run, installs nothing when
+its FoM verdict fails. `fisher_region.py compute` then exits with a
+nonzero status before it writes into `tests/fisher_reference/`, so it
+cannot replace the committed E5 or N-models summaries.
 
 # Appendices about the stored inputs <a name="appendix_inputs"></a>
 
