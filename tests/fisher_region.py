@@ -69,7 +69,9 @@ LCDM_EXAMPLES = {
 sys.path.insert(0, str(TESTS))
 import cocoa_test_utils as u  # noqa: E402  (puts cosmolike_core on the path)
 from shared_test_units.worker_process import run_worker
-from shared_test_units.fisher_failure import fisher_reference_complete
+from shared_test_units.fisher_failure import (
+    fisher_reference_complete, complete_failed_install_output,
+)
 from shared_test_units.baseline_yamls import chains_root
 from run_output import display_paths  # noqa: E402
 
@@ -949,8 +951,9 @@ def main():
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("mode", choices=("draw", "compute", "summarize", "dry-run",
-                                         "publish", "check-receipt", "matched-benchmark",
+    parser.add_argument("mode", choices=("draw", "compute", "install-complete",
+                                         "summarize", "dry-run", "publish",
+                                         "check-receipt", "matched-benchmark",
                                          "joint-points"))
     parser.add_argument("--mpi", action="store_true",
                         help="draw: distribute CAMB sigma8 checks across MPI ranks")
@@ -991,6 +994,23 @@ def main():
     # draw, joint-points and matched-benchmark write the committed files
     # only with --install (output None below); otherwise into --output, by
     # default CHAINS/<mode>
+    if "install-complete" == args.mode:
+        if not args.install or args.output is None or args.kind not in ("e5", "nmodels"):
+            parser.error("install-complete needs --install, --output and --kind e5 or nmodels.")
+        output = complete_failed_install_output(
+            args.output, "contours" if "e5" == args.kind else "nmodels",
+            os.environ.get("COCOA_TEST_RUN"), chains_root(PROJECT), REFERENCE,
+        )
+        if "e5" == args.kind:
+            install_e5(output, args.probe)
+        else:
+            if args.probe not in LCDM_EXAMPLES:
+                parser.error("No N-models example uses this probe's Fisher summary.")
+            summarize(output / "fisher" / "fisher.npz", args.probe, True,
+                      model=args.model)
+        print("FoM verdict failed; complete run-local reference installed.", flush=True)
+        return
+
     output = None
     if args.mode in ("draw", "joint-points", "matched-benchmark"):
         if args.install and args.output is not None:
@@ -1090,7 +1110,9 @@ def main():
         if args.install:
             install_e5(output, args.probe)
         if status:
-            print("FoM verdict failed; complete run-local E5 reference installed.", flush=True)
+            print("FoM verdict failed; complete run-local E5 reference "
+                  + ("installed." if args.install else "saved without installation."),
+                  flush=True)
             raise SystemExit(status)
         return
     if "tatt" == args.model:
@@ -1100,14 +1122,18 @@ def main():
                               failed_output=output, failed_kind="nmodels")
         summarize(output / "fisher" / "fisher.npz", args.probe, args.install, model="tatt")
         if status:
-            print("FoM verdict failed; complete run-local TATT summary installed.", flush=True)
+            print("FoM verdict failed; complete run-local TATT summary "
+                  + ("installed." if args.install else "saved without installation."),
+                  flush=True)
             raise SystemExit(status)
         return
     status = run_existing(arguments, args.launcher,
                           failed_output=output, failed_kind="nmodels")
     summarize(output / "fisher" / "fisher.npz", args.probe, args.install)
     if status:
-        print("FoM verdict failed; complete run-local N-models summary installed.", flush=True)
+        print("FoM verdict failed; complete run-local N-models summary "
+                  + ("installed." if args.install else "saved without installation."),
+                  flush=True)
         raise SystemExit(status)
 
 
