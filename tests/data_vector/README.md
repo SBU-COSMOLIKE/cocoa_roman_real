@@ -134,8 +134,28 @@ likelihood and settings of a baseline example:
 
 Each configuration runs the frozen-reference check and the
 race-condition (OpenMP threading) check, with NLA and with TATT. The
-appendix section [FAQ: What does this project's snapshot hold?](#frozen_copy)
-lists the files.
+TATT variants use a weak TATT point: its tidal amplitudes $`A_2`$ and
+$`b_{\rm TA}`$ are 0.05, so they check the tidal second-order terms only
+weakly. The TATT cases of the accuracy checks start from that point
+too, so it stays unchanged.
+
+The 3×2pt configuration also checks two additional points of the
+snapshot, each in a process of its own:
+
+- the strong TATT point ([record](../frozen/strong_tatt_example2.json)),
+  the maximum a posteriori point of a DES Y6 cosmic-shear TATT chain,
+  converted to the CosmoLike pivot redshift $`z = 0.62`$;
+- the higher-order point ([record](../frozen/higher_order_example2.json)),
+  with NLA, a nonzero quadratic bias $`b_2`$, magnification bias in the
+  non-Limber galaxy–galaxy lensing, and point masses.
+
+Each of the two checks passes when its $`\chi^2`$ stays within 0.2 of
+the saved value and the [prediction distance](#accuracy_rule) of the
+full data vector from its saved copy is below 0.2. The comments of
+`tests/cocoa_test_utils.py` give the values of both points and the
+pivot conversion. The appendix section
+[FAQ: What does this project's snapshot hold?](#frozen_copy) lists the
+files.
 
 ## How accurate is accurate enough <a name="accuracy_rule"></a>
 
@@ -2431,7 +2451,11 @@ The shared test units README of Cosmolike Core, FAQ "What does a
 frozen reference contain?", lists the files of a snapshot. The Roman
 real-space snapshot holds those files and `halo_reference.json`, the
 frozen halo-model quantities of `test_halo.py`; its TATT variants
-evaluate against `frozen/data/tatt_roman_real.dataset`. The Cosmolike
+evaluate against `frozen/data/tatt_roman_real.dataset`. It also holds the
+records of the two additional 3×2pt points, `strong_tatt_example2.json`
+and `higher_order_example2.json`, with their saved vectors
+`data/strong_tatt_example2.modelvector` and
+`data/higher_order_example2.modelvector`. The Cosmolike
 Core README, section "Frozen references and the race check", describes
 how the snapshot is protected.
 
