@@ -569,15 +569,8 @@ def publish(kind, probe, run, published=None):
     if published is None:
         published = Path(u.test_output(PUBLISH_FOLDERS[kind].format(probe=probe)))
     published = Path(published)
-    from shared_test_units.publication_guard import check_replacement
-
-    check_replacement(
-        project=PROJECT,
-        source=run,
-        target=published,
-        figure=published.resolve().parent / E5_FIGURES[probe] if "e5" == kind else None,
-    )
-    # Step 2: the files, sorted so the record lists them in a fixed order
+    # List and hash the exact files before the replacement guard. A retry
+    # may already have this run's deterministic provenance and receipt.
     files = []
     for path in sorted(run.rglob("*")):
         if not path.is_file() or path.suffix not in PUBLISH_SUFFIXES:
@@ -587,6 +580,33 @@ def publish(kind, probe, run, published=None):
                 f"{path} has {path.stat().st_size} bytes, above "
                 f"{PUBLISH_LARGEST_FILE}; publish copies small text records only.")
         files.append(path)
+    lines = [
+        f"kind {kind}",
+        f"probe {probe}",
+        f"run {cocoa_relative_path(path=run, tests_dir=TESTS)}",
+    ]
+    for path in files:
+        lines.append(f"{u.sha256_of(path)}  {path.relative_to(run)}")
+    figure = run / "fisher" / "emulator_fisher.png"
+    if "e5" == kind and figure.is_file():
+        lines.append(f"{u.sha256_of(figure)}  ../{E5_FIGURES[probe]}")
+    record_bytes = ("\n".join(lines) + "\n").encode()
+    expected_files = {PUBLISH_RECORD: record_bytes}
+    if "fom" == kind:
+        import json
+
+        receipt_bytes = (json.dumps({"parts": fom_receipt_parts(probe=probe)},
+                                    indent=2, sort_keys=True) + "\n").encode()
+        expected_files[FOM_RECEIPT] = receipt_bytes
+    from shared_test_units.publication_guard import check_replacement
+
+    check_replacement(
+        project=PROJECT,
+        source=run,
+        target=published,
+        figure=published.resolve().parent / E5_FIGURES[probe] if "e5" == kind else None,
+        expected_files=expected_files,
+    )
     # Step 3: the old folder, compared before it is replaced
     old = {}
     if published.exists():
@@ -601,11 +621,6 @@ def publish(kind, probe, run, published=None):
                 old[str(path.relative_to(published))] = path.read_bytes()
         shutil.rmtree(published)
     # Step 4: the copies and the record
-    lines = [
-        f"kind {kind}",
-        f"probe {probe}",
-        f"run {cocoa_relative_path(path=run, tests_dir=TESTS)}",
-    ]
     new = {}
     for path in files:
         relative = path.relative_to(run)
@@ -613,32 +628,25 @@ def publish(kind, probe, run, published=None):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
         new[str(relative)] = path.read_bytes()
-        lines.append(f"{u.sha256_of(target)}  {relative}")
     if "e5" == kind:
         # the README figure: compare_emulator_camb.py drew it from the
         # records copied above (points.txt, distances.txt, local/ and
         # fisher/contours.json)
-        figure = run / "fisher" / "emulator_fisher.png"
         name = E5_FIGURES[probe]
         if figure.is_file():
             target = published.parent / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(figure, target)
-            lines.append(f"{u.sha256_of(target)}  ../{name}")
             print(f"Installed {display_path(str(target))}", flush=True)
         else:
             print(f"{display_path(str(figure))} does not exist; {name} is not written",
                   flush=True)
     published.mkdir(parents=True, exist_ok=True)
-    (published / PUBLISH_RECORD).write_text("\n".join(lines) + "\n")
+    (published / PUBLISH_RECORD).write_bytes(record_bytes)
     if "fom" == kind:
         # the receipt of the screen: the digests of its inputs and sources at
         # publication; check-receipt compares them with today's files
-        import json
-
-        parts = fom_receipt_parts(probe=probe)
-        (published / FOM_RECEIPT).write_text(
-            json.dumps({"parts": parts}, indent=2, sort_keys=True) + "\n")
+        (published / FOM_RECEIPT).write_bytes(receipt_bytes)
     state = "unchanged"
     if old != new:
         state = "CHANGED"
