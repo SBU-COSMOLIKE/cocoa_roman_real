@@ -69,6 +69,22 @@ fi
 # run's copy of tests/.
 
 if begin_stage 1 "samples"; then
+  # archive_incomplete_step.sh (shared_test_units/ of cosmolike_core)
+  # defines the two resume helpers of stages 1 and 2. Only these two
+  # stages call them, so only they source the file:
+  #   - archive_incomplete_step STEP FOLDER: when progress.txt does not
+  #     mark STEP finished and FOLDER exists, it moves FOLDER to
+  #     RUN/incomplete/STEP_YYYYMMDDTHHMMSS (_1, _2, ... added when that
+  #     name exists). fisher_region.py compute refuses an existing
+  #     output folder, so a folder left by an interrupted summary would
+  #     stop the resume. The moved folder stays for inspection.
+  #   - invalidate_if_incomplete STEP INPUT ...: stage 2 calls it; its
+  #     first call there explains it.
+  # Example: the job stopped inside fisher_summary_nmodels, so the last
+  # line of that step in progress.txt is "fisher_summary_nmodels 0":
+  #   RUN/fisher_nmodels moves to
+  #     RUN/incomplete/fisher_summary_nmodels_YYYYMMDDTHHMMSS,
+  #   then run_step computes the summary again into RUN/fisher_nmodels
   source "${CORE_DIR:?}/shared_test_units/archive_incomplete_step.sh" || return 1
 
   STEP_THREADS="${THREADS:?}"
@@ -203,6 +219,9 @@ fi
 # radial-grid and bias studies and the grid checks.
 
 if begin_stage 2 "selections"; then
+  # the resume helpers of stage 1 (archive_incomplete_step.sh); this
+  # stage calls invalidate_if_incomplete before the install and plot
+  # steps that read the records of earlier steps
   source "${CORE_DIR:?}/shared_test_units/archive_incomplete_step.sh" || return 1
 
   STEP_THREADS="${THREADS:?}"
@@ -258,6 +277,17 @@ if begin_stage 2 "selections"; then
   # the native scan: the postprocessing setting at the broad points (timed)
   STEP_THREADS="${TIMING_THREADS:?}"
 
+  # invalidate_if_incomplete INSTALL SCAN ...: on a resume, a scan that
+  # did not finish runs again and writes new records, so a finished
+  # install of its records must run again too. The helper appends
+  # "INSTALL 0" to progress.txt before run_step marks the scan finished.
+  # With the last line of each step in progress.txt:
+  #   integration_install 1, integration_scan 0 -> "integration_install 0"
+  #   integration_install 1, integration_scan 1 -> nothing appended
+  #   no line for integration_install           -> nothing appended
+  #                                                (it runs after the scan)
+  # The same call comes before nonlimber_install, nonlimber_limber_install,
+  # bias_install, grid_install and grid_plot below.
   invalidate_if_incomplete integration_install integration_scan || return 1
   run_step integration_scan \
     "${RANKS:?}" "${ACCURACY:?}" \
@@ -308,7 +338,9 @@ if begin_stage 2 "selections"; then
     || { error "STEP FAILED: nonlimber_limber_install"; return 1; }
 
   # the radial grid density scan (Table 10, timed): the focused choice
-  # goes into the working copies, then the broad points
+  # goes into the working copies, then the broad points. A failed focused
+  # scan stops the run, as the other focused selections of this stage do:
+  # the step after it writes the choice as an MCMC default.
   STEP_THREADS="${TIMING_THREADS:?}"
 
   run_step nonlimber_boost_focused "${RANKS:?}" "${BOOST:?}" \
@@ -334,6 +366,9 @@ if begin_stage 2 "selections"; then
   STEP_THREADS="${THREADS:?}"
 
   BIAS="${RUN_DIR:?}/nonlimber_bias225"
+  # bias_install depends on every bias step that runs before it; without
+  # --with-fisher the preflight, steps, fisher and contours steps do not
+  # run, so they are not among its inputs
   if [ "${WITH_FISHER}" = 1 ]; then
     invalidate_if_incomplete bias_install bias_preflight bias_steps bias_fisher bias_points bias_contours bias_windows bias_compare bias_radial || return 1
   else
@@ -446,6 +481,8 @@ if begin_stage 2 "selections"; then
 
     for PROBE in shear 3x2pt; do
 
+      # grid_install and grid_plot (after these loops) use the records
+      # of every broad grid scan, so each scan is an input of both
       invalidate_if_incomplete grid_install "grid_broad_${EFFECT:?}_${PROBE:?}" || return 1
       invalidate_if_incomplete grid_plot "grid_broad_${EFFECT:?}_${PROBE:?}" || return 1
       run_step "grid_broad_${EFFECT:?}_${PROBE:?}" \

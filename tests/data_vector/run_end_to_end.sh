@@ -23,7 +23,8 @@
 # publish_run.sh copies the records of a finished run into tests/.
 #
 # Options:
-#   --resume DIR            continue run folder DIR (unfinished steps only)
+#   --resume DIR            continue run folder DIR (unfinished steps, and
+#                           the finished steps that read their output)
 #   --with-fisher           compute the Fisher summaries and FoM screens again
 #   --recompute-references  recompute the stored reference vectors
 #
@@ -65,7 +66,9 @@
 #     progress.txt (the state of each step), yamls/ (the working
 #     copies), tests/ (the run's copy of the published records) and
 #     summary.txt (one line per step). The RUN FOLDER section explains
-#     why each one exists.
+#     why each one exists. After a resume it can also hold incomplete/:
+#     the output folders of Fisher summary steps that did not finish,
+#     which stage 1 moves aside before it computes them again.
 #   - working copies: the run's own copies of the baseline yamls; the
 #     selection steps write their chosen settings into them.
 # When a step fails, error() names it and forgets everything the script

@@ -331,6 +331,12 @@ Roman real space they run these scripts:
   `--with-fisher` (`check_fom_convergence.py`).
 - **Stage 9**: the figures (the `plot_*.py` scripts).
 
+**Failures in Stage 2.** A failed MCMC selection on the focused points
+(items 1, 2, 5 and 7) stops the run, because the later steps read the
+setting it selects. The scans on the broad points, Limber at every
+multipole, the galaxy-bias engines and the joint refinement are tests:
+the run records a failure in `summary.txt` and goes on.
+
 ## Running only the pytest checks <a name="run_pytest"></a>
 
 Run the commands of the shared test units README of Cosmolike Core,
@@ -2366,6 +2372,21 @@ the rest of a cluster run. The run
 changes no yaml: its `recommended_settings.tsv` lists the settings the
 run selected, and users copy them into their own yamls, or ask an AI
 assistant to do the transfer.
+
+On a resume, the run of this project repeats two kinds of work by itself:
+
+- **A Fisher summary that did not finish.** `fisher_region.py` refuses
+  an existing output folder. Stage 1 therefore moves the folder that the
+  unfinished step left, for example `fisher_nmodels/`, to
+  `incomplete/fisher_summary_nmodels_YYYYMMDDTHHMMSS/` of the run
+  folder, then computes the summary again. The moved folder stays for
+  inspection; users do not need to delete it.
+- **A finished step whose input did not finish.** The input runs again
+  and writes new records, so the step that reads them runs again too. In
+  Stage 2 these are the steps that copy the records of the native
+  integration, non-Limber, Limber, bias and grid scans into the run's
+  copy of `tests/`, and the grid figure; in Stage 3, the HMCode2020
+  against EE2 figure after the pytest step.
 
 # Appendices about the stored inputs <a name="appendix_inputs"></a>
 
