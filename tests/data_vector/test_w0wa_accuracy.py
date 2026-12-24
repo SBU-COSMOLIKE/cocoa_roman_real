@@ -184,9 +184,14 @@ POST_NONLIMBER_CAPS = (400, 600, 800)
 # (lcdm_post_floor), so the w0wa setting also serves LCDM chains.
 #   - native integration selection: the integration level and the ss, gs
 #     and gg multipliers (the row with selected = 1);
-#   - non-Limber settings scan: lmax_nonlimber and both early-exit
+#   - non-Limber settings scan: lmax_nonlimber and the gg and gs early-exit
 #     tolerances ("# selected postprocessing setting");
 #   - radial-density scan: nonlimber_accuracyboost (the same line).
+# The optional shear controls adopt_limber_ss and nonlimber_tolerance_ss
+# are read when a record states them: from columns of the native
+# integration selection and, for 3x2pt, from the selected lines of the two
+# scans, which then replace the values of the selection. Cosmic shear reads
+# only the first record.
 LCDM_POST_RECORDS = (
     'data_vector/figures/native_integration_selection.txt',
     'data_vector/figures/nonlimber_settings_scan.txt',
