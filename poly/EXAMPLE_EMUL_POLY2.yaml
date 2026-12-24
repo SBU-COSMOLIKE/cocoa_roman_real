@@ -17,6 +17,7 @@ likelihood:
     # theory route and run options
     # use_emulator: theory route: 0 = Boltzmann code, 1 = data-vector emulators,
     # 2 = hybrid (emulated background and P(k), CosmoLike projections)
+    # Trained data-vector emulators use Limber cosmic shear (adopt_limber_ss: 1).
     use_emulator: 1
 
 prior:
