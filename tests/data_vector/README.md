@@ -707,6 +707,20 @@ postprocessing. It scores each combination against the reference cap
 of Table 4 with both early exits off, and compares the stability cap of
 Table 4 with the reference to check convergence.
 
+The scanned 3×2pt example ships `adopt_limber_ss: 1`: cosmic shear
+uses Limber at every multipole, so the scan has only the two
+tolerances above. The scan adds the cosmic-shear tolerance
+`nonlimber_tolerance_ss` only when the scored data vector keeps FKEM
+shear, that is, when all three of these hold:
+
+- the data vector is in real space;
+- the likelihood runs with `adopt_limber_ss: 0`;
+- the mask keeps at least one cosmic-shear data point.
+
+Then every setting also has a shear tolerance, the reference turns the
+shear early exit off as well, and extra settings vary only the shear
+tolerance, with the gg and gs exits off.
+
 The joint refinement attributes the error of the MCMC setting to
 `lmax_nonlimber` and to the integration level. The shared test units
 README of Cosmolike Core, section "The non-Limber to Limber
