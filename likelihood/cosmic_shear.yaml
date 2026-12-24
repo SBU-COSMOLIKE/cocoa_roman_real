@@ -22,10 +22,13 @@ internal_accuracyboost: 1.0
 # used only when adopt_limber_ss: 0
 nonlimber_accuracyboost: 1.0
 # nonlimber_zmax: upper redshift of that radial grid (core default and minimum 4.0);
-# every source bin must end below it, or the run stops with an error
+# with adopt_limber_ss: 0, every source bin, photo-z shift included, must end
+# at or below it, or the run stops with an error
 # 4.5 here clears the n(z) end at z = 3.99, which a grid ending at 4.0 truncates
 # (tests/data_vector/README.md);
-# used only when adopt_limber_ss: 0
+# grid used only when adopt_limber_ss: 0;
+# even with Limber only, the run stops at start if the P(k, z) table end
+# (pk_zmax_camb or pk_zmax_emulator) is below it; use_emulator: 1 skips this check
 nonlimber_zmax: 4.5
 # pk_z_refinement: redshift sampling of P(k, z) in CosmoLike. CAMB (or the emulator)
 # supplies a cubic spline. CAMB uses dz = 1/35 up to z = 5 and wider steps above:

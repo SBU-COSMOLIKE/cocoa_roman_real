@@ -25,7 +25,9 @@ nonlimber_accuracyboost: 1.0
 # every kernel must end below it, or its non-Limber C_ell is truncated
 # 4.5 here clears the n(z) end at z = 3.99, which a grid ending at 4.0 truncates
 # (tests/data_vector/README.md);
-# used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
+# grid used only when adopt_limber_gg: 0 or adopt_limber_gs: 0;
+# even with Limber only, the run stops at start if the P(k, z) table end
+# (pk_zmax_camb or pk_zmax_emulator) is below it; use_emulator: 1 skips this check
 nonlimber_zmax: 4.5
 # pk_z_refinement: redshift sampling of P(k, z) in CosmoLike. CAMB (or the emulator)
 # supplies a cubic spline. CAMB uses dz = 1/35 up to z = 5 and wider steps above:
