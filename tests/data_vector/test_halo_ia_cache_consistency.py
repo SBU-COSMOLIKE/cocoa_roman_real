@@ -187,6 +187,7 @@ def build_ia_model():
     name = u.EXAMPLES[EXAMPLE]["likelihood"]
     # the halo-IA gs engine is Limber-only
     info["likelihood"][name]["adopt_limber_gs"] = 1
+    info["likelihood"][name]["adopt_limber_ss"] = 1
     model = u.make_model(info)
     fid = dict(u.build_point(
         model,

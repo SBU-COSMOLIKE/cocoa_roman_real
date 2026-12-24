@@ -472,6 +472,7 @@ def build_model(
     block["data_file"] = NOCUT_DATASET
     # include_halo_IA supports Limber galaxy-galaxy lensing only
     block["adopt_limber_gs"] = 1
+    block["adopt_limber_ss"] = 1
     if include_halo_IA is not None:
         block["include_halo_IA"] = include_halo_IA
     model = u.make_model(info)

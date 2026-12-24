@@ -166,7 +166,7 @@ _CONFIG = {
     # Galaxy projection choices (nonlimber_accuracyboost: see above).
     "nonlimber_accuracyboost": 4.0,
     "adopt_limber_gs": 0,
-    "adopt_limber_ss": 1,
+    "adopt_limber_ss": 0,
     "adopt_limber_gg": 0,
     "include_HOD_GX": 0,
     "include_halo_IA": 0,

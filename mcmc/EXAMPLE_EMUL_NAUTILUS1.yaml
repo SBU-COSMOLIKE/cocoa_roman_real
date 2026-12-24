@@ -18,6 +18,7 @@ likelihood:
     # 2 = hybrid (emulated background and P(k), CosmoLike projections)
     # Trained data-vector emulators use Limber cosmic shear (adopt_limber_ss: 1).
     use_emulator: 1
+    adopt_limber_ss: 1
 
 prior:
   emulator_omegabh2_cap: "lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf"

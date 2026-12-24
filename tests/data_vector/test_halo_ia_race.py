@@ -144,6 +144,7 @@ def build_halo_ia_model():
     info = u.load_frozen_info(EXAMPLE, tatt=False)
     block = info["likelihood"][u.EXAMPLES[EXAMPLE]["likelihood"]]
     block["adopt_limber_gs"] = 1
+    block["adopt_limber_ss"] = 1
     block["include_HOD_GX"] = 0
     block["include_halo_IA"] = 1
     model = u.make_model(info)

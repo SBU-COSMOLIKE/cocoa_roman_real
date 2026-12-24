@@ -153,6 +153,7 @@ likelihood:
     # use_emulator: theory route: 0 = Boltzmann code, 1 = data-vector emulators,
     # 2 = hybrid (emulated background and P(k), CosmoLike projections)
     use_emulator: 1
+    adopt_limber_ss: 1
 
 params:
   As_1e9:

@@ -115,7 +115,7 @@ photoz_zmid_convention: 0
 # below lmax_nonlimber
 adopt_limber_gs: 0
 # adopt_limber_ss: cosmic shear: 1 = Limber, 0 = FKEM below lmax_nonlimber
-adopt_limber_ss: 1
+adopt_limber_ss: 0
 # adopt_limber_gg: galaxy clustering: 0 = non-Limber below lmax_nonlimber, 1 = Limber
 # at all multipoles
 adopt_limber_gg: 0
