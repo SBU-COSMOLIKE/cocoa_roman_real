@@ -139,6 +139,7 @@ NATIVE_NUMERICAL = (
     'integration_accuracy_ss', 'integration_accuracy_gs', 'integration_accuracy_gg',
     'nonlimber_accuracyboost', 'nonlimber_tolerance_gg', 'nonlimber_tolerance_gs',
     'lmax_nonlimber', 'lmax', 'kmax_boltzmann', 'pk_z_refinement', 'nonlimber_zmax',
+    'adopt_limber_ss', 'nonlimber_tolerance_ss',
 )
 # CosmoLike controls of the first candidate of the ladder. Their values are
 # read from the LCDM example (EXAMPLE_MCMC1/2 with the class yaml defaults,
@@ -160,6 +161,7 @@ LCDM_START_KEYS = (
     'kmax_boltzmann',
     'pk_z_refinement',
     'nonlimber_zmax',
+    'adopt_limber_ss', 'nonlimber_tolerance_ss',
 )
 # CAMB controls of the same LCDM examples (theory.camb.extra_args), the CAMB
 # part of the first candidate; also checked by verify_lcdm_start().
