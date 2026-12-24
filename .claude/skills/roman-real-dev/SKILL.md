@@ -10,7 +10,7 @@ description: >-
 
 Synthetic Roman 3x2pt forecast in real space: cosmic shear $\xi_\pm$,
 galaxy-galaxy lensing $\gamma_t$ and galaxy clustering $w(\theta)$, read
-through `roman_real_M1_GGL0.05.dataset`. The [README](../../../README.md)
+through `example1.dataset`. The [README](../../../README.md)
 covers running the project, baryonic feedback, the ML emulators and their
 training, the hybrid emulators, tests, covariances and notebooks.
 
@@ -25,7 +25,7 @@ training, the hybrid emulators, tests, covariances and notebooks.
   notebooks `EXAMPLE_EVALUATE1-3.ipynb`, `EXAMPLE_EVALUATE_COVARIANCE.*`,
   the data-vector-emulator evaluates `EXAMPLE_EMUL_EVALUATE1-4.yaml` and the
   hybrid evaluates `EXAMPLE_EMUL2_EVALUATE1-2.yaml`. The samplers live in
-  subfolders: mcmc/ (`EXAMPLE_MCMC1-5`, the EMUL and EMUL2 MCMC yamls,
+  subfolders: mcmc/ (`EXAMPLE_MCMC1-4`, the EMUL and EMUL2 MCMC yamls,
   NAUTILUS, EMCEE), min/ (MINIMIZE), prof/ (PROFILE) and poly/
   (`EXAMPLE_EMUL_POLY1-2.yaml`).
 - emulators/ holds the trained data-vector emulators (`nla_cosmic_shear`,
@@ -47,15 +47,19 @@ training, the hybrid emulators, tests, covariances and notebooks.
 
 ## Roman projection and accuracy settings
 
-- Use cap 225 for both ordinary predictions and Fisher derivatives, with
-  `nonlimber_tolerance_gg` and `nonlimber_tolerance_gs` both zero. The Roman
-  radial boost is 4 and the endpoint is redshift 4.5. The highest source bin
-  extends to redshift 3.99. Roman and LSST Y1 have different source distributions
-  and measured accuracy. Keep their projection settings project-specific.
+- The Roman 3x2pt and 2x2pt MCMC settings use `lmax_nonlimber: 225`,
+  `nonlimber_accuracyboost: 1`, `nonlimber_tolerance_gg: 0.001` and
+  `nonlimber_tolerance_gs: 0.0002`. The other class files
+  `combo_xi_gg`, `combo_xi_ggl` and `cosmic_shear` keep boost 1
+  with both galaxy tolerances at zero.
+- For 3x2pt postprocessing, use cap 600 for LCDM or 800 for w0waCDM
+  with radial boost 1. Fisher derivatives use cap 225 with radial boost
+  4. Both stages disable the two galaxy early exits. Keep
+  `nonlimber_zmax: 4.5` above the highest source bin at redshift 3.99.
 - Roman ordinary integration is at level 0 with unit local multipliers.
   The six-family native comparison and the prior-wide cap comparison both
   exceed Δχ² = 0.2 at some accepted points. Use the
-  [measured comparisons](../../../tests/data_vector/README.md#native_integration)
+  [measured comparisons](../../../tests/data_vector/README.md#native_integration_accuracy)
   when describing the limits of the settings.
 - Ordinary Roman CAMB examples use `AccuracyBoost: 1.05`, `k_per_logint: 10`,
   `kmax: 10` Mpc⁻¹, HMCode2020 and effective neutrino number 3.046. Respect
