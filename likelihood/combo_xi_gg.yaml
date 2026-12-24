@@ -16,16 +16,17 @@ accuracyboost: 1.0
 # multiplies it too and sets the output table density. Larger = finer, slower
 internal_accuracyboost: 1.0
 # nonlimber_accuracyboost: density of the radial (comoving-distance) grid where the
-# exact (non-Limber) C_ell sample the galaxy kernels before FFTLog, times
+# exact (non-Limber) C_ell sample the radial kernels before FFTLog, times
 # accuracyboost. Thin lens bins, or an n(z) ending between grid points, need a finer
 # grid; Limber C_ell and P(k, z) tables are unaffected;
-# used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
+# used only when adopt_limber_gg: 0 or adopt_limber_ss: 0
 nonlimber_accuracyboost: 1.0
 # nonlimber_zmax: upper redshift of that radial grid (core default and minimum 4.0);
-# every kernel must end below it, or its non-Limber C_ell is truncated
+# every kernel must end below it, or its non-Limber C_ell is truncated; with
+# adopt_limber_ss: 0, a source bin that ends above it stops the run with an error
 # 4.5 here clears the n(z) end at z = 3.99, which a grid ending at 4.0 truncates
 # (tests/data_vector/README.md);
-# used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
+# used only when adopt_limber_gg: 0 or adopt_limber_ss: 0
 nonlimber_zmax: 4.5
 # pk_z_refinement: redshift sampling of P(k, z) in CosmoLike. CAMB (or the emulator)
 # supplies a cubic spline. CAMB uses dz = 1/35 up to z = 5 and wider steps above:
@@ -60,12 +61,13 @@ nonlimber_tolerance_gg: 0.0
 nonlimber_tolerance_gs: 0.0
 # nonlimber_tolerance_ss: real-space FKEM early exit; 0 disables it
 nonlimber_tolerance_ss: 0.0002
-# lmax_nonlimber: galaxy clustering and galaxy-galaxy lensing use the exact
-# (non-Limber, FKEM) C_ell below this multipole, Limber above (core default 150).
+# lmax_nonlimber: galaxy clustering and, with adopt_limber_ss: 0, cosmic shear use
+# the exact (non-Limber, FKEM) C_ell below this multipole, Limber above (core
+# default 150).
 # Larger = more exact multipoles, slower
 # The cap is shared by ordinary predictions and Fisher derivatives. The
 # project cap scan compares it against 400 at fixed parameter points.
-# used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
+# used only when adopt_limber_gg: 0 or adopt_limber_ss: 0
 lmax_nonlimber: 225
 # integration_accuracy: quadrature nodes of the line-of-sight integrals (each C_ell is
 # a weighted sum of its integrand at fixed Gauss-Legendre nodes in comoving distance).
