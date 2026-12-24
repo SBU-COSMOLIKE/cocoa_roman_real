@@ -53,8 +53,9 @@ training, the hybrid emulators, tests, covariances and notebooks.
   `combo_xi_gg`, `combo_xi_ggl` and `cosmic_shear` keep boost 1
   with both galaxy tolerances at zero.
 - For 3x2pt postprocessing, use cap 600 for LCDM or 800 for w0waCDM
-  with radial boost 1. Fisher derivatives use cap 225 with radial boost
-  4. Both stages disable the two galaxy early exits. Keep
+  with radial boost 1 and both galaxy early exits disabled. Fisher
+  derivatives use cap 225 with radial boost 4 and disable all active
+  non-Limber early exits (Cocoa maintenance golden rule 2). Keep
   `nonlimber_zmax: 4.5` above the highest source bin at redshift 3.99.
 - Roman ordinary integration is at level 0 with unit local multipliers.
   The six-family native comparison and the prior-wide cap comparison both
@@ -89,8 +90,9 @@ training, the hybrid emulators, tests, covariances and notebooks.
   rule on committed times); timings taken during a run never select.
   Timings are descriptive across machines; apply YAML changes explicitly.
   Start the Fisher screen at those ordinary controls with the same cap and
-  both early exits disabled. Use a short global High/Higher/Highest ladder
-  and the approximate FoM from selected refined derivatives only.
+  all active non-Limber early exits disabled (Cocoa maintenance golden
+  rule 2). Use a short global High/Higher/Highest ladder and the
+  approximate FoM from selected refined derivatives only.
 - Check every change against the
   [golden rules](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#golden-rules-check-every-change-against-these).
 - Before any expensive test run (FoM ladder, Fisher reference, E5, N-models,
