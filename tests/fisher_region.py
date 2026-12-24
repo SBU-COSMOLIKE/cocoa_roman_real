@@ -22,7 +22,9 @@ Modes:
   joint-points       write a missing joint_points.json of each E5 folder
   publish            copy the text records of an E5 comparison or FoM
                      screen (--kind e5|fom --probe --run); --kind run
-                     --run RUN publishes a test run into tests/ (developer)
+                     --run RUN publishes a test run into tests/ (developer);
+                     it refuses a run that stopped early or holds a failed
+                     step, unless --accept-failed STEP names that step
   check-receipt      print whether a FoM screen's receipt matches today's
                      (--kind fom --probe)
 
@@ -679,14 +681,22 @@ def publish_run(run, accept_failed=()):
     copies the run's working yamls into tests/baseline_yamls/. Review the
     result with git diff before committing.
 
+    Before any copy, publication_guard.check_run_complete refuses a run that
+    stopped early or holds a failed step that accept_failed does not name.
+    require_current_record and the file-conflict check of changed_paths run
+    after it, whatever accept_failed names.
+
     Arguments:
-      run = the run folder (chains/data_vector_tests/<run>).
+      run           = the run folder (chains/data_vector_tests/<run>).
+      accept_failed = completed failures to publish anyway (--accept-failed):
+                      step names, or comma lists of them.
 
     Returns:
       0 when the records were published.
 
     Raises:
-      ValueError when run has no tests/ folder.
+      ValueError when run has no tests/ folder or when a check fails; nothing
+      is copied then.
     """
     import filecmp
     import shutil
@@ -699,6 +709,7 @@ def publish_run(run, accept_failed=()):
     if not source.is_dir():
         raise ValueError(f"{run} has no tests/ folder; it is not a run folder of "
                          "run_end_to_end.sh")
+    # interrupted steps, missing stages and unnamed failures stop here
     from shared_test_units import publication_guard
     publication_guard.check_run_complete(project=PROJECT, run=run,
                                          accept_failed=accept_failed)
@@ -991,8 +1002,12 @@ def main():
                         help="publish: destination folder instead of the "
                              "project's (dry runs)")
     parser.add_argument("--accept-failed", action="append", default=[],
-                        metavar="STEP")
+                        metavar="STEP",
+                        help="publish --kind run: a step that finished with a "
+                             "failure and is published anyway; repeat the flag "
+                             "or give a comma list (a,b)")
     args = parser.parse_args()
+    # --kind e5 and --kind fom publish one study folder and take no step names
     if args.accept_failed and (args.mode != "publish" or args.kind != "run"):
         parser.error("--accept-failed requires publish --kind run.")
     if args.mpi and "draw" != args.mode:
