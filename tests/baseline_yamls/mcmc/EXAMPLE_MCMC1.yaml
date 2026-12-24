@@ -30,7 +30,7 @@ likelihood:
     photoz_interpolation_type: 0
     photoz_zmid_convention: 0
     adopt_limber_gs: 0
-    adopt_limber_ss: 1
+    adopt_limber_ss: 0
     adopt_limber_gg: 0
     include_HOD_GX: 0
     include_halo_IA: 0
