@@ -2274,10 +2274,10 @@ what the build changes and when the tests pass; Figure 21 shows the
 shear prediction distance at every cosmology.
 
 Cocoa returned identical boost arrays at 1, 4 and 5 OpenMP threads. On
-the likelihood's grid of 111 redshifts by 1,500 wavenumbers, the boost
+the record's grid of 111 redshifts by 1,500 wavenumbers, the boost
 differs only slightly from the unmodified boost; the
 [record](figures/ee2_modifications/ee2_timing.json) holds the largest
-difference.
+difference. The likelihood's grid has 179 redshifts below z = 10.
 
 ![Ten shear comparisons against the unmodified EE2 code across matter density and primordial amplitude](figures/ee2_modifications/ee2_modifications.png)
 
