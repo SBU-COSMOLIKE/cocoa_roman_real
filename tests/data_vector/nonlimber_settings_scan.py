@@ -130,6 +130,8 @@ RECORDED_LIKELIHOOD_KEYS = (
     "lmax_nonlimber",
     "nonlimber_tolerance_gs",
     "nonlimber_tolerance_gg",
+    "adopt_limber_ss",
+    "nonlimber_tolerance_ss",
 )
 
 # A scan without --record writes into this folder of the project's
