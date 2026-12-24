@@ -561,8 +561,9 @@ switches to Limber, and the calculation itself:
 
 1. [**Limber at every multipole**](#nonlimber_fiducial): measures the
    change of the fit at the focused and broad points when Limber
-   replaces the non-Limber calculation at every multipole, for clustering
-   and galaxy–galaxy lensing separately.
+   replaces the non-Limber calculation at every multipole, for one
+   observable at a time: galaxy–galaxy lensing, clustering and cosmic
+   shear.
 2. [**The non-Limber to Limber transition**](#nonlimber_projection):
    chooses `lmax_nonlimber` and the early exits for MCMC and for postprocessing
    on the N-random-models points.
@@ -630,15 +631,46 @@ tables of the quadratic-bias study name by role, one row per value.
 ### Limber at every multipole <a name="nonlimber_fiducial"></a>
 
 This check decides whether MCMC and postprocessing need the non-Limber
-calculation for galaxy–galaxy lensing (`adopt_limber_gs`) and galaxy
-clustering (`adopt_limber_gg`); cosmic shear always uses Limber. At the
-focused, broad and held 3×2pt points of the section
-[Cosmologies and nuisance parameters](#nonlimber_tolerance_points), it
-replaces the non-Limber calculation of one observable by Limber at
-every multipole and scores the change. A single point at or above 0.2
-keeps the non-Limber calculation on; the shared test units README of
-Cosmolike Core, section "Limber at every multipole", gives the decision
-rule.
+calculation. Each optical observable has a Limber switch: `1` uses
+Limber at every multipole, and `0` keeps the non-Limber calculation.
+
+- galaxy–galaxy lensing: `adopt_limber_gs`;
+- galaxy clustering: `adopt_limber_gg`;
+- cosmic shear: `adopt_limber_ss`. The non-Limber calculation of cosmic
+  shear (FKEM) is an option: the 3×2pt example ships
+  `adopt_limber_ss: 1`, and `0` turns FKEM on below `lmax_nonlimber`.
+
+The check tests the switches of the blocks that the likelihood
+computes. It uses the 3×2pt example at the focused, broad and held
+points of the section
+[Cosmologies and nuisance parameters](#nonlimber_tolerance_points), so
+it tests all three switches. At each point the reference is the MCMC
+prediction with every tested switch at `0`. When cosmic shear is
+tested, the reference also changes two settings, which serve only the
+comparison:
+
+- `nonlimber_tolerance_ss` is 0, so cosmic shear has no early exit;
+- `lmax_nonlimber` is 400, or the example's value when that is higher.
+
+The check then sets one switch at a time to `1` and scores the change
+as $`\Delta\chi^2`$ (section
+[How accurate is accurate enough](#accuracy_rule)). A single point at
+or above 0.2 keeps the non-Limber calculation on for that observable.
+The focused points give the MCMC decision; the broad and held points
+give the postprocessing decision.
+
+When cosmic shear is tested, the check also scores every combination
+of the switches against the reference, so the cross terms between the
+blocks enter. In a combination where cosmic shear keeps FKEM, its early
+exit uses the example's `nonlimber_tolerance_ss`. Two combinations must
+have $`\Delta\chi^2 < 0.2`$ at every point, or the run stops before it
+writes the record: every switch at `0`, and the selected switches.
+
+Table 5 lists only the switches that its two records score: the
+[MCMC record](figures/nonlimber_limber_scan_focused.txt) and the
+[postprocessing record](figures/nonlimber_limber_scan.txt). The shared
+test units README of Cosmolike Core, section "Limber at every
+multipole", gives the decision rule and the method.
 
 <!-- results: limber_every_multipole -->
 **Table 5.** Limber at every multipole for one observable, against the
