@@ -10042,6 +10042,787 @@
         2115
       ]
     },
+    "2cc54c60050ff78baa82557e02b5549aecc651a4cf594aef44a54b696123d859": {
+      "file": "nonlimber_boost_scan_example2_roman_real.combo_3x2pt_boost32-2cc54c60050ff78b.npz",
+      "identity": {
+        "computation_sources_sha256": "e29caeef864e2b8ba2d6e74d3ce575da3dfaa94bb7ab591fd40bba9becc80931",
+        "physics_sha256": "a3d697a27590e93a3579ba3facbfacb3046d4ed89a22fc974e2796c0713b98ca"
+      },
+      "identity_sha256": "87326c1b74f75547b91b45516c1eac070200df635ff2ed35869ba6c18e3d303f",
+      "name": "nonlimber_boost_scan/example2/roman_real.combo_3x2pt/boost32",
+      "payload_sha256": "298971401b1b46336d4c03950dd2db9f95812f305c564e355a650163cf8b0f34",
+      "points_sha256": "7521aa52948a794c98acc1fbd94571650ac3b3afee752acbb2e78fe7ce2cddae",
+      "precision_sha256": "cf244b9a1feb396fc73407c0f1c9d7abb868897df69e75eba48280593fb15b7c",
+      "producer": "projects/roman_real/tests/data_vector/nonlimber_boost_scan.py",
+      "setting": {
+        "camb": {
+          "AccuracyBoost": 1.05,
+          "Alens": 1.0,
+          "DoLateRadTruncation": true,
+          "MassiveNuMethod": "Nu_best",
+          "TCMB": 2.7255,
+          "accurate_massive_neutrino_transfers": false,
+          "bbn_predictor": "PRIMAT_Yp_DH_ErrorMC_2021.dat",
+          "dark_energy_model": "ppf",
+          "halofit_version": "mead2020",
+          "initial_power_model": "InitialPowerLaw",
+          "k_eta_fac": 2.5,
+          "k_per_logint": 10,
+          "kmax": 10.0,
+          "lAccuracyBoost": 1.0,
+          "lSampleBoost": 1.0,
+          "lens_k_eta_reference": 18000.0,
+          "lens_margin": 150,
+          "lens_potential_accuracy": 1.0,
+          "meffsterile": 0.0,
+          "neutrino_hierarchy": "degenerate",
+          "nnu": 3.046,
+          "non_linear_model": "Halofit",
+          "num_massive_neutrinos": 1,
+          "omk": 0.0,
+          "recombination_model": "Recfast",
+          "reionization_model": "TanhReionization",
+          "standard_neutrino_neff": 3.046
+        },
+        "likelihood": {
+          "IA_code": 0,
+          "IA_model": 0,
+          "IA_redshift_evolution": 3,
+          "accuracyboost": 1.0,
+          "add_baryons_on_dv": false,
+          "adopt_limber_gg": 0,
+          "adopt_limber_gs": 0,
+          "adopt_limber_ss": 0,
+          "baryon_pca_select_sims": "antilles-2-99/antilles-101-378/antilles-380-400",
+          "bias_model": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "create_baryon_pca": false,
+          "data_file": "example1.dataset",
+          "debug": false,
+          "external_baryon_suppression": false,
+          "external_nz_modeling": 0,
+          "fastpt_refinement": 1,
+          "filename_baryon_pca": "./projects/roman_real/chains/pca.txt",
+          "ggl_exclude": [
+            [
+              6,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          "growth_k": 0.05,
+          "include_HOD_GX": 0,
+          "include_halo_IA": 0,
+          "integration_accuracy": 0,
+          "integration_accuracy_gg": 1.0,
+          "integration_accuracy_gs": 1.0,
+          "integration_accuracy_ss": 1.0,
+          "internal_accuracyboost": 1.0,
+          "kmax_boltzmann": 7.5,
+          "lensing_efficiency_refinement": 1,
+          "lmax": 100000,
+          "lmax_nonlimber": 225,
+          "non_linear_emul": 2,
+          "nonlimber_accuracyboost": 32.0,
+          "nonlimber_lowrank_gg": 0,
+          "nonlimber_lowrank_lmax": 200,
+          "nonlimber_lowrank_rank": 5,
+          "nonlimber_tolerance_gg": 0.0,
+          "nonlimber_tolerance_gs": 0.0,
+          "nonlimber_tolerance_ss": 0.0,
+          "nonlimber_zmax": 4.5,
+          "params": {
+            "roman_A1_1": {
+              "latex": "A_\\mathrm{1-IA,roman}^1",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_2": {
+              "latex": "A_\\mathrm{1-IA,roman}^2",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": -1.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_3": {
+              "latex": "A_\\mathrm{1-IA,roman}^3",
+              "value": 0
+            },
+            "roman_A1_4": {
+              "latex": "A_\\mathrm{1-IA,roman}^4",
+              "value": 0
+            },
+            "roman_A1_5": {
+              "latex": "A_\\mathrm{1-IA,roman}^5",
+              "value": 0
+            },
+            "roman_A1_6": {
+              "latex": "A_\\mathrm{1-IA,roman}^6",
+              "value": 0
+            },
+            "roman_A1_7": {
+              "latex": "A_\\mathrm{1-IA,roman}^7",
+              "value": 0
+            },
+            "roman_A1_8": {
+              "latex": "A_\\mathrm{1-IA,roman}^8",
+              "value": 0
+            },
+            "roman_A2_1": {
+              "latex": "A_\\mathrm{2-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_A2_2": {
+              "latex": "A_\\mathrm{2-IA,Roman}^2",
+              "value": 0.0
+            },
+            "roman_A2_3": {
+              "latex": "A_\\mathrm{2-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_A2_4": {
+              "latex": "A_\\mathrm{2-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_A2_5": {
+              "latex": "A_\\mathrm{2-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_A2_6": {
+              "latex": "A_\\mathrm{2-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_A2_7": {
+              "latex": "A_\\mathrm{2-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_A2_8": {
+              "latex": "A_\\mathrm{2-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_B1_1": {
+              "latex": "b_\\mathrm{1-Roman}^1",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.24,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_2": {
+              "latex": "b_\\mathrm{1-Roman}^2",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.36,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_3": {
+              "latex": "b_\\mathrm{1-Roman}^3",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_4": {
+              "latex": "b_\\mathrm{1-Roman}^4",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_5": {
+              "latex": "b_\\mathrm{1-Roman}^5",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B1_6": {
+              "latex": "b_\\mathrm{1-Roman}^6",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_7": {
+              "latex": "b_\\mathrm{1-Roman}^7",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_8": {
+              "latex": "b_\\mathrm{1-Roman}^8",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B2_1": {
+              "latex": "b_\\mathrm{2-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B2_2": {
+              "latex": "b_\\mathrm{2-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B2_3": {
+              "latex": "b_\\mathrm{2-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B2_4": {
+              "latex": "b_\\mathrm{2-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B2_5": {
+              "latex": "b_\\mathrm{2-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B2_6": {
+              "latex": "b_\\mathrm{2-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B2_7": {
+              "latex": "b_\\mathrm{2-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B2_8": {
+              "latex": "b_\\mathrm{2-Roman}^8",
+              "value": 0.0
+            },
+            "roman_B3NL_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B3NL_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B3NL_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B3NL_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B3NL_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B3NL_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B3NL_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B3NL_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BARYON_Q1": {
+              "latex": "Q1_\\mathrm{roman}^1",
+              "value": 0.0
+            },
+            "roman_BARYON_Q2": {
+              "latex": "Q2_\\mathrm{roman}^2",
+              "value": 0.0
+            },
+            "roman_BARYON_Q3": {
+              "latex": "Q3_\\mathrm{roman}^3",
+              "value": 0.0
+            },
+            "roman_BARYON_Q4": {
+              "latex": "Q4_\\mathrm{roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BK_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BK_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BK_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BK_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BK_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BK_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BMAG_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BMAG_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BMAG_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BMAG_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BMAG_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BMAG_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BMAG_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BMAG_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BTA_1": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_BTA_2": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^2",
+              "value": 0
+            },
+            "roman_BTA_3": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_BTA_4": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_BTA_5": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_BTA_6": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_BTA_7": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_BTA_8": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_DZ_L1": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S1: roman_DZ_S1"
+            },
+            "roman_DZ_L2": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S2: roman_DZ_S2"
+            },
+            "roman_DZ_L3": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S3: roman_DZ_S3"
+            },
+            "roman_DZ_L4": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S4: roman_DZ_S4"
+            },
+            "roman_DZ_L5": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S5: roman_DZ_S5"
+            },
+            "roman_DZ_L6": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S6: roman_DZ_S6"
+            },
+            "roman_DZ_L7": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S7: roman_DZ_S7"
+            },
+            "roman_DZ_L8": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S8: roman_DZ_S8"
+            },
+            "roman_DZ_S1": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S2": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S3": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S4": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S5": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S6": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S7": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S8": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_M1": {
+              "latex": "m_\\mathrm{roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M2": {
+              "latex": "m_\\mathrm{roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M3": {
+              "latex": "m_\\mathrm{roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M4": {
+              "latex": "m_\\mathrm{roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M5": {
+              "latex": "m_\\mathrm{roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M6": {
+              "latex": "m_\\mathrm{roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M7": {
+              "latex": "m_\\mathrm{roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M8": {
+              "latex": "m_\\mathrm{roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_PM1": {
+              "latex": "PM_\\mathrm{Roman}^1",
+              "value": 0.0
+            },
+            "roman_PM2": {
+              "latex": "PM_\\mathrm{Roman}^2",
+              "value": 0.0
+            },
+            "roman_PM3": {
+              "latex": "PM_\\mathrm{Roman}^3",
+              "value": 0.0
+            },
+            "roman_PM4": {
+              "latex": "PM_\\mathrm{Roman}^4",
+              "value": 0.0
+            },
+            "roman_PM5": {
+              "latex": "PM_\\mathrm{Roman}^5",
+              "value": 0.0
+            },
+            "roman_PM6": {
+              "latex": "PM_\\mathrm{Roman}^6",
+              "value": 0.0
+            },
+            "roman_PM7": {
+              "latex": "PM_\\mathrm{Roman}^7",
+              "value": 0.0
+            },
+            "roman_PM8": {
+              "latex": "PM_\\mathrm{Roman}^8",
+              "value": 0.0
+            }
+          },
+          "path": "./external_modules/data/roman_real",
+          "photoz_histogram_akima": 0,
+          "photoz_histogram_akima_factor": 3,
+          "photoz_interpolation_type": 0,
+          "photoz_zmid_convention": 0,
+          "pk_k_refinement": 1,
+          "pk_z_refinement": 1,
+          "pk_zmax_camb": 15,
+          "pk_zmax_emulator": 8,
+          "print_datavector": false,
+          "print_datavector_file": "./projects/roman_real/chains/theory.modelvector",
+          "skip_unused_cb_power": false,
+          "speed": 1,
+          "stop_at_error": false,
+          "type": [],
+          "use_baryon_pca": false,
+          "use_emulator": 0,
+          "version": null,
+          "which_bsims_add_on_dv": "antilles-2"
+        }
+      },
+      "setting_sha256": "1ea1099ad131f8bd57c04bcdabc35569d64e6faaf99b88b6a0efeb45ed002649",
+      "shape": [
+        50,
+        2115
+      ]
+    },
     "2e05dce69c38dc8cbead70bfcafab22dd28dd6713dde551be9b8a82a80f72376": {
       "file": "test_w0wa_accuracy_shear_roman_real.cosmic_shear_broad_finer-2e05dce69c38dc8c.npz",
       "identity": {
@@ -24486,6 +25267,787 @@
         2115
       ]
     },
+    "6e5160acf4c804dc2b3b61c8cc7307c5fbd9bd936885d99065b50b0294e1dc45": {
+      "file": "nonlimber_boost_scan_example2_roman_real.combo_3x2pt_boost32-6e5160acf4c804dc.npz",
+      "identity": {
+        "computation_sources_sha256": "e29caeef864e2b8ba2d6e74d3ce575da3dfaa94bb7ab591fd40bba9becc80931",
+        "physics_sha256": "a3d697a27590e93a3579ba3facbfacb3046d4ed89a22fc974e2796c0713b98ca"
+      },
+      "identity_sha256": "87326c1b74f75547b91b45516c1eac070200df635ff2ed35869ba6c18e3d303f",
+      "name": "nonlimber_boost_scan/example2/roman_real.combo_3x2pt/boost32",
+      "payload_sha256": "dab6a530919bc1590ef8fd343814a9561ae3e0a167170a11934652b91e2db5b8",
+      "points_sha256": "cb394fcaea774a4f128847b36f072b6a14b4abfe3af3fc6333b0f95ab4c1974e",
+      "precision_sha256": "cf244b9a1feb396fc73407c0f1c9d7abb868897df69e75eba48280593fb15b7c",
+      "producer": "projects/roman_real/tests/data_vector/nonlimber_boost_scan.py",
+      "setting": {
+        "camb": {
+          "AccuracyBoost": 1.05,
+          "Alens": 1.0,
+          "DoLateRadTruncation": true,
+          "MassiveNuMethod": "Nu_best",
+          "TCMB": 2.7255,
+          "accurate_massive_neutrino_transfers": false,
+          "bbn_predictor": "PRIMAT_Yp_DH_ErrorMC_2021.dat",
+          "dark_energy_model": "ppf",
+          "halofit_version": "mead2020",
+          "initial_power_model": "InitialPowerLaw",
+          "k_eta_fac": 2.5,
+          "k_per_logint": 10,
+          "kmax": 10.0,
+          "lAccuracyBoost": 1.0,
+          "lSampleBoost": 1.0,
+          "lens_k_eta_reference": 18000.0,
+          "lens_margin": 150,
+          "lens_potential_accuracy": 1.0,
+          "meffsterile": 0.0,
+          "neutrino_hierarchy": "degenerate",
+          "nnu": 3.046,
+          "non_linear_model": "Halofit",
+          "num_massive_neutrinos": 1,
+          "omk": 0.0,
+          "recombination_model": "Recfast",
+          "reionization_model": "TanhReionization",
+          "standard_neutrino_neff": 3.046
+        },
+        "likelihood": {
+          "IA_code": 0,
+          "IA_model": 0,
+          "IA_redshift_evolution": 3,
+          "accuracyboost": 1.0,
+          "add_baryons_on_dv": false,
+          "adopt_limber_gg": 0,
+          "adopt_limber_gs": 0,
+          "adopt_limber_ss": 0,
+          "baryon_pca_select_sims": "antilles-2-99/antilles-101-378/antilles-380-400",
+          "bias_model": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "create_baryon_pca": false,
+          "data_file": "example1.dataset",
+          "debug": false,
+          "external_baryon_suppression": false,
+          "external_nz_modeling": 0,
+          "fastpt_refinement": 1,
+          "filename_baryon_pca": "./projects/roman_real/chains/pca.txt",
+          "ggl_exclude": [
+            [
+              6,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          "growth_k": 0.05,
+          "include_HOD_GX": 0,
+          "include_halo_IA": 0,
+          "integration_accuracy": 0,
+          "integration_accuracy_gg": 1.0,
+          "integration_accuracy_gs": 1.0,
+          "integration_accuracy_ss": 1.0,
+          "internal_accuracyboost": 1.0,
+          "kmax_boltzmann": 7.5,
+          "lensing_efficiency_refinement": 1,
+          "lmax": 100000,
+          "lmax_nonlimber": 225,
+          "non_linear_emul": 2,
+          "nonlimber_accuracyboost": 32.0,
+          "nonlimber_lowrank_gg": 0,
+          "nonlimber_lowrank_lmax": 200,
+          "nonlimber_lowrank_rank": 5,
+          "nonlimber_tolerance_gg": 0.0,
+          "nonlimber_tolerance_gs": 0.0,
+          "nonlimber_tolerance_ss": 0.0,
+          "nonlimber_zmax": 4.5,
+          "params": {
+            "roman_A1_1": {
+              "latex": "A_\\mathrm{1-IA,roman}^1",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_2": {
+              "latex": "A_\\mathrm{1-IA,roman}^2",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": -1.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_3": {
+              "latex": "A_\\mathrm{1-IA,roman}^3",
+              "value": 0
+            },
+            "roman_A1_4": {
+              "latex": "A_\\mathrm{1-IA,roman}^4",
+              "value": 0
+            },
+            "roman_A1_5": {
+              "latex": "A_\\mathrm{1-IA,roman}^5",
+              "value": 0
+            },
+            "roman_A1_6": {
+              "latex": "A_\\mathrm{1-IA,roman}^6",
+              "value": 0
+            },
+            "roman_A1_7": {
+              "latex": "A_\\mathrm{1-IA,roman}^7",
+              "value": 0
+            },
+            "roman_A1_8": {
+              "latex": "A_\\mathrm{1-IA,roman}^8",
+              "value": 0
+            },
+            "roman_A2_1": {
+              "latex": "A_\\mathrm{2-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_A2_2": {
+              "latex": "A_\\mathrm{2-IA,Roman}^2",
+              "value": 0.0
+            },
+            "roman_A2_3": {
+              "latex": "A_\\mathrm{2-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_A2_4": {
+              "latex": "A_\\mathrm{2-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_A2_5": {
+              "latex": "A_\\mathrm{2-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_A2_6": {
+              "latex": "A_\\mathrm{2-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_A2_7": {
+              "latex": "A_\\mathrm{2-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_A2_8": {
+              "latex": "A_\\mathrm{2-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_B1_1": {
+              "latex": "b_\\mathrm{1-Roman}^1",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.24,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_2": {
+              "latex": "b_\\mathrm{1-Roman}^2",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.36,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_3": {
+              "latex": "b_\\mathrm{1-Roman}^3",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_4": {
+              "latex": "b_\\mathrm{1-Roman}^4",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_5": {
+              "latex": "b_\\mathrm{1-Roman}^5",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B1_6": {
+              "latex": "b_\\mathrm{1-Roman}^6",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_7": {
+              "latex": "b_\\mathrm{1-Roman}^7",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_8": {
+              "latex": "b_\\mathrm{1-Roman}^8",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B2_1": {
+              "latex": "b_\\mathrm{2-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B2_2": {
+              "latex": "b_\\mathrm{2-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B2_3": {
+              "latex": "b_\\mathrm{2-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B2_4": {
+              "latex": "b_\\mathrm{2-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B2_5": {
+              "latex": "b_\\mathrm{2-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B2_6": {
+              "latex": "b_\\mathrm{2-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B2_7": {
+              "latex": "b_\\mathrm{2-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B2_8": {
+              "latex": "b_\\mathrm{2-Roman}^8",
+              "value": 0.0
+            },
+            "roman_B3NL_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B3NL_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B3NL_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B3NL_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B3NL_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B3NL_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B3NL_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B3NL_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BARYON_Q1": {
+              "latex": "Q1_\\mathrm{roman}^1",
+              "value": 0.0
+            },
+            "roman_BARYON_Q2": {
+              "latex": "Q2_\\mathrm{roman}^2",
+              "value": 0.0
+            },
+            "roman_BARYON_Q3": {
+              "latex": "Q3_\\mathrm{roman}^3",
+              "value": 0.0
+            },
+            "roman_BARYON_Q4": {
+              "latex": "Q4_\\mathrm{roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BK_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BK_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BK_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BK_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BK_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BK_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BMAG_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BMAG_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BMAG_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BMAG_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BMAG_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BMAG_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BMAG_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BMAG_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BTA_1": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_BTA_2": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^2",
+              "value": 0
+            },
+            "roman_BTA_3": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_BTA_4": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_BTA_5": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_BTA_6": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_BTA_7": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_BTA_8": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_DZ_L1": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S1: roman_DZ_S1"
+            },
+            "roman_DZ_L2": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S2: roman_DZ_S2"
+            },
+            "roman_DZ_L3": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S3: roman_DZ_S3"
+            },
+            "roman_DZ_L4": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S4: roman_DZ_S4"
+            },
+            "roman_DZ_L5": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S5: roman_DZ_S5"
+            },
+            "roman_DZ_L6": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S6: roman_DZ_S6"
+            },
+            "roman_DZ_L7": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S7: roman_DZ_S7"
+            },
+            "roman_DZ_L8": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S8: roman_DZ_S8"
+            },
+            "roman_DZ_S1": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S2": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S3": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S4": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S5": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S6": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S7": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S8": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_M1": {
+              "latex": "m_\\mathrm{roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M2": {
+              "latex": "m_\\mathrm{roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M3": {
+              "latex": "m_\\mathrm{roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M4": {
+              "latex": "m_\\mathrm{roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M5": {
+              "latex": "m_\\mathrm{roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M6": {
+              "latex": "m_\\mathrm{roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M7": {
+              "latex": "m_\\mathrm{roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M8": {
+              "latex": "m_\\mathrm{roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_PM1": {
+              "latex": "PM_\\mathrm{Roman}^1",
+              "value": 0.0
+            },
+            "roman_PM2": {
+              "latex": "PM_\\mathrm{Roman}^2",
+              "value": 0.0
+            },
+            "roman_PM3": {
+              "latex": "PM_\\mathrm{Roman}^3",
+              "value": 0.0
+            },
+            "roman_PM4": {
+              "latex": "PM_\\mathrm{Roman}^4",
+              "value": 0.0
+            },
+            "roman_PM5": {
+              "latex": "PM_\\mathrm{Roman}^5",
+              "value": 0.0
+            },
+            "roman_PM6": {
+              "latex": "PM_\\mathrm{Roman}^6",
+              "value": 0.0
+            },
+            "roman_PM7": {
+              "latex": "PM_\\mathrm{Roman}^7",
+              "value": 0.0
+            },
+            "roman_PM8": {
+              "latex": "PM_\\mathrm{Roman}^8",
+              "value": 0.0
+            }
+          },
+          "path": "./external_modules/data/roman_real",
+          "photoz_histogram_akima": 0,
+          "photoz_histogram_akima_factor": 3,
+          "photoz_interpolation_type": 0,
+          "photoz_zmid_convention": 0,
+          "pk_k_refinement": 1,
+          "pk_z_refinement": 1,
+          "pk_zmax_camb": 15,
+          "pk_zmax_emulator": 8,
+          "print_datavector": false,
+          "print_datavector_file": "./projects/roman_real/chains/theory.modelvector",
+          "skip_unused_cb_power": false,
+          "speed": 1,
+          "stop_at_error": false,
+          "type": [],
+          "use_baryon_pca": false,
+          "use_emulator": 0,
+          "version": null,
+          "which_bsims_add_on_dv": "antilles-2"
+        }
+      },
+      "setting_sha256": "1ea1099ad131f8bd57c04bcdabc35569d64e6faaf99b88b6a0efeb45ed002649",
+      "shape": [
+        25,
+        2115
+      ]
+    },
     "6e61f73ac7d82219100ee761aa5188644ef8a3f729a26b87714da6f92affd1a9": {
       "file": "native_roman_real.cosmic_shear_shear_nla__7_4_4_4_-6e61f73ac7d82219.npz",
       "identity": {
@@ -25991,6 +27553,787 @@
       "setting_sha256": "0ca7ba120ad3fd272de2b9ad70358fdd7b98eae8da119ec7701f34e22ea7c9a4",
       "shape": [
         10,
+        2115
+      ]
+    },
+    "79dce677be552df063dd9ce122e32ad26837e6484c26d01960a1b5b9a949866f": {
+      "file": "nonlimber_boost_scan_example2_roman_real.combo_3x2pt_boost16-79dce677be552df0.npz",
+      "identity": {
+        "computation_sources_sha256": "e29caeef864e2b8ba2d6e74d3ce575da3dfaa94bb7ab591fd40bba9becc80931",
+        "physics_sha256": "a3d697a27590e93a3579ba3facbfacb3046d4ed89a22fc974e2796c0713b98ca"
+      },
+      "identity_sha256": "87326c1b74f75547b91b45516c1eac070200df635ff2ed35869ba6c18e3d303f",
+      "name": "nonlimber_boost_scan/example2/roman_real.combo_3x2pt/boost16",
+      "payload_sha256": "d604721dc667baa6ba4eb63c13219b7d270ae78c2de0913cbcab950b47940f25",
+      "points_sha256": "cb394fcaea774a4f128847b36f072b6a14b4abfe3af3fc6333b0f95ab4c1974e",
+      "precision_sha256": "cf244b9a1feb396fc73407c0f1c9d7abb868897df69e75eba48280593fb15b7c",
+      "producer": "projects/roman_real/tests/data_vector/nonlimber_boost_scan.py",
+      "setting": {
+        "camb": {
+          "AccuracyBoost": 1.05,
+          "Alens": 1.0,
+          "DoLateRadTruncation": true,
+          "MassiveNuMethod": "Nu_best",
+          "TCMB": 2.7255,
+          "accurate_massive_neutrino_transfers": false,
+          "bbn_predictor": "PRIMAT_Yp_DH_ErrorMC_2021.dat",
+          "dark_energy_model": "ppf",
+          "halofit_version": "mead2020",
+          "initial_power_model": "InitialPowerLaw",
+          "k_eta_fac": 2.5,
+          "k_per_logint": 10,
+          "kmax": 10.0,
+          "lAccuracyBoost": 1.0,
+          "lSampleBoost": 1.0,
+          "lens_k_eta_reference": 18000.0,
+          "lens_margin": 150,
+          "lens_potential_accuracy": 1.0,
+          "meffsterile": 0.0,
+          "neutrino_hierarchy": "degenerate",
+          "nnu": 3.046,
+          "non_linear_model": "Halofit",
+          "num_massive_neutrinos": 1,
+          "omk": 0.0,
+          "recombination_model": "Recfast",
+          "reionization_model": "TanhReionization",
+          "standard_neutrino_neff": 3.046
+        },
+        "likelihood": {
+          "IA_code": 0,
+          "IA_model": 0,
+          "IA_redshift_evolution": 3,
+          "accuracyboost": 1.0,
+          "add_baryons_on_dv": false,
+          "adopt_limber_gg": 0,
+          "adopt_limber_gs": 0,
+          "adopt_limber_ss": 0,
+          "baryon_pca_select_sims": "antilles-2-99/antilles-101-378/antilles-380-400",
+          "bias_model": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "create_baryon_pca": false,
+          "data_file": "example1.dataset",
+          "debug": false,
+          "external_baryon_suppression": false,
+          "external_nz_modeling": 0,
+          "fastpt_refinement": 1,
+          "filename_baryon_pca": "./projects/roman_real/chains/pca.txt",
+          "ggl_exclude": [
+            [
+              6,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          "growth_k": 0.05,
+          "include_HOD_GX": 0,
+          "include_halo_IA": 0,
+          "integration_accuracy": 0,
+          "integration_accuracy_gg": 1.0,
+          "integration_accuracy_gs": 1.0,
+          "integration_accuracy_ss": 1.0,
+          "internal_accuracyboost": 1.0,
+          "kmax_boltzmann": 7.5,
+          "lensing_efficiency_refinement": 1,
+          "lmax": 100000,
+          "lmax_nonlimber": 225,
+          "non_linear_emul": 2,
+          "nonlimber_accuracyboost": 16.0,
+          "nonlimber_lowrank_gg": 0,
+          "nonlimber_lowrank_lmax": 200,
+          "nonlimber_lowrank_rank": 5,
+          "nonlimber_tolerance_gg": 0.0,
+          "nonlimber_tolerance_gs": 0.0,
+          "nonlimber_tolerance_ss": 0.0,
+          "nonlimber_zmax": 4.5,
+          "params": {
+            "roman_A1_1": {
+              "latex": "A_\\mathrm{1-IA,roman}^1",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_2": {
+              "latex": "A_\\mathrm{1-IA,roman}^2",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": -1.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_3": {
+              "latex": "A_\\mathrm{1-IA,roman}^3",
+              "value": 0
+            },
+            "roman_A1_4": {
+              "latex": "A_\\mathrm{1-IA,roman}^4",
+              "value": 0
+            },
+            "roman_A1_5": {
+              "latex": "A_\\mathrm{1-IA,roman}^5",
+              "value": 0
+            },
+            "roman_A1_6": {
+              "latex": "A_\\mathrm{1-IA,roman}^6",
+              "value": 0
+            },
+            "roman_A1_7": {
+              "latex": "A_\\mathrm{1-IA,roman}^7",
+              "value": 0
+            },
+            "roman_A1_8": {
+              "latex": "A_\\mathrm{1-IA,roman}^8",
+              "value": 0
+            },
+            "roman_A2_1": {
+              "latex": "A_\\mathrm{2-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_A2_2": {
+              "latex": "A_\\mathrm{2-IA,Roman}^2",
+              "value": 0.0
+            },
+            "roman_A2_3": {
+              "latex": "A_\\mathrm{2-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_A2_4": {
+              "latex": "A_\\mathrm{2-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_A2_5": {
+              "latex": "A_\\mathrm{2-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_A2_6": {
+              "latex": "A_\\mathrm{2-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_A2_7": {
+              "latex": "A_\\mathrm{2-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_A2_8": {
+              "latex": "A_\\mathrm{2-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_B1_1": {
+              "latex": "b_\\mathrm{1-Roman}^1",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.24,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_2": {
+              "latex": "b_\\mathrm{1-Roman}^2",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.36,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_3": {
+              "latex": "b_\\mathrm{1-Roman}^3",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_4": {
+              "latex": "b_\\mathrm{1-Roman}^4",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_5": {
+              "latex": "b_\\mathrm{1-Roman}^5",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B1_6": {
+              "latex": "b_\\mathrm{1-Roman}^6",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_7": {
+              "latex": "b_\\mathrm{1-Roman}^7",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_8": {
+              "latex": "b_\\mathrm{1-Roman}^8",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B2_1": {
+              "latex": "b_\\mathrm{2-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B2_2": {
+              "latex": "b_\\mathrm{2-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B2_3": {
+              "latex": "b_\\mathrm{2-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B2_4": {
+              "latex": "b_\\mathrm{2-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B2_5": {
+              "latex": "b_\\mathrm{2-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B2_6": {
+              "latex": "b_\\mathrm{2-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B2_7": {
+              "latex": "b_\\mathrm{2-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B2_8": {
+              "latex": "b_\\mathrm{2-Roman}^8",
+              "value": 0.0
+            },
+            "roman_B3NL_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B3NL_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B3NL_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B3NL_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B3NL_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B3NL_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B3NL_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B3NL_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BARYON_Q1": {
+              "latex": "Q1_\\mathrm{roman}^1",
+              "value": 0.0
+            },
+            "roman_BARYON_Q2": {
+              "latex": "Q2_\\mathrm{roman}^2",
+              "value": 0.0
+            },
+            "roman_BARYON_Q3": {
+              "latex": "Q3_\\mathrm{roman}^3",
+              "value": 0.0
+            },
+            "roman_BARYON_Q4": {
+              "latex": "Q4_\\mathrm{roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BK_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BK_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BK_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BK_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BK_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BK_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BMAG_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BMAG_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BMAG_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BMAG_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BMAG_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BMAG_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BMAG_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BMAG_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BTA_1": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_BTA_2": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^2",
+              "value": 0
+            },
+            "roman_BTA_3": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_BTA_4": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_BTA_5": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_BTA_6": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_BTA_7": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_BTA_8": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_DZ_L1": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S1: roman_DZ_S1"
+            },
+            "roman_DZ_L2": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S2: roman_DZ_S2"
+            },
+            "roman_DZ_L3": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S3: roman_DZ_S3"
+            },
+            "roman_DZ_L4": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S4: roman_DZ_S4"
+            },
+            "roman_DZ_L5": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S5: roman_DZ_S5"
+            },
+            "roman_DZ_L6": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S6: roman_DZ_S6"
+            },
+            "roman_DZ_L7": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S7: roman_DZ_S7"
+            },
+            "roman_DZ_L8": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S8: roman_DZ_S8"
+            },
+            "roman_DZ_S1": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S2": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S3": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S4": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S5": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S6": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S7": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S8": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_M1": {
+              "latex": "m_\\mathrm{roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M2": {
+              "latex": "m_\\mathrm{roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M3": {
+              "latex": "m_\\mathrm{roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M4": {
+              "latex": "m_\\mathrm{roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M5": {
+              "latex": "m_\\mathrm{roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M6": {
+              "latex": "m_\\mathrm{roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M7": {
+              "latex": "m_\\mathrm{roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M8": {
+              "latex": "m_\\mathrm{roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_PM1": {
+              "latex": "PM_\\mathrm{Roman}^1",
+              "value": 0.0
+            },
+            "roman_PM2": {
+              "latex": "PM_\\mathrm{Roman}^2",
+              "value": 0.0
+            },
+            "roman_PM3": {
+              "latex": "PM_\\mathrm{Roman}^3",
+              "value": 0.0
+            },
+            "roman_PM4": {
+              "latex": "PM_\\mathrm{Roman}^4",
+              "value": 0.0
+            },
+            "roman_PM5": {
+              "latex": "PM_\\mathrm{Roman}^5",
+              "value": 0.0
+            },
+            "roman_PM6": {
+              "latex": "PM_\\mathrm{Roman}^6",
+              "value": 0.0
+            },
+            "roman_PM7": {
+              "latex": "PM_\\mathrm{Roman}^7",
+              "value": 0.0
+            },
+            "roman_PM8": {
+              "latex": "PM_\\mathrm{Roman}^8",
+              "value": 0.0
+            }
+          },
+          "path": "./external_modules/data/roman_real",
+          "photoz_histogram_akima": 0,
+          "photoz_histogram_akima_factor": 3,
+          "photoz_interpolation_type": 0,
+          "photoz_zmid_convention": 0,
+          "pk_k_refinement": 1,
+          "pk_z_refinement": 1,
+          "pk_zmax_camb": 15,
+          "pk_zmax_emulator": 8,
+          "print_datavector": false,
+          "print_datavector_file": "./projects/roman_real/chains/theory.modelvector",
+          "skip_unused_cb_power": false,
+          "speed": 1,
+          "stop_at_error": false,
+          "type": [],
+          "use_baryon_pca": false,
+          "use_emulator": 0,
+          "version": null,
+          "which_bsims_add_on_dv": "antilles-2"
+        }
+      },
+      "setting_sha256": "28108093501336ecb405e3c24a1f9cab8c7fe4ed5a3f0fad9597ae4147db5573",
+      "shape": [
+        25,
         2115
       ]
     },
@@ -27751,6 +30094,787 @@
       "setting_sha256": "89166a31f36b4eef361a9180edba15495f2eddd4ca401000a00bb10f70edf194",
       "shape": [
         25,
+        2115
+      ]
+    },
+    "884cf9d76919a33e176fcbdf042df4b2b2622fd80acebb92ebd2cbd1f10c4003": {
+      "file": "nonlimber_settings_scan_example2_roman_real.combo_3x2pt_refe-884cf9d76919a33e.npz",
+      "identity": {
+        "computation_sources_sha256": "e29caeef864e2b8ba2d6e74d3ce575da3dfaa94bb7ab591fd40bba9becc80931",
+        "physics_sha256": "a3d697a27590e93a3579ba3facbfacb3046d4ed89a22fc974e2796c0713b98ca"
+      },
+      "identity_sha256": "87326c1b74f75547b91b45516c1eac070200df635ff2ed35869ba6c18e3d303f",
+      "name": "nonlimber_settings_scan/example2/roman_real.combo_3x2pt/reference",
+      "payload_sha256": "f7fcac80654dc48e4d754b8702621375869292e2e1d7e0628e16bbee4787ddf6",
+      "points_sha256": "7521aa52948a794c98acc1fbd94571650ac3b3afee752acbb2e78fe7ce2cddae",
+      "precision_sha256": "cf244b9a1feb396fc73407c0f1c9d7abb868897df69e75eba48280593fb15b7c",
+      "producer": "projects/roman_real/tests/data_vector/nonlimber_settings_scan.py",
+      "setting": {
+        "camb": {
+          "AccuracyBoost": 1.05,
+          "Alens": 1.0,
+          "DoLateRadTruncation": true,
+          "MassiveNuMethod": "Nu_best",
+          "TCMB": 2.7255,
+          "accurate_massive_neutrino_transfers": false,
+          "bbn_predictor": "PRIMAT_Yp_DH_ErrorMC_2021.dat",
+          "dark_energy_model": "ppf",
+          "halofit_version": "mead2020",
+          "initial_power_model": "InitialPowerLaw",
+          "k_eta_fac": 2.5,
+          "k_per_logint": 10,
+          "kmax": 10.0,
+          "lAccuracyBoost": 1.0,
+          "lSampleBoost": 1.0,
+          "lens_k_eta_reference": 18000.0,
+          "lens_margin": 150,
+          "lens_potential_accuracy": 1.0,
+          "meffsterile": 0.0,
+          "neutrino_hierarchy": "degenerate",
+          "nnu": 3.046,
+          "non_linear_model": "Halofit",
+          "num_massive_neutrinos": 1,
+          "omk": 0.0,
+          "recombination_model": "Recfast",
+          "reionization_model": "TanhReionization",
+          "standard_neutrino_neff": 3.046
+        },
+        "likelihood": {
+          "IA_code": 0,
+          "IA_model": 0,
+          "IA_redshift_evolution": 3,
+          "accuracyboost": 1.0,
+          "add_baryons_on_dv": false,
+          "adopt_limber_gg": 0,
+          "adopt_limber_gs": 0,
+          "adopt_limber_ss": 0,
+          "baryon_pca_select_sims": "antilles-2-99/antilles-101-378/antilles-380-400",
+          "bias_model": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "create_baryon_pca": false,
+          "data_file": "example1.dataset",
+          "debug": false,
+          "external_baryon_suppression": false,
+          "external_nz_modeling": 0,
+          "fastpt_refinement": 1,
+          "filename_baryon_pca": "./projects/roman_real/chains/pca.txt",
+          "ggl_exclude": [
+            [
+              6,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          "growth_k": 0.05,
+          "include_HOD_GX": 0,
+          "include_halo_IA": 0,
+          "integration_accuracy": 0,
+          "integration_accuracy_gg": 1.0,
+          "integration_accuracy_gs": 1.0,
+          "integration_accuracy_ss": 1.0,
+          "internal_accuracyboost": 1.0,
+          "kmax_boltzmann": 7.5,
+          "lensing_efficiency_refinement": 1,
+          "lmax": 100000,
+          "lmax_nonlimber": 800,
+          "non_linear_emul": 2,
+          "nonlimber_accuracyboost": 1.0,
+          "nonlimber_lowrank_gg": 0,
+          "nonlimber_lowrank_lmax": 200,
+          "nonlimber_lowrank_rank": 5,
+          "nonlimber_tolerance_gg": 0.0,
+          "nonlimber_tolerance_gs": 0.0,
+          "nonlimber_tolerance_ss": 0.0,
+          "nonlimber_zmax": 4.5,
+          "params": {
+            "roman_A1_1": {
+              "latex": "A_\\mathrm{1-IA,roman}^1",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_2": {
+              "latex": "A_\\mathrm{1-IA,roman}^2",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": -1.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_3": {
+              "latex": "A_\\mathrm{1-IA,roman}^3",
+              "value": 0
+            },
+            "roman_A1_4": {
+              "latex": "A_\\mathrm{1-IA,roman}^4",
+              "value": 0
+            },
+            "roman_A1_5": {
+              "latex": "A_\\mathrm{1-IA,roman}^5",
+              "value": 0
+            },
+            "roman_A1_6": {
+              "latex": "A_\\mathrm{1-IA,roman}^6",
+              "value": 0
+            },
+            "roman_A1_7": {
+              "latex": "A_\\mathrm{1-IA,roman}^7",
+              "value": 0
+            },
+            "roman_A1_8": {
+              "latex": "A_\\mathrm{1-IA,roman}^8",
+              "value": 0
+            },
+            "roman_A2_1": {
+              "latex": "A_\\mathrm{2-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_A2_2": {
+              "latex": "A_\\mathrm{2-IA,Roman}^2",
+              "value": 0.0
+            },
+            "roman_A2_3": {
+              "latex": "A_\\mathrm{2-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_A2_4": {
+              "latex": "A_\\mathrm{2-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_A2_5": {
+              "latex": "A_\\mathrm{2-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_A2_6": {
+              "latex": "A_\\mathrm{2-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_A2_7": {
+              "latex": "A_\\mathrm{2-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_A2_8": {
+              "latex": "A_\\mathrm{2-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_B1_1": {
+              "latex": "b_\\mathrm{1-Roman}^1",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.24,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_2": {
+              "latex": "b_\\mathrm{1-Roman}^2",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.36,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_3": {
+              "latex": "b_\\mathrm{1-Roman}^3",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_4": {
+              "latex": "b_\\mathrm{1-Roman}^4",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_5": {
+              "latex": "b_\\mathrm{1-Roman}^5",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B1_6": {
+              "latex": "b_\\mathrm{1-Roman}^6",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_7": {
+              "latex": "b_\\mathrm{1-Roman}^7",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_8": {
+              "latex": "b_\\mathrm{1-Roman}^8",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B2_1": {
+              "latex": "b_\\mathrm{2-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B2_2": {
+              "latex": "b_\\mathrm{2-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B2_3": {
+              "latex": "b_\\mathrm{2-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B2_4": {
+              "latex": "b_\\mathrm{2-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B2_5": {
+              "latex": "b_\\mathrm{2-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B2_6": {
+              "latex": "b_\\mathrm{2-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B2_7": {
+              "latex": "b_\\mathrm{2-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B2_8": {
+              "latex": "b_\\mathrm{2-Roman}^8",
+              "value": 0.0
+            },
+            "roman_B3NL_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B3NL_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B3NL_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B3NL_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B3NL_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B3NL_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B3NL_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B3NL_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BARYON_Q1": {
+              "latex": "Q1_\\mathrm{roman}^1",
+              "value": 0.0
+            },
+            "roman_BARYON_Q2": {
+              "latex": "Q2_\\mathrm{roman}^2",
+              "value": 0.0
+            },
+            "roman_BARYON_Q3": {
+              "latex": "Q3_\\mathrm{roman}^3",
+              "value": 0.0
+            },
+            "roman_BARYON_Q4": {
+              "latex": "Q4_\\mathrm{roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BK_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BK_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BK_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BK_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BK_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BK_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BMAG_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BMAG_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BMAG_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BMAG_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BMAG_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BMAG_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BMAG_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BMAG_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BTA_1": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_BTA_2": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^2",
+              "value": 0
+            },
+            "roman_BTA_3": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_BTA_4": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_BTA_5": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_BTA_6": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_BTA_7": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_BTA_8": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_DZ_L1": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S1: roman_DZ_S1"
+            },
+            "roman_DZ_L2": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S2: roman_DZ_S2"
+            },
+            "roman_DZ_L3": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S3: roman_DZ_S3"
+            },
+            "roman_DZ_L4": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S4: roman_DZ_S4"
+            },
+            "roman_DZ_L5": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S5: roman_DZ_S5"
+            },
+            "roman_DZ_L6": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S6: roman_DZ_S6"
+            },
+            "roman_DZ_L7": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S7: roman_DZ_S7"
+            },
+            "roman_DZ_L8": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S8: roman_DZ_S8"
+            },
+            "roman_DZ_S1": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S2": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S3": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S4": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S5": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S6": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S7": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S8": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_M1": {
+              "latex": "m_\\mathrm{roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M2": {
+              "latex": "m_\\mathrm{roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M3": {
+              "latex": "m_\\mathrm{roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M4": {
+              "latex": "m_\\mathrm{roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M5": {
+              "latex": "m_\\mathrm{roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M6": {
+              "latex": "m_\\mathrm{roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M7": {
+              "latex": "m_\\mathrm{roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M8": {
+              "latex": "m_\\mathrm{roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_PM1": {
+              "latex": "PM_\\mathrm{Roman}^1",
+              "value": 0.0
+            },
+            "roman_PM2": {
+              "latex": "PM_\\mathrm{Roman}^2",
+              "value": 0.0
+            },
+            "roman_PM3": {
+              "latex": "PM_\\mathrm{Roman}^3",
+              "value": 0.0
+            },
+            "roman_PM4": {
+              "latex": "PM_\\mathrm{Roman}^4",
+              "value": 0.0
+            },
+            "roman_PM5": {
+              "latex": "PM_\\mathrm{Roman}^5",
+              "value": 0.0
+            },
+            "roman_PM6": {
+              "latex": "PM_\\mathrm{Roman}^6",
+              "value": 0.0
+            },
+            "roman_PM7": {
+              "latex": "PM_\\mathrm{Roman}^7",
+              "value": 0.0
+            },
+            "roman_PM8": {
+              "latex": "PM_\\mathrm{Roman}^8",
+              "value": 0.0
+            }
+          },
+          "path": "./external_modules/data/roman_real",
+          "photoz_histogram_akima": 0,
+          "photoz_histogram_akima_factor": 3,
+          "photoz_interpolation_type": 0,
+          "photoz_zmid_convention": 0,
+          "pk_k_refinement": 1,
+          "pk_z_refinement": 1,
+          "pk_zmax_camb": 15,
+          "pk_zmax_emulator": 8,
+          "print_datavector": false,
+          "print_datavector_file": "./projects/roman_real/chains/theory.modelvector",
+          "skip_unused_cb_power": false,
+          "speed": 1,
+          "stop_at_error": false,
+          "type": [],
+          "use_baryon_pca": false,
+          "use_emulator": 0,
+          "version": null,
+          "which_bsims_add_on_dv": "antilles-2"
+        }
+      },
+      "setting_sha256": "3a9d4a9dd197e943524c0fa920bef323e8c84c7bd0f5b6b11017904254456215",
+      "shape": [
+        50,
         2115
       ]
     },
@@ -42804,6 +45928,787 @@
         2115
       ]
     },
+    "b3c896401393cadef6a10a8e57bc62af0f1778e7cf58ccbc662aeeb42cd14b5a": {
+      "file": "nonlimber_settings_scan_example2_roman_real.combo_3x2pt_refe-b3c896401393cade.npz",
+      "identity": {
+        "computation_sources_sha256": "e29caeef864e2b8ba2d6e74d3ce575da3dfaa94bb7ab591fd40bba9becc80931",
+        "physics_sha256": "a3d697a27590e93a3579ba3facbfacb3046d4ed89a22fc974e2796c0713b98ca"
+      },
+      "identity_sha256": "87326c1b74f75547b91b45516c1eac070200df635ff2ed35869ba6c18e3d303f",
+      "name": "nonlimber_settings_scan/example2/roman_real.combo_3x2pt/reference",
+      "payload_sha256": "9902d3310eaafa0fbc07638ad8bd89abee132236cc613df3f46e77c10b1f219d",
+      "points_sha256": "cb394fcaea774a4f128847b36f072b6a14b4abfe3af3fc6333b0f95ab4c1974e",
+      "precision_sha256": "cf244b9a1feb396fc73407c0f1c9d7abb868897df69e75eba48280593fb15b7c",
+      "producer": "projects/roman_real/tests/data_vector/nonlimber_settings_scan.py",
+      "setting": {
+        "camb": {
+          "AccuracyBoost": 1.05,
+          "Alens": 1.0,
+          "DoLateRadTruncation": true,
+          "MassiveNuMethod": "Nu_best",
+          "TCMB": 2.7255,
+          "accurate_massive_neutrino_transfers": false,
+          "bbn_predictor": "PRIMAT_Yp_DH_ErrorMC_2021.dat",
+          "dark_energy_model": "ppf",
+          "halofit_version": "mead2020",
+          "initial_power_model": "InitialPowerLaw",
+          "k_eta_fac": 2.5,
+          "k_per_logint": 10,
+          "kmax": 10.0,
+          "lAccuracyBoost": 1.0,
+          "lSampleBoost": 1.0,
+          "lens_k_eta_reference": 18000.0,
+          "lens_margin": 150,
+          "lens_potential_accuracy": 1.0,
+          "meffsterile": 0.0,
+          "neutrino_hierarchy": "degenerate",
+          "nnu": 3.046,
+          "non_linear_model": "Halofit",
+          "num_massive_neutrinos": 1,
+          "omk": 0.0,
+          "recombination_model": "Recfast",
+          "reionization_model": "TanhReionization",
+          "standard_neutrino_neff": 3.046
+        },
+        "likelihood": {
+          "IA_code": 0,
+          "IA_model": 0,
+          "IA_redshift_evolution": 3,
+          "accuracyboost": 1.0,
+          "add_baryons_on_dv": false,
+          "adopt_limber_gg": 0,
+          "adopt_limber_gs": 0,
+          "adopt_limber_ss": 0,
+          "baryon_pca_select_sims": "antilles-2-99/antilles-101-378/antilles-380-400",
+          "bias_model": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "create_baryon_pca": false,
+          "data_file": "example1.dataset",
+          "debug": false,
+          "external_baryon_suppression": false,
+          "external_nz_modeling": 0,
+          "fastpt_refinement": 1,
+          "filename_baryon_pca": "./projects/roman_real/chains/pca.txt",
+          "ggl_exclude": [
+            [
+              6,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          "growth_k": 0.05,
+          "include_HOD_GX": 0,
+          "include_halo_IA": 0,
+          "integration_accuracy": 0,
+          "integration_accuracy_gg": 1.0,
+          "integration_accuracy_gs": 1.0,
+          "integration_accuracy_ss": 1.0,
+          "internal_accuracyboost": 1.0,
+          "kmax_boltzmann": 7.5,
+          "lensing_efficiency_refinement": 1,
+          "lmax": 100000,
+          "lmax_nonlimber": 800,
+          "non_linear_emul": 2,
+          "nonlimber_accuracyboost": 1.0,
+          "nonlimber_lowrank_gg": 0,
+          "nonlimber_lowrank_lmax": 200,
+          "nonlimber_lowrank_rank": 5,
+          "nonlimber_tolerance_gg": 0.0,
+          "nonlimber_tolerance_gs": 0.0,
+          "nonlimber_tolerance_ss": 0.0,
+          "nonlimber_zmax": 4.5,
+          "params": {
+            "roman_A1_1": {
+              "latex": "A_\\mathrm{1-IA,roman}^1",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_2": {
+              "latex": "A_\\mathrm{1-IA,roman}^2",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": -1.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_3": {
+              "latex": "A_\\mathrm{1-IA,roman}^3",
+              "value": 0
+            },
+            "roman_A1_4": {
+              "latex": "A_\\mathrm{1-IA,roman}^4",
+              "value": 0
+            },
+            "roman_A1_5": {
+              "latex": "A_\\mathrm{1-IA,roman}^5",
+              "value": 0
+            },
+            "roman_A1_6": {
+              "latex": "A_\\mathrm{1-IA,roman}^6",
+              "value": 0
+            },
+            "roman_A1_7": {
+              "latex": "A_\\mathrm{1-IA,roman}^7",
+              "value": 0
+            },
+            "roman_A1_8": {
+              "latex": "A_\\mathrm{1-IA,roman}^8",
+              "value": 0
+            },
+            "roman_A2_1": {
+              "latex": "A_\\mathrm{2-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_A2_2": {
+              "latex": "A_\\mathrm{2-IA,Roman}^2",
+              "value": 0.0
+            },
+            "roman_A2_3": {
+              "latex": "A_\\mathrm{2-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_A2_4": {
+              "latex": "A_\\mathrm{2-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_A2_5": {
+              "latex": "A_\\mathrm{2-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_A2_6": {
+              "latex": "A_\\mathrm{2-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_A2_7": {
+              "latex": "A_\\mathrm{2-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_A2_8": {
+              "latex": "A_\\mathrm{2-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_B1_1": {
+              "latex": "b_\\mathrm{1-Roman}^1",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.24,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_2": {
+              "latex": "b_\\mathrm{1-Roman}^2",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.36,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_3": {
+              "latex": "b_\\mathrm{1-Roman}^3",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_4": {
+              "latex": "b_\\mathrm{1-Roman}^4",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_5": {
+              "latex": "b_\\mathrm{1-Roman}^5",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B1_6": {
+              "latex": "b_\\mathrm{1-Roman}^6",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_7": {
+              "latex": "b_\\mathrm{1-Roman}^7",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_8": {
+              "latex": "b_\\mathrm{1-Roman}^8",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B2_1": {
+              "latex": "b_\\mathrm{2-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B2_2": {
+              "latex": "b_\\mathrm{2-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B2_3": {
+              "latex": "b_\\mathrm{2-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B2_4": {
+              "latex": "b_\\mathrm{2-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B2_5": {
+              "latex": "b_\\mathrm{2-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B2_6": {
+              "latex": "b_\\mathrm{2-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B2_7": {
+              "latex": "b_\\mathrm{2-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B2_8": {
+              "latex": "b_\\mathrm{2-Roman}^8",
+              "value": 0.0
+            },
+            "roman_B3NL_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B3NL_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B3NL_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B3NL_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B3NL_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B3NL_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B3NL_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B3NL_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BARYON_Q1": {
+              "latex": "Q1_\\mathrm{roman}^1",
+              "value": 0.0
+            },
+            "roman_BARYON_Q2": {
+              "latex": "Q2_\\mathrm{roman}^2",
+              "value": 0.0
+            },
+            "roman_BARYON_Q3": {
+              "latex": "Q3_\\mathrm{roman}^3",
+              "value": 0.0
+            },
+            "roman_BARYON_Q4": {
+              "latex": "Q4_\\mathrm{roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BK_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BK_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BK_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BK_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BK_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BK_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BMAG_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BMAG_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BMAG_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BMAG_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BMAG_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BMAG_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BMAG_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BMAG_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BTA_1": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_BTA_2": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^2",
+              "value": 0
+            },
+            "roman_BTA_3": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_BTA_4": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_BTA_5": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_BTA_6": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_BTA_7": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_BTA_8": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_DZ_L1": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S1: roman_DZ_S1"
+            },
+            "roman_DZ_L2": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S2: roman_DZ_S2"
+            },
+            "roman_DZ_L3": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S3: roman_DZ_S3"
+            },
+            "roman_DZ_L4": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S4: roman_DZ_S4"
+            },
+            "roman_DZ_L5": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S5: roman_DZ_S5"
+            },
+            "roman_DZ_L6": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S6: roman_DZ_S6"
+            },
+            "roman_DZ_L7": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S7: roman_DZ_S7"
+            },
+            "roman_DZ_L8": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S8: roman_DZ_S8"
+            },
+            "roman_DZ_S1": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S2": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S3": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S4": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S5": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S6": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S7": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S8": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_M1": {
+              "latex": "m_\\mathrm{roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M2": {
+              "latex": "m_\\mathrm{roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M3": {
+              "latex": "m_\\mathrm{roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M4": {
+              "latex": "m_\\mathrm{roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M5": {
+              "latex": "m_\\mathrm{roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M6": {
+              "latex": "m_\\mathrm{roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M7": {
+              "latex": "m_\\mathrm{roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M8": {
+              "latex": "m_\\mathrm{roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_PM1": {
+              "latex": "PM_\\mathrm{Roman}^1",
+              "value": 0.0
+            },
+            "roman_PM2": {
+              "latex": "PM_\\mathrm{Roman}^2",
+              "value": 0.0
+            },
+            "roman_PM3": {
+              "latex": "PM_\\mathrm{Roman}^3",
+              "value": 0.0
+            },
+            "roman_PM4": {
+              "latex": "PM_\\mathrm{Roman}^4",
+              "value": 0.0
+            },
+            "roman_PM5": {
+              "latex": "PM_\\mathrm{Roman}^5",
+              "value": 0.0
+            },
+            "roman_PM6": {
+              "latex": "PM_\\mathrm{Roman}^6",
+              "value": 0.0
+            },
+            "roman_PM7": {
+              "latex": "PM_\\mathrm{Roman}^7",
+              "value": 0.0
+            },
+            "roman_PM8": {
+              "latex": "PM_\\mathrm{Roman}^8",
+              "value": 0.0
+            }
+          },
+          "path": "./external_modules/data/roman_real",
+          "photoz_histogram_akima": 0,
+          "photoz_histogram_akima_factor": 3,
+          "photoz_interpolation_type": 0,
+          "photoz_zmid_convention": 0,
+          "pk_k_refinement": 1,
+          "pk_z_refinement": 1,
+          "pk_zmax_camb": 15,
+          "pk_zmax_emulator": 8,
+          "print_datavector": false,
+          "print_datavector_file": "./projects/roman_real/chains/theory.modelvector",
+          "skip_unused_cb_power": false,
+          "speed": 1,
+          "stop_at_error": false,
+          "type": [],
+          "use_baryon_pca": false,
+          "use_emulator": 0,
+          "version": null,
+          "which_bsims_add_on_dv": "antilles-2"
+        }
+      },
+      "setting_sha256": "3a9d4a9dd197e943524c0fa920bef323e8c84c7bd0f5b6b11017904254456215",
+      "shape": [
+        25,
+        2115
+      ]
+    },
     "b9f54a3ede812eccdae8ee5b2f568251b4ecb9b1b774b63dbd9b14ab5c61d044": {
       "file": "nonlimber_reference_convergence_example2_roman_real.combo_3x-b9f54a3ede812ecc.npz",
       "identity": {
@@ -47351,6 +51256,787 @@
       "setting_sha256": "096e1f2b022051f7baac9a39f43dc7bd800c28f54bf38cb266d5af92305d7213",
       "shape": [
         25,
+        2115
+      ]
+    },
+    "cfbb85c091d9a00a9d81b47fa94d86cbbcc68b5fdf8ab2ecde836c52c4b0fdfc": {
+      "file": "nonlimber_boost_scan_example2_roman_real.combo_3x2pt_boost16-cfbb85c091d9a00a.npz",
+      "identity": {
+        "computation_sources_sha256": "e29caeef864e2b8ba2d6e74d3ce575da3dfaa94bb7ab591fd40bba9becc80931",
+        "physics_sha256": "a3d697a27590e93a3579ba3facbfacb3046d4ed89a22fc974e2796c0713b98ca"
+      },
+      "identity_sha256": "87326c1b74f75547b91b45516c1eac070200df635ff2ed35869ba6c18e3d303f",
+      "name": "nonlimber_boost_scan/example2/roman_real.combo_3x2pt/boost16",
+      "payload_sha256": "7ca4a0360d44d6bac50bfd163c0067554f6672796f3e3decee7a08de61a5b606",
+      "points_sha256": "7521aa52948a794c98acc1fbd94571650ac3b3afee752acbb2e78fe7ce2cddae",
+      "precision_sha256": "cf244b9a1feb396fc73407c0f1c9d7abb868897df69e75eba48280593fb15b7c",
+      "producer": "projects/roman_real/tests/data_vector/nonlimber_boost_scan.py",
+      "setting": {
+        "camb": {
+          "AccuracyBoost": 1.05,
+          "Alens": 1.0,
+          "DoLateRadTruncation": true,
+          "MassiveNuMethod": "Nu_best",
+          "TCMB": 2.7255,
+          "accurate_massive_neutrino_transfers": false,
+          "bbn_predictor": "PRIMAT_Yp_DH_ErrorMC_2021.dat",
+          "dark_energy_model": "ppf",
+          "halofit_version": "mead2020",
+          "initial_power_model": "InitialPowerLaw",
+          "k_eta_fac": 2.5,
+          "k_per_logint": 10,
+          "kmax": 10.0,
+          "lAccuracyBoost": 1.0,
+          "lSampleBoost": 1.0,
+          "lens_k_eta_reference": 18000.0,
+          "lens_margin": 150,
+          "lens_potential_accuracy": 1.0,
+          "meffsterile": 0.0,
+          "neutrino_hierarchy": "degenerate",
+          "nnu": 3.046,
+          "non_linear_model": "Halofit",
+          "num_massive_neutrinos": 1,
+          "omk": 0.0,
+          "recombination_model": "Recfast",
+          "reionization_model": "TanhReionization",
+          "standard_neutrino_neff": 3.046
+        },
+        "likelihood": {
+          "IA_code": 0,
+          "IA_model": 0,
+          "IA_redshift_evolution": 3,
+          "accuracyboost": 1.0,
+          "add_baryons_on_dv": false,
+          "adopt_limber_gg": 0,
+          "adopt_limber_gs": 0,
+          "adopt_limber_ss": 0,
+          "baryon_pca_select_sims": "antilles-2-99/antilles-101-378/antilles-380-400",
+          "bias_model": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "create_baryon_pca": false,
+          "data_file": "example1.dataset",
+          "debug": false,
+          "external_baryon_suppression": false,
+          "external_nz_modeling": 0,
+          "fastpt_refinement": 1,
+          "filename_baryon_pca": "./projects/roman_real/chains/pca.txt",
+          "ggl_exclude": [
+            [
+              6,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          "growth_k": 0.05,
+          "include_HOD_GX": 0,
+          "include_halo_IA": 0,
+          "integration_accuracy": 0,
+          "integration_accuracy_gg": 1.0,
+          "integration_accuracy_gs": 1.0,
+          "integration_accuracy_ss": 1.0,
+          "internal_accuracyboost": 1.0,
+          "kmax_boltzmann": 7.5,
+          "lensing_efficiency_refinement": 1,
+          "lmax": 100000,
+          "lmax_nonlimber": 225,
+          "non_linear_emul": 2,
+          "nonlimber_accuracyboost": 16.0,
+          "nonlimber_lowrank_gg": 0,
+          "nonlimber_lowrank_lmax": 200,
+          "nonlimber_lowrank_rank": 5,
+          "nonlimber_tolerance_gg": 0.0,
+          "nonlimber_tolerance_gs": 0.0,
+          "nonlimber_tolerance_ss": 0.0,
+          "nonlimber_zmax": 4.5,
+          "params": {
+            "roman_A1_1": {
+              "latex": "A_\\mathrm{1-IA,roman}^1",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_2": {
+              "latex": "A_\\mathrm{1-IA,roman}^2",
+              "prior": {
+                "max": 5,
+                "min": -5
+              },
+              "proposal": 0.5,
+              "ref": {
+                "dist": "norm",
+                "loc": -1.7,
+                "scale": 0.5
+              }
+            },
+            "roman_A1_3": {
+              "latex": "A_\\mathrm{1-IA,roman}^3",
+              "value": 0
+            },
+            "roman_A1_4": {
+              "latex": "A_\\mathrm{1-IA,roman}^4",
+              "value": 0
+            },
+            "roman_A1_5": {
+              "latex": "A_\\mathrm{1-IA,roman}^5",
+              "value": 0
+            },
+            "roman_A1_6": {
+              "latex": "A_\\mathrm{1-IA,roman}^6",
+              "value": 0
+            },
+            "roman_A1_7": {
+              "latex": "A_\\mathrm{1-IA,roman}^7",
+              "value": 0
+            },
+            "roman_A1_8": {
+              "latex": "A_\\mathrm{1-IA,roman}^8",
+              "value": 0
+            },
+            "roman_A2_1": {
+              "latex": "A_\\mathrm{2-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_A2_2": {
+              "latex": "A_\\mathrm{2-IA,Roman}^2",
+              "value": 0.0
+            },
+            "roman_A2_3": {
+              "latex": "A_\\mathrm{2-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_A2_4": {
+              "latex": "A_\\mathrm{2-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_A2_5": {
+              "latex": "A_\\mathrm{2-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_A2_6": {
+              "latex": "A_\\mathrm{2-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_A2_7": {
+              "latex": "A_\\mathrm{2-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_A2_8": {
+              "latex": "A_\\mathrm{2-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_B1_1": {
+              "latex": "b_\\mathrm{1-Roman}^1",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.24,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_2": {
+              "latex": "b_\\mathrm{1-Roman}^2",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.36,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_3": {
+              "latex": "b_\\mathrm{1-Roman}^3",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_4": {
+              "latex": "b_\\mathrm{1-Roman}^4",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_5": {
+              "latex": "b_\\mathrm{1-Roman}^5",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B1_6": {
+              "latex": "b_\\mathrm{1-Roman}^6",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.47,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_7": {
+              "latex": "b_\\mathrm{1-Roman}^7",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.6,
+                "scale": 0.15
+              }
+            },
+            "roman_B1_8": {
+              "latex": "b_\\mathrm{1-Roman}^8",
+              "prior": {
+                "max": 4,
+                "min": 0.4
+              },
+              "proposal": 0.1,
+              "ref": {
+                "dist": "norm",
+                "loc": 1.76,
+                "scale": 0.1
+              }
+            },
+            "roman_B2_1": {
+              "latex": "b_\\mathrm{2-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B2_2": {
+              "latex": "b_\\mathrm{2-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B2_3": {
+              "latex": "b_\\mathrm{2-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B2_4": {
+              "latex": "b_\\mathrm{2-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B2_5": {
+              "latex": "b_\\mathrm{2-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B2_6": {
+              "latex": "b_\\mathrm{2-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B2_7": {
+              "latex": "b_\\mathrm{2-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B2_8": {
+              "latex": "b_\\mathrm{2-Roman}^8",
+              "value": 0.0
+            },
+            "roman_B3NL_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_B3NL_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_B3NL_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_B3NL_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_B3NL_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_B3NL_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_B3NL_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_B3NL_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BARYON_Q1": {
+              "latex": "Q1_\\mathrm{roman}^1",
+              "value": 0.0
+            },
+            "roman_BARYON_Q2": {
+              "latex": "Q2_\\mathrm{roman}^2",
+              "value": 0.0
+            },
+            "roman_BARYON_Q3": {
+              "latex": "Q3_\\mathrm{roman}^3",
+              "value": 0.0
+            },
+            "roman_BARYON_Q4": {
+              "latex": "Q4_\\mathrm{roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BK_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BK_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BK_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BK_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BK_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BK_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BK_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BMAG_1": {
+              "latex": "b_\\mathrm{BMAG-Roman}^1",
+              "value": 0.0
+            },
+            "roman_BMAG_2": {
+              "latex": "b_\\mathrm{BMAG-Roman}^2",
+              "value": 0.0
+            },
+            "roman_BMAG_3": {
+              "latex": "b_\\mathrm{BMAG-Roman}^3",
+              "value": 0.0
+            },
+            "roman_BMAG_4": {
+              "latex": "b_\\mathrm{BMAG-Roman}^4",
+              "value": 0.0
+            },
+            "roman_BMAG_5": {
+              "latex": "b_\\mathrm{BMAG-Roman}^5",
+              "value": 0.0
+            },
+            "roman_BMAG_6": {
+              "latex": "b_\\mathrm{BMAG-Roman}^6",
+              "value": 0.0
+            },
+            "roman_BMAG_7": {
+              "latex": "b_\\mathrm{BMAG-Roman}^7",
+              "value": 0.0
+            },
+            "roman_BMAG_8": {
+              "latex": "b_\\mathrm{BMAG-Roman}^8",
+              "value": 0.0
+            },
+            "roman_BTA_1": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^1",
+              "value": 0.0
+            },
+            "roman_BTA_2": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^2",
+              "value": 0
+            },
+            "roman_BTA_3": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^3",
+              "value": 0
+            },
+            "roman_BTA_4": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^4",
+              "value": 0
+            },
+            "roman_BTA_5": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^5",
+              "value": 0
+            },
+            "roman_BTA_6": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^6",
+              "value": 0
+            },
+            "roman_BTA_7": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^7",
+              "value": 0
+            },
+            "roman_BTA_8": {
+              "latex": "A_\\mathrm{BTA-IA,Roman}^8",
+              "value": 0
+            },
+            "roman_DZ_L1": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S1: roman_DZ_S1"
+            },
+            "roman_DZ_L2": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S2: roman_DZ_S2"
+            },
+            "roman_DZ_L3": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S3: roman_DZ_S3"
+            },
+            "roman_DZ_L4": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S4: roman_DZ_S4"
+            },
+            "roman_DZ_L5": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S5: roman_DZ_S5"
+            },
+            "roman_DZ_L6": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S6: roman_DZ_S6"
+            },
+            "roman_DZ_L7": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S7: roman_DZ_S7"
+            },
+            "roman_DZ_L8": {
+              "latex": "\\Delta z_\\mathrm{l,Roman}^1",
+              "value": "lambda roman_DZ_S8: roman_DZ_S8"
+            },
+            "roman_DZ_S1": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S2": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S3": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S4": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S5": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S6": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S7": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_DZ_S8": {
+              "latex": "\\Delta z_\\mathrm{s,roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              },
+              "proposal": 0.002,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.002
+              }
+            },
+            "roman_M1": {
+              "latex": "m_\\mathrm{roman}^1",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M2": {
+              "latex": "m_\\mathrm{roman}^2",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M3": {
+              "latex": "m_\\mathrm{roman}^3",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M4": {
+              "latex": "m_\\mathrm{roman}^4",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M5": {
+              "latex": "m_\\mathrm{roman}^5",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M6": {
+              "latex": "m_\\mathrm{roman}^6",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M7": {
+              "latex": "m_\\mathrm{roman}^7",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_M8": {
+              "latex": "m_\\mathrm{roman}^8",
+              "prior": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              },
+              "proposal": 0.005,
+              "ref": {
+                "dist": "norm",
+                "loc": 0.0,
+                "scale": 0.005
+              }
+            },
+            "roman_PM1": {
+              "latex": "PM_\\mathrm{Roman}^1",
+              "value": 0.0
+            },
+            "roman_PM2": {
+              "latex": "PM_\\mathrm{Roman}^2",
+              "value": 0.0
+            },
+            "roman_PM3": {
+              "latex": "PM_\\mathrm{Roman}^3",
+              "value": 0.0
+            },
+            "roman_PM4": {
+              "latex": "PM_\\mathrm{Roman}^4",
+              "value": 0.0
+            },
+            "roman_PM5": {
+              "latex": "PM_\\mathrm{Roman}^5",
+              "value": 0.0
+            },
+            "roman_PM6": {
+              "latex": "PM_\\mathrm{Roman}^6",
+              "value": 0.0
+            },
+            "roman_PM7": {
+              "latex": "PM_\\mathrm{Roman}^7",
+              "value": 0.0
+            },
+            "roman_PM8": {
+              "latex": "PM_\\mathrm{Roman}^8",
+              "value": 0.0
+            }
+          },
+          "path": "./external_modules/data/roman_real",
+          "photoz_histogram_akima": 0,
+          "photoz_histogram_akima_factor": 3,
+          "photoz_interpolation_type": 0,
+          "photoz_zmid_convention": 0,
+          "pk_k_refinement": 1,
+          "pk_z_refinement": 1,
+          "pk_zmax_camb": 15,
+          "pk_zmax_emulator": 8,
+          "print_datavector": false,
+          "print_datavector_file": "./projects/roman_real/chains/theory.modelvector",
+          "skip_unused_cb_power": false,
+          "speed": 1,
+          "stop_at_error": false,
+          "type": [],
+          "use_baryon_pca": false,
+          "use_emulator": 0,
+          "version": null,
+          "which_bsims_add_on_dv": "antilles-2"
+        }
+      },
+      "setting_sha256": "28108093501336ecb405e3c24a1f9cab8c7fe4ed5a3f0fad9597ae4147db5573",
+      "shape": [
+        50,
         2115
       ]
     },

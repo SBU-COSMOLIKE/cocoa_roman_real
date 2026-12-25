@@ -3,25 +3,26 @@
 # configuration: tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml, the N-random-models example
 # points: tests/nmodels_focused_example2.npz (sha256 baabafc6ecf767b1ee138a54294b539471750a6748d6b342f64f3e6f0bfe9a26), 25 points: 25 drawn, 0 held
 # CAMB: halofit_version mead2020, nnu 3.046, standard_neutrino_neff 3.046, AccuracyBoost 1.05, k_per_logint 10, kmax 10.0, N_eff applied 3.046
-# likelihood, shared by every row but for the boost: accuracyboost 1.0, integration_accuracy 0, nonlimber_accuracyboost 4.0, nonlimber_lowrank_gg 0, adopt_limber_gg 0, adopt_limber_gs 0, lmax_nonlimber 225, nonlimber_tolerance_gg 0.001, nonlimber_tolerance_gs 0.0002, nonlimber_zmax 4.5
-# early-exit tolerances in use (gg, gs) (0.001, 0.0002) at every boost, read back
+# likelihood, shared by every row but for the boost: accuracyboost 1.0, integration_accuracy 0, nonlimber_accuracyboost 1.0, nonlimber_lowrank_gg 0, adopt_limber_gg 0, adopt_limber_gs 0, adopt_limber_ss 0, lmax_nonlimber 225, nonlimber_tolerance_gg 0.001, nonlimber_tolerance_gs 0.0002, nonlimber_tolerance_ss 0.0002, nonlimber_zmax 4.5
+# early-exit tolerances in use (gg, gs, ss) (0.0, 0.0, 0.0) at every boost, read back
 # the boost sets only the radial grid, NL_Nchi = 511 m + 1 with m = accuracyboost x boost rounded up to a power of two, and the FFTLog padding that scales with it (cosmolike set_nl_nchi)
-# threads: 5 OpenMP per process, 18 process(es)
-# reference: nonlimber_accuracyboost 8; finer reference 16, evaluated at every point
+# threads: 5 OpenMP per process, 1 process(es)
+# reference: nonlimber_accuracyboost 16; finer reference 32, evaluated at every point
 # delta chi2 = (d - d_ref)^T C^-1 (d - d_ref), C^-1 the masked inverse covariance; '>= 0.2' counts the points at or above 0.2
 # time: one cosmolike data-vector computation after the table refresh, mean +- standard error over the points; reported only
-# A/B/A at the first point: boosts 1, 8, 1: the two boost-1 vectors are identical bit for bit; boost 8 differs from them
+# A/B/A at the first point: boosts 1, 16, 1: the two boost-1 vectors are identical bit for bit; boost 16 differs from them
 
 | boost | role | focused: max / median / >= 0.2 | all: max | time [ms] |
 |---|---|---|---|---|
-| 1 | candidate | 0.000135 / 2.76e-06 / 0 of 25 | 0.000135 | 191.1 +- 2.6 |
-| 2 | candidate | 8.19e-05 / 1.59e-05 / 0 of 25 | 8.19e-05 | 255.0 +- 3.1 |
-| 4 | candidate | 2.67e-05 / 2.79e-07 / 0 of 25 | 2.67e-05 | 389.7 +- 3.6 |
-| 8 | reference | 0 / 0 / 0 of 25 | 0 | 646.0 +- 5.7 |
-| 16 | finer reference, no limit | 5.67e-05 / 7.28e-07 / 0 of 25 | 5.67e-05 | 1158.2 +- 10.6 |
+| 1 | candidate | 3.89e-06 / 1.88e-06 / 0 of 25 | 3.89e-06 | 527.3 +- 45.5 |
+| 2 | candidate | 5.79e-06 / 4.92e-06 / 0 of 25 | 5.79e-06 | 497.1 +- 36.4 |
+| 4 | candidate | 3.91e-07 / 3.25e-07 / 0 of 25 | 3.91e-07 | 607.2 +- 45.7 |
+| 8 | candidate | 2.01e-07 / 1.7e-07 / 0 of 25 | 2.01e-07 | 849.7 +- 39.5 |
+| 16 | reference | 0 / 0 / 0 of 25 | 0 | 1457.0 +- 56.6 |
+| 32 | finer reference, stability check | 4.77e-08 / 4.2e-08 / 0 of 25 | 4.77e-08 | 2337.0 +- 50.7 |
 
-# rule: the first of 1, 2, 4 at least 1 (the smallest candidate) with delta chi2 < 0.2 at every one of the 25 points; none passing selects nothing
-# reference to finer: boost 8 against 16: maximum delta chi2 5.666e-05, median 7.282e-07; reported, no limit
+# rule: the first of 1, 2, 4, 8 at least 1 (the smallest candidate) with delta chi2 < 0.2 at every one of the 25 points; none passing selects nothing
+# reference to finer: boost 16 against 32: maximum delta chi2 4.766e-08, median 4.2e-08; require 0 <= delta chi2 < 0.2
 # selected MCMC setting: nonlimber_accuracyboost 1
-# reference store: projects/roman_real/tests/data_vector/references/nonlimber_boost_scan_example2_roman_real.combo_3x2pt_boost8-9bb28de423502b81.npz recomputed key 9bb28de423502b816af60cf858eaccdf37619915adcbb727d81b43f5afdd04d7 (setting 99e992fca42630ad, points cb394fcaea774a4f, identity af51bb98bba0b816; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/nonlimber_boost_scan_example2_roman_real.combo_3x2pt_boost16-3311de23115b6281.npz recomputed key 3311de23115b628106dd26f211565a89a6157c01b228230b568cfbc237905f8b (setting f9370f1061ece61e, points cb394fcaea774a4f, identity af51bb98bba0b816; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/nonlimber_boost_scan_example2_roman_real.combo_3x2pt_boost16-79dce677be552df0.npz recomputed key 79dce677be552df063dd9ce122e32ad26837e6484c26d01960a1b5b9a949866f (setting 28108093501336ec, points cb394fcaea774a4f, identity 87326c1b74f75547; --recompute-references)
+# reference store: projects/roman_real/tests/data_vector/references/nonlimber_boost_scan_example2_roman_real.combo_3x2pt_boost32-6e5160acf4c804dc.npz recomputed key 6e5160acf4c804dc2b3b61c8cc7307c5fbd9bd936885d99065b50b0294e1dc45 (setting 1ea1099ad131f8bd, points cb394fcaea774a4f, identity 87326c1b74f75547; --recompute-references)

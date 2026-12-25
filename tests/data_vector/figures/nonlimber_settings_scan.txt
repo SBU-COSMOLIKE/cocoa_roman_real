@@ -4,25 +4,28 @@
 # configuration: tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml, the N-random-models example as that check evaluates it
 # points: tests/nmodels_points_example2.npz (sha256 9e1a87143d2702e2ecdcfc6c79ca270313dda466abb00b4b0524f9728d50e8ba), 50 points: 25 drawn, 25 held
 # CAMB: halofit_version mead2020, nnu 3.046, standard_neutrino_neff 3.046, AccuracyBoost 1.05, k_per_logint 10, kmax 10.0, N_eff applied 3.046
-# likelihood before the trial setters: accuracyboost 1.0, integration_accuracy 0, nonlimber_accuracyboost 4.0, adopt_limber_gg 0, adopt_limber_gs 0, nonlimber_lowrank_gg 0, lmax_nonlimber 225, nonlimber_tolerance_gs 0.0002, nonlimber_tolerance_gg 0.001
-# threads: 5 OpenMP per process, 18 process(es)
-# reference: lmax_nonlimber 800, tolerances (gs, gg) = (0, 0), the exit off
+# likelihood before the trial setters: accuracyboost 1.0, integration_accuracy 0, nonlimber_accuracyboost 1.0, adopt_limber_gg 0, adopt_limber_gs 0, nonlimber_lowrank_gg 0, lmax_nonlimber 225, nonlimber_tolerance_gs 0.0002, nonlimber_tolerance_gg 0.001, adopt_limber_ss 0, nonlimber_tolerance_ss 0.0002
+# threads: 5 OpenMP per process, 1 process(es)
+# reference: lmax_nonlimber 800, tolerances (gs, gg, ss) = (0, 0, 0), all exits off
 # delta chi2 = (d - d_ref)^T C^-1 (d - d_ref), C^-1 the masked inverse covariance; '>= 0.2' counts the points at or above 0.2
 # time: one cosmolike data-vector computation after a table refresh, mean +- standard error over the 50 points; reported only, the selection does not read it
-# eligible: cap >= 225, tol gg <= 0.001, tol gs <= 0.0002 (at least as strict as the Lambda-CDM example)
-# selection order of the eligible rows, cheapest first, as (cap, tol gg, tol gs): (225, 0.001, 0.0002), (225, 0.0005, 0.0001), (225, 0.0002, 0.0002), (225, 0.0001, 0.0001), (225, 0.001, 0), (225, 0.0005, 0), (225, 0.0001, 0), (225, 0, 0.0001), (225, 0, 0), (300, 0, 0), (400, 0, 0), (600, 0, 0), (800, 0, 0)
+# eligible: cap >= 225, tol gg <= 0.001, tol gs <= 0.0002, tol ss = 0 (at least as strict as the Lambda-CDM example)
+# selection order of the eligible rows, cheapest first, as (cap, tol gg, tol gs, tol ss): (225, 0.001, 0.0002, 0), (225, 0.0005, 0.0001, 0), (225, 0.0002, 0.0002, 0), (225, 0.0001, 0.0001, 0), (225, 0.001, 0, 0), (225, 0.0005, 0, 0), (225, 0.0001, 0, 0), (225, 0, 0.0001, 0), (225, 0, 0, 0), (300, 0, 0, 0), (400, 0, 0, 0), (600, 0, 0, 0), (800, 0, 0, 0)
 # setting likelihood roman_real.combo_3x2pt path = './external_modules/data/roman_real'
 # setting likelihood roman_real.combo_3x2pt data_file = 'example1.dataset'
 # setting likelihood roman_real.combo_3x2pt accuracyboost = 1.0
 # setting likelihood roman_real.combo_3x2pt internal_accuracyboost = 1.0
-# setting likelihood roman_real.combo_3x2pt nonlimber_accuracyboost = 4.0
+# setting likelihood roman_real.combo_3x2pt nonlimber_accuracyboost = 1.0
 # setting likelihood roman_real.combo_3x2pt nonlimber_zmax = 4.5
 # setting likelihood roman_real.combo_3x2pt pk_z_refinement = 1
+# setting likelihood roman_real.combo_3x2pt pk_zmax_camb = 15
+# setting likelihood roman_real.combo_3x2pt pk_zmax_emulator = 8
 # setting likelihood roman_real.combo_3x2pt pk_k_refinement = 1
 # setting likelihood roman_real.combo_3x2pt fastpt_refinement = 1
 # setting likelihood roman_real.combo_3x2pt lensing_efficiency_refinement = 1
 # setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gg = 0.001
 # setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gs = 0.0002
+# setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_ss = 0.0002
 # setting likelihood roman_real.combo_3x2pt lmax_nonlimber = 225
 # setting likelihood roman_real.combo_3x2pt integration_accuracy = 0
 # setting likelihood roman_real.combo_3x2pt integration_accuracy_ss = 1.0
@@ -33,9 +36,11 @@
 # setting likelihood roman_real.combo_3x2pt photoz_interpolation_type = 0
 # setting likelihood roman_real.combo_3x2pt photoz_zmid_convention = 0
 # setting likelihood roman_real.combo_3x2pt adopt_limber_gs = 0
+# setting likelihood roman_real.combo_3x2pt adopt_limber_ss = 0
 # setting likelihood roman_real.combo_3x2pt adopt_limber_gg = 0
 # setting likelihood roman_real.combo_3x2pt include_HOD_GX = 0
 # setting likelihood roman_real.combo_3x2pt include_halo_IA = 0
+# setting likelihood roman_real.combo_3x2pt skip_unused_cb_power = False
 # setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_gg = 0
 # setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_rank = 5
 # setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_lmax = 200
@@ -102,29 +107,40 @@
 # setting theory camb extra_args k_eta_fac = 2.5
 # setting theory camb extra_args lens_k_eta_reference = 18000.0
 
-| cap | tol gs | tol gg | tol in use gg/gs | held: max / median / >= 0.2 | drawn: max / median / >= 0.2 | all: max | time [ms] | passes | note |
+| cap | tol gs | tol gg | tol ss | tol in use gg/gs/ss | held: max / median / >= 0.2 | drawn: max / median / >= 0.2 | all: max | time [ms] | passes | note |
 |---|---|---|---|---|---|---|---|---|---|
-| 225 | 0 | 0 | 0/0 | 1.73 / 0.02 / 5 of 25 | 3.22 / 0.0372 / 4 of 25 | 3.22 | 417.7 +- 2.1 | no |  |
-| 300 | 0 | 0 | 0/0 | 0.674 / 0.00688 / 5 of 25 | 1.18 / 0.0206 / 1 of 25 | 1.18 | 521.8 +- 2.4 | no |  |
-| 400 | 0 | 0 | 0/0 | 0.242 / 0.00239 / 1 of 25 | 0.384 / 0.0123 / 1 of 25 | 0.384 | 663.2 +- 3.3 | no |  |
-| 600 | 0 | 0 | 0/0 | 0.0453 / 0.000526 / 0 of 25 | 0.0652 / 0.00424 / 0 of 25 | 0.0652 | 938.5 +- 4.4 | yes | selected for postprocessing |
-| 800 | 0 | 0 | 0/0 | 0 / 0 / 0 of 25 | 0 / 0 / 0 of 25 | 0 | 1208.2 +- 5.6 | yes | reference |
-| 225 | 0 | 0.001 | 0.001/0 | 1.73 / 0.0208 / 5 of 25 | 3.25 / 0.0869 / 5 of 25 | 3.25 | 390.2 +- 2.8 | no |  |
-| 225 | 0 | 0.0005 | 0.0005/0 | 1.73 / 0.0202 / 5 of 25 | 3.24 / 0.0756 / 5 of 25 | 3.24 | 394.1 +- 2.7 | no |  |
-| 225 | 0 | 0.0001 | 0.0001/0 | 1.73 / 0.0201 / 5 of 25 | 3.23 / 0.0535 / 4 of 25 | 3.23 | 402.8 +- 2.3 | no |  |
-| 225 | 0.001 | 0 | 0/0.001 | 1.74 / 0.0404 / 5 of 25 | 3.24 / 0.0686 / 6 of 25 | 3.24 | 407.5 +- 2.2 | no | looser than the example, not eligible |
-| 225 | 0.0005 | 0 | 0/0.0005 | 1.74 / 0.0399 / 5 of 25 | 3.23 / 0.0563 / 4 of 25 | 3.23 | 409.7 +- 2.2 | no | looser than the example, not eligible |
-| 225 | 0.0001 | 0 | 0/0.0001 | 1.74 / 0.0218 / 5 of 25 | 3.23 / 0.0454 / 4 of 25 | 3.23 | 411.9 +- 2.5 | no |  |
-| 225 | 0.0005 | 0.0005 | 0.0005/0.0005 | 1.74 / 0.041 / 5 of 25 | 3.25 / 0.0957 / 5 of 25 | 3.25 | 386.2 +- 2.9 | no | looser than the example, not eligible |
-| 225 | 0.0002 | 0.0002 | 0.0002/0.0002 | 1.73 / 0.0294 / 5 of 25 | 3.24 / 0.0701 / 4 of 25 | 3.24 | 392.7 +- 2.9 | no |  |
-| 225 | 0.0001 | 0.0001 | 0.0001/0.0001 | 1.74 / 0.0219 / 5 of 25 | 3.24 / 0.053 / 4 of 25 | 3.24 | 401.0 +- 2.6 | no |  |
-| 225 | 0.0002 | 0.001 | 0.001/0.0002 | 1.74 / 0.0302 / 5 of 25 | 3.25 / 0.096 / 5 of 25 | 3.25 | 383.1 +- 2.7 | no |  |
-| 225 | 0.0001 | 0.0005 | 0.0005/0.0001 | 1.74 / 0.0221 / 5 of 25 | 3.25 / 0.0855 / 5 of 25 | 3.25 | 391.1 +- 2.6 | no |  |
+| 225 | 0 | 0 | 0 | 0/0/0 | 115 / 0.0198 / 6 of 25 | 1.55e+03 / 0.0367 / 4 of 25 | 1.55e+03 | 544.0 +- 31.2 | no |  |
+| 300 | 0 | 0 | 0 | 0/0/0 | 53.4 / 0.00678 / 6 of 25 | 780 / 0.0204 / 2 of 25 | 780 | 661.1 +- 35.0 | no |  |
+| 400 | 0 | 0 | 0 | 0/0/0 | 20.5 / 0.00257 / 6 of 25 | 303 / 0.0121 / 1 of 25 | 303 | 763.2 +- 40.8 | no |  |
+| 600 | 0 | 0 | 0 | 0/0/0 | 4.18 / 0.000598 / 5 of 25 | 65.6 / 0.00443 / 1 of 25 | 65.6 | 1066.0 +- 49.3 | no |  |
+| 800 | 0 | 0 | 0 | 0/0/0 | 0 / 0 / 0 of 25 | 0 / 0 / 0 of 25 | 0 | 1394.1 +- 54.3 | yes | reference, selected for postprocessing |
+| 225 | 0 | 0.001 | 0 | 0.001/0/0 | 115 / 0.0206 / 6 of 25 | 1.55e+03 / 0.088 / 5 of 25 | 1.55e+03 | 504.4 +- 33.7 | no |  |
+| 225 | 0 | 0.0005 | 0 | 0.0005/0/0 | 115 / 0.02 / 6 of 25 | 1.55e+03 / 0.0767 / 5 of 25 | 1.55e+03 | 537.8 +- 28.8 | no |  |
+| 225 | 0 | 0.0001 | 0 | 0.0001/0/0 | 115 / 0.0199 / 6 of 25 | 1.55e+03 / 0.0537 / 4 of 25 | 1.55e+03 | 483.3 +- 26.1 | no |  |
+| 225 | 0.001 | 0 | 0 | 0/0.001/0 | 115 / 0.0379 / 6 of 25 | 1.55e+03 / 0.068 / 6 of 25 | 1.55e+03 | 534.0 +- 32.0 | no | looser than the example, not eligible |
+| 225 | 0.0005 | 0 | 0 | 0/0.0005/0 | 115 / 0.0375 / 6 of 25 | 1.55e+03 / 0.0559 / 4 of 25 | 1.55e+03 | 505.8 +- 30.3 | no | looser than the example, not eligible |
+| 225 | 0.0001 | 0 | 0 | 0/0.0001/0 | 115 / 0.0216 / 6 of 25 | 1.55e+03 / 0.0456 / 4 of 25 | 1.55e+03 | 567.2 +- 30.1 | no |  |
+| 225 | 0.0005 | 0.0005 | 0 | 0.0005/0.0005/0 | 115 / 0.0397 / 6 of 25 | 1.55e+03 / 0.0969 / 5 of 25 | 1.55e+03 | 499.0 +- 32.0 | no | looser than the example, not eligible |
+| 225 | 0.0002 | 0.0002 | 0 | 0.0002/0.0002/0 | 115 / 0.0291 / 6 of 25 | 1.55e+03 / 0.0702 / 4 of 25 | 1.55e+03 | 529.6 +- 27.5 | no |  |
+| 225 | 0.0001 | 0.0001 | 0 | 0.0001/0.0001/0 | 115 / 0.0216 / 6 of 25 | 1.55e+03 / 0.0528 / 4 of 25 | 1.55e+03 | 512.3 +- 32.4 | no |  |
+| 225 | 0.0002 | 0.001 | 0 | 0.001/0.0002/0 | 115 / 0.0298 / 6 of 25 | 1.55e+03 / 0.097 / 5 of 25 | 1.55e+03 | 520.1 +- 37.6 | no |  |
+| 225 | 0.0001 | 0.0005 | 0 | 0.0005/0.0001/0 | 115 / 0.0218 / 6 of 25 | 1.55e+03 / 0.0867 / 5 of 25 | 1.55e+03 | 540.9 +- 34.1 | no |  |
+| 225 | 0.0002 | 0.001 | 0.0002 | 0.001/0.0002/0.0002 | 115 / 0.047 / 7 of 25 | 1.55e+03 / 0.104 / 5 of 25 | 1.55e+03 | 487.1 +- 35.1 | no | shear early exit on, not eligible |
+| 225 | 0.0002 | 0.001 | 0.0001 | 0.001/0.0002/0.0001 | 115 / 0.0439 / 6 of 25 | 1.55e+03 / 0.0983 / 5 of 25 | 1.55e+03 | 479.8 +- 27.2 | no | shear early exit on, not eligible |
+| 225 | 0.0005 | 0.0005 | 0.0005 | 0.0005/0.0005/0.0005 | 115 / 0.102 / 9 of 25 | 1.55e+03 / 0.133 / 6 of 25 | 1.55e+03 | 502.9 +- 30.4 | no | looser than the example, not eligible |
+| 225 | 0.0001 | 0.0005 | 0.0002 | 0.0005/0.0001/0.0002 | 115 / 0.0468 / 7 of 25 | 1.55e+03 / 0.0971 / 5 of 25 | 1.55e+03 | 498.8 +- 28.8 | no | shear early exit on, not eligible |
+| 225 | 0.0001 | 0.0005 | 0.0001 | 0.0005/0.0001/0.0001 | 115 / 0.0388 / 6 of 25 | 1.55e+03 / 0.0883 / 5 of 25 | 1.55e+03 | 571.5 +- 33.4 | no | shear early exit on, not eligible |
+| 225 | 0.0002 | 0.0002 | 0.0002 | 0.0002/0.0002/0.0002 | 115 / 0.0464 / 7 of 25 | 1.55e+03 / 0.0715 / 4 of 25 | 1.55e+03 | 578.4 +- 36.1 | no | shear early exit on, not eligible |
+| 225 | 0.0001 | 0.0001 | 0.0001 | 0.0001/0.0001/0.0001 | 115 / 0.0372 / 6 of 25 | 1.55e+03 / 0.0536 / 4 of 25 | 1.55e+03 | 498.7 +- 34.9 | no | shear early exit on, not eligible |
+| 225 | 0 | 0 | 0.0001 | 0/0/0.0001 | 115 / 0.0251 / 6 of 25 | 1.55e+03 / 0.0373 / 4 of 25 | 1.55e+03 | 554.1 +- 29.2 | no | shear early exit on, not eligible |
+| 225 | 0 | 0 | 0.0002 | 0/0/0.0002 | 115 / 0.0326 / 7 of 25 | 1.55e+03 / 0.0402 / 4 of 25 | 1.55e+03 | 494.2 +- 23.9 | no | shear early exit on, not eligible |
+| 225 | 0 | 0 | 0.0005 | 0/0/0.0005 | 115 / 0.0622 / 9 of 25 | 1.55e+03 / 0.0581 / 5 of 25 | 1.55e+03 | 514.3 +- 27.3 | no | shear early exit on, not eligible |
+| 225 | 0 | 0 | 0.001 | 0/0/0.001 | 116 / 0.195 / 12 of 25 | 1.55e+03 / 0.0737 / 8 of 25 | 1.55e+03 | 486.0 +- 29.6 | no | shear early exit on, not eligible |
 
 # rule: walk the selection order of the eligible rows and select the first with delta chi2 < 0.2 at every one of the 50 points; when none passes, select the eligible row with the smallest largest delta chi2 over the points (a tie goes to the smaller median, then to the earlier row of the order) and warn
-# selected postprocessing setting: lmax_nonlimber 600, nonlimber_tolerance_gs 0, nonlimber_tolerance_gg 0
-# reference store: projects/roman_real/tests/data_vector/references/nonlimber_settings_scan_example2_roman_real.combo_3x2pt_refe-ade800dab0a8f6e9.npz recomputed key ade800dab0a8f6e9a4da85c3134a98a561c7f6d31749098586ea29445ad226a9 (setting 947661592a05574e, points 7521aa52948a794c, identity af51bb98bba0b816; no stored entry with this key)
-# Lambda-CDM example, the shipped MCMC setting (likelihood/combo_3x2pt.yaml + tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml): lmax_nonlimber 225, nonlimber_tolerance_gs 0.0002, nonlimber_tolerance_gg 0.001
-# Lambda-CDM example setting: maximum delta chi2 3.252 over the 50 broad points against cap 800 with both exits off
-# reference stability: cap 600 against the reference cap 800 (both exits off): maximum delta chi2 0.06519 over the 50 points, median 0.001947
-# reference stability: delta chi2 per point (h = held): 0.00566 0.004648h 0.006061 0.0004424h 0.002244 0.0001456h 0.01234 0.0001438h 0.004493 0.0003273h 0.008129 0.04528h 0.001398 0.0197h 0.001534 0.02271h 0.0004908 0.01416h 0.001303 0.01803h 0.004236 0.0001483h 0.006957 0.0002633h 0.001636 0.0001403h 0.00173 0.002019h 0.0006074 0.0002748h 0.004478 0.002166h 0.001876 0.0021h 0.004569 0.000744h 0.00619 0.0004319h 0.007967 0.0008996h 0.004594 0.0005262h 0.003557 0.000381h 0.002985 0.0004351h 0.06519 0.0003001h 0.001461 0.0006055h
+# selected postprocessing setting: lmax_nonlimber 800, nonlimber_tolerance_gs 0, nonlimber_tolerance_gg 0, nonlimber_tolerance_ss 0
+# reference store: projects/roman_real/tests/data_vector/references/nonlimber_settings_scan_example2_roman_real.combo_3x2pt_refe-884cf9d76919a33e.npz recomputed key 884cf9d76919a33e176fcbdf042df4b2b2622fd80acebb92ebd2cbd1f10c4003 (setting 3a9d4a9dd197e943, points 7521aa52948a794c, identity 87326c1b74f75547; --recompute-references)
+# Lambda-CDM example, the shipped MCMC setting (likelihood/combo_3x2pt.yaml + tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml): lmax_nonlimber 225, nonlimber_tolerance_gs 0.0002, nonlimber_tolerance_gg 0.001, nonlimber_tolerance_ss 0.0002
+# Lambda-CDM example setting: maximum delta chi2 1547 over the 50 broad points against cap 800 with gg, gs, and ss exits off
+# reference stability: cap 600 against the reference cap 800 (gg, gs, and ss exits off): maximum delta chi2 65.65 over the 50 points, median 0.002193
+# reference stability: delta chi2 per point (h = held): 0.005579 0.5694h 0.006103 0.0004394h 0.002407 0.0001462h 0.0134 0.0001661h 0.004771 0.0002926h 0.008092 3.723h 0.001396 0.4935h 0.001484 2.972h 0.0004843 0.09509h 0.001284 4.176h 0.004247 0.0001457h 0.0129 0.0002467h 0.001657 0.0001407h 0.001764 0.002118h 0.0005844 0.0002673h 0.004467 0.00239h 0.001855 0.002267h 0.004431 0.0007081h 0.006316 0.000421h 0.007918 0.003819h 0.004611 0.0008737h 0.004642 0.0004507h 0.002971 0.0004317h 65.65 0.0002965h 0.001559 0.000598h
