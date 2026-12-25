@@ -14,17 +14,35 @@ gamma_t and w are cut below the angle that the length gc_CUTOFF subtends at
 the mean redshift of the lens bin (ang_cut), so small, nonlinear scales of
 the galaxy probes are removed.
 
-Run it from this folder, where it reads example1.nz and overwrites
-example1.mask (two columns: entry index, flag):
+The script reads data/example1.nz and writes example1.mask (two columns:
+entry index, flag) to chains/calculate_mask/ by default. Use
+--redshift-file and --output-dir to choose other paths:
 
     python calculate_mask.py
 """
+import argparse
 import numpy as np
 import os
+from pathlib import Path
 from astropy.cosmology import FlatLambdaCDM
 import math as mt
 
-redshift_file = 'example1.nz' #redshift file - change to your own file
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--redshift-file",
+    type=Path,
+    default=Path(__file__).resolve().parent / "example1.nz",
+    help="redshift distribution input",
+)
+parser.add_argument(
+    "--output-dir",
+    type=Path,
+    default=Path(__file__).resolve().parent.parent / "chains/calculate_mask",
+    help="folder for the generated mask",
+)
+args = parser.parse_args()
+redshift_file = args.redshift_file
+output_dir = args.output_dir
 ggl_skip_combos = [
     [6,0],
     [7,0],
@@ -141,8 +159,9 @@ mask = np.hstack([
 
 # Output -------------------------------------------------------------------
 # Two columns, the entry index and the flag (written as 0.0 or 1.0).
+output_dir.mkdir(parents=True, exist_ok=True)
 np.savetxt(
-    "example1.mask",
+    output_dir / "example1.mask",
     np.column_stack((np.arange(0,len(mask)),
  mask.astype(int))),
     fmt='%d %1.1f',

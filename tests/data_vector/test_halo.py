@@ -25,6 +25,7 @@ skip.
 
 import functools
 import json
+import math
 import os
 
 # OpenMP reads OMP_NUM_THREADS when the compiled libraries load, so
@@ -176,9 +177,9 @@ BIAS_NORM_A = np.linspace(
     40,
 )
 # The bias_norm table grid (halo.c bias_norm): Ntable.N_a nodes
-# uniform in a over [limits.a_min, 0.9999999]; N_a is 256 times the
-# accuracy boost (init_accuracy_boost, rounded up). Nodes tested
-# exactly, as fractions of the node range.
+# on [limits.a_min, 0.9999999] before truncation. compute_n_a refines
+# the 255 intervals between the 256 baseline nodes. The first supported
+# cell starts at the endpoint of the linear power table.
 BIAS_NORM_A_MIN = 1.0/41.0     # structs.c limits.a_min (z = 40)
 BIAS_NORM_A_END = 0.9999999    # halo.c bias_norm last node
 BIAS_NORM_N_A_BASE = 256       # structs.c Ntable.N_a
@@ -606,13 +607,44 @@ def hod_reference(
     return np.sum(tq), np.sum(tq*bn)/np.sum(tq)
 
 
-def bias_norm_nodes(halo):
-    """The scale factors of the bias_norm table nodes that
-    BIAS_NORM_NODE_FRAC selects (same arithmetic as halo.c bias_norm)."""
-    n_a = int(np.ceil(BIAS_NORM_N_A_BASE*float(halo["like"]["accuracyboost"])))
+def bias_norm_grid(halo):
+    """Mirror compute_n_a and halo.c's supported bias_norm grid rows."""
+    boost = float(halo["like"]["accuracyboost"])
+    refinement = int(halo["like"].get("lensing_efficiency_refinement", 1))
+    assert np.isfinite(boost) and boost > 0.0 and refinement >= 1
+    if boost > 1.0:
+        multiplier = min(2**math.ceil(math.log2(boost)), 16)
+        n_a = (BIAS_NORM_N_A_BASE - 1)*multiplier*refinement + 1
+    else:
+        n_a = (math.ceil(BIAS_NORM_N_A_BASE*boost) - 1)*refinement + 1
+    assert n_a >= 4
     da = (BIAS_NORM_A_END - BIAS_NORM_A_MIN)/(n_a - 1.0)
-    return [BIAS_NORM_A_MIN + int(round(f*(n_a - 1)))*da
-            for f in BIAS_NORM_NODE_FRAC]
+    agrid = BIAS_NORM_A_MIN + np.arange(n_a)*da
+    a_min_pk = halo["a_min_pk"]
+    first_row = int(np.searchsorted(agrid, a_min_pk))
+    assert first_row < n_a - 1
+    has_partial_row = first_row > 0 and agrid[first_row] != a_min_pk
+    return agrid, first_row, has_partial_row
+
+
+def bias_norm_nodes(halo):
+    """Supported exact table nodes, including the partial first row."""
+    agrid, first_row, _ = bias_norm_grid(halo)
+    a_min_pk = halo["a_min_pk"]
+    n_a = len(agrid)
+    regular = (float(agrid[int(round(f*(n_a - 1)))])
+               for f in BIAS_NORM_NODE_FRAC)
+    return sorted({a_min_pk, float(agrid[first_row]),
+                   *(a for a in regular if a >= a_min_pk)})
+
+
+def bias_norm_probe_a(halo):
+    """Move only the unsupported frozen probe coordinate when necessary."""
+    a0 = max(float(BIAS_NORM_A[0]), halo["a_min_pk"])
+    assert a0 < float(BIAS_NORM_A[1])
+    probe = BIAS_NORM_A.copy()
+    probe[0] = a0
+    return probe
 
 
 def tinker_multiplicity(
@@ -714,7 +746,7 @@ def probe_inputs(state):
         "fnu": {"nu": floats(NU_GRID), "a": floats(TINKER_A)},
         "conc": {"m": floats(CONC_M), "a": floats(CONC_A)},
         "dlognudlogm": {"M": floats(DLOGNU_M)},
-        "bias_norm": {"a": floats(BIAS_NORM_A)},
+        "bias_norm": {"a": floats(bias_norm_probe_a(state))},
         "u_nfw_c": {
             "c": floats(U_NFW_C),
             "m": floats(U_NFW_M),
@@ -967,12 +999,16 @@ def build_halo_state():
     import cosmolike_roman_real_interface as ci
 
     name = u.EXAMPLES[EXAMPLE]["likelihood"]
+    z_max_pk = float(model.likelihood[name].z_interp_2D[-1])
+    assert np.isfinite(z_max_pk) and z_max_pk > 0.0
     state = {
         "ci": ci,
         "model": model,
         "point": point,
         "like": info["likelihood"][name],
         "nbin": int(model.likelihood[name].lens_ntomo),
+        "z_max_pk": z_max_pk,
+        "a_min_pk": max(BIAS_NORM_A_MIN, 1.0/(1.0 + z_max_pk)),
     }
     apply_halo_parameters(state)
     state["inputs"] = probe_inputs(state)
@@ -1416,6 +1452,23 @@ class TestPhysicsInvariants:
                 rtol=BIAS_NORM_INTERP_RTOL,
                 atol=0.0,
                 err_msg=f"bias_norm table vs the numpy integral at a={a}",
+            )
+        agrid, first_row, has_partial_row = bias_norm_grid(halo)
+        if has_partial_row:
+            left, right = halo["a_min_pk"], float(agrid[first_row])
+            middle = 0.5*(left + right)
+            fraction = (middle-left)/(right-left)
+            linear = ci.bias_norm(a=left) + fraction*(
+                ci.bias_norm(a=right)-ci.bias_norm(a=left))
+            np.testing.assert_allclose(
+                ci.bias_norm(a=middle), linear,
+                rtol=1.0e-12, atol=0.0,
+                err_msg="bias_norm partial-cell linear interpolation",
+            )
+            np.testing.assert_allclose(
+                ci.bias_norm(a=middle), bias_norm_integral(ci, middle),
+                rtol=BIAS_NORM_INTERP_RTOL, atol=0.0,
+                err_msg="bias_norm partial-cell midpoint vs numpy integral",
             )
 
     # ---- HOD integrals -----------------------------------------------------
