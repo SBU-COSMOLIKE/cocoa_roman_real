@@ -26,7 +26,9 @@ Golden rule 1 then picks two settings:
     focused point), or a later passing candidate with small cost (from
     this run's paired timings) and large gain (GAIN_LIMIT).
   - Postprocessing setting: the first candidate from the MCMC one on that
-    passes every broad point (postprocessing() has the fallback).
+    passes every broad point. If none passes, postprocessing() takes the
+    candidate with the smallest median broad delta chi2 (the earlier one
+    on a tie) and records a warning.
 Each run measures the paired costs on its own machine. The upgrade can
 therefore differ between runs. The accuracy threshold stays fixed.
 Rules and results: the w0waCDM sections of tests/data_vector/README.md.
@@ -168,9 +170,22 @@ LCDM_START_KEYS = (
 LCDM_CAMB = {'AccuracyBoost': 1.05, 'lAccuracyBoost': 1.0, 'k_per_logint': 10, 'kmax': 10}
 # The native reference pair of this project's test_accuracy.py, written as
 # (integration_accuracy, then the ss, gs and gg multipliers). The CosmoLike
-# postprocessing scan (--cosmolike-postprocessing) scores its candidates
-# against NATIVE_REFERENCE; NATIVE_FINER only reports the stability of that
-# reference.
+# postprocessing scan (--cosmolike-postprocessing) scores its 108 rows at
+# the 25 broad points against NATIVE_REFERENCE. NATIVE_FINER tests that
+# reference at each broad point:
+#   - a point is stable when the two references differ by delta chi2 < 0.02;
+#     the record lists the other points as reference warnings, and a test
+#     run also writes them to broad_warnings/w0wa_cosmolike_post_<probe>.json;
+#   - a reference distance that is not finite or is negative stops the scan;
+#   - the choice is the first eligible row below LIMIT at every stable point;
+#   - if none passes, it is the eligible row with the smallest median over
+#     the stable points (the earlier row of the walk on a tie);
+#   - if no point is stable, it is the first eligible row of the walk.
+# The radial grid has m = accuracyboost x nonlimber_accuracyboost rounded
+# up to a power of two. At accuracyboost 3 the combined ("all three") rows,
+# the reference and the finer reference use nonlimber_accuracyboost 2, 4
+# and 8: nested grids with m = 8, 16 and 32. These radial values add no
+# row. The MCMC examples run with nonlimber_accuracyboost 1.
 NATIVE_REFERENCE = (7, 4.0, 4.0, 4.0)
 NATIVE_FINER = (7, 8.0, 8.0, 8.0)
 # The non-Limber caps of the shear and 3x2pt rows of the CosmoLike
@@ -186,7 +201,8 @@ POST_NONLIMBER_CAPS = (400, 600, 800)
 #     and gg multipliers (the row with selected = 1);
 #   - non-Limber settings scan: lmax_nonlimber and the gg and gs early-exit
 #     tolerances ("# selected postprocessing setting");
-#   - radial-density scan: nonlimber_accuracyboost (the same line).
+#   - radial-density scan: nonlimber_accuracyboost (the same line),
+#     compared through the radial grid m above (lcdm_floor_problems).
 # The optional shear controls adopt_limber_ss and nonlimber_tolerance_ss
 # are read when a record states them: from columns of the native
 # integration selection and, for 3x2pt, from the selected lines of the two
@@ -281,7 +297,16 @@ class ProjectW0waAccuracy(W0waAccuracyDriver):
     WORK = WORK
 
     def candidates(self, info, like, probe, lcdm_path=None):
-        """Cover the full Roman postprocessing scan in the scoring reference."""
+        """Cover the full Roman postprocessing scan in the scoring reference.
+
+        The finer setting scores the ladder and Table 1
+        (score_w0wa_table1_post.py), and it sets the references of the
+        CosmoLike postprocessing scan (cosmolike_post_settings). For both
+        probes it reaches the largest cap of POST_NONLIMBER_CAPS (800) and
+        at least nonlimber_accuracyboost 4, the radial grid m = 16 at its
+        accuracyboost 3. The ladder rungs stay as the shared candidates()
+        builds them.
+        """
         ladder, finer = super().candidates(info, like, probe, lcdm_path)
         # Table 1 scores the selected row against this same reference.
         # Keep all candidate caps intact, including the cap-400 trial.
@@ -289,6 +314,7 @@ class ProjectW0waAccuracy(W0waAccuracyDriver):
         controls["lmax_nonlimber"] = max(
             controls["lmax_nonlimber"], max(self.POST_NONLIMBER_CAPS)
         )
+        # The scan reference takes this radial boost; its finer one doubles it.
         controls["nonlimber_accuracyboost"] = max(
             controls.get("nonlimber_accuracyboost", 1.0), 4.0)
         return ladder, finer
@@ -333,7 +359,7 @@ def test_local_paired_times(tmp_path):
 
 
 def test_ladder_postprocessing_fallback():
-    """When no candidate passes, prefer the smallest worst error."""
+    """When no candidate passes, take the smallest median (earlier on a tie)."""
     return accuracy_driver.test_ladder_postprocessing_fallback()
 
 
