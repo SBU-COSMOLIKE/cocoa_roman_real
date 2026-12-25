@@ -171,18 +171,36 @@ DLOGNU_M = np.logspace(
     16.0,
     40,
 )          # M_sun/h
+# Scale factors of the frozen bias_norm probe. halo.c bias_norm stops
+# the run for a below a_min_pk (grid comment below). bias_norm_probe_a
+# therefore raises the first value, 0.05, to a_min_pk when a_min_pk is
+# larger: 0.0625 = 1/(1 + 15) with the frozen pk_zmax_camb: 15. The
+# other 39 values stay as listed.
 BIAS_NORM_A = np.linspace(
     0.05,
     0.9995,
     40,
 )
-# The bias_norm table grid (halo.c bias_norm): Ntable.N_a nodes
-# on [limits.a_min, 0.9999999] before truncation. compute_n_a refines
-# the 255 intervals between the 256 baseline nodes. The first supported
-# cell starts at the endpoint of the linear power table.
+# The bias_norm table grid (halo.c bias_norm): Ntable.N_a nodes,
+# uniform in a over [limits.a_min, 0.9999999], both ends included.
+# compute_n_a (redshift_spline_interface.cpp) sets N_a from the 256
+# baseline nodes:
+#   - accuracyboost above 1 multiplies the 255 intervals by the boost
+#     rounded up to a power of two, at most 16;
+#   - accuracyboost at or below 1 keeps ceil(256 accuracyboost) nodes;
+#   - lensing_efficiency_refinement multiplies the intervals once more.
+# The cb variance, and so the table, covers only a >= a_min_pk =
+# max(limits.a_min, 1/(1 + z_max)), with z_max the last redshift of the
+# installed linear power table (build_halo_state reads it). When
+# a_min_pk lies between two nodes, halo.c computes the row of the node
+# just below a_min_pk at a_min_pk itself. The first cell then runs from
+# a_min_pk to the next node and is shorter than the others.
 BIAS_NORM_A_MIN = 1.0/41.0     # structs.c limits.a_min (z = 40)
 BIAS_NORM_A_END = 0.9999999    # halo.c bias_norm last node
 BIAS_NORM_N_A_BASE = 256       # structs.c Ntable.N_a
+# Nodes test_bias_norm_is_tinker_integral reads, as fractions of the
+# node range (node index round(f (N_a - 1))); bias_norm_nodes drops
+# the nodes below a_min_pk.
 BIAS_NORM_NODE_FRAC = (
     0.0,
     0.1,
@@ -325,7 +343,8 @@ BIAS_NORM_GL_NODES = 2000
 BIAS_NORM_QUAD_RTOL = FNU_RTOL
 # bias_norm table vs the numpy integral between nodes: linear
 # interpolation over da ~ 4e-3 of a smooth function, error
-# ~ da^2/8 |f''/f| ~ 1e-5.
+# ~ da^2/8 |f''/f| ~ 1e-5. The shorter first cell, from a_min_pk to
+# the next node, is checked against the same bound.
 BIAS_NORM_INTERP_RTOL = 1.0e-4
 # Off-node test points, below the pinned last table cell.
 BIAS_NORM_INTERP_A = np.linspace(
@@ -608,7 +627,28 @@ def hod_reference(
 
 
 def bias_norm_grid(halo):
-    """Mirror compute_n_a and halo.c's supported bias_norm grid rows."""
+    """Mirror compute_n_a and halo.c's supported bias_norm grid rows.
+
+    The node count follows compute_n_a for the configuration's
+    accuracyboost and lensing_efficiency_refinement (grid comment at
+    BIAS_NORM_A_MIN). The nodes and the search for the first node at or
+    above a_min_pk repeat the arithmetic of halo.c bias_norm.
+
+    Arguments:
+      halo = the dictionary from build_halo_state.
+
+    Returns:
+      (agrid, first_row, has_partial_row): agrid = the N_a table nodes
+      in a, a numpy array; first_row = the index of the first node at
+      or above a_min_pk; has_partial_row = True when a_min_pk lies
+      strictly between two nodes, so the first cell runs from a_min_pk
+      to agrid[first_row].
+
+    Raises:
+      AssertionError when accuracyboost is not finite and positive, when
+      lensing_efficiency_refinement is below 1, when N_a < 4, or when
+      first_row >= N_a - 1, which halo.c also refuses.
+    """
     boost = float(halo["like"]["accuracyboost"])
     refinement = int(halo["like"].get("lensing_efficiency_refinement", 1))
     assert np.isfinite(boost) and boost > 0.0 and refinement >= 1
@@ -639,7 +679,22 @@ def bias_norm_nodes(halo):
 
 
 def bias_norm_probe_a(halo):
-    """Move only the unsupported frozen probe coordinate when necessary."""
+    """Move only the unsupported frozen probe coordinate when necessary.
+
+    halo.c bias_norm stops the run for a below a_min_pk. The first value
+    of BIAS_NORM_A, 0.05, is raised to a_min_pk when a_min_pk is larger.
+    The other 39 values are copied unchanged, bit for bit.
+
+    Arguments:
+      halo = the dictionary from build_halo_state.
+
+    Returns:
+      a copy of BIAS_NORM_A with the first value moved, a numpy array of
+      40 scale factors.
+
+    Raises:
+      AssertionError when a_min_pk is at or above BIAS_NORM_A[1].
+    """
     a0 = max(float(BIAS_NORM_A[0]), halo["a_min_pk"])
     assert a0 < float(BIAS_NORM_A[1])
     probe = BIAS_NORM_A.copy()
@@ -722,7 +777,8 @@ def probe_inputs(state):
     """The input grid of every probe, as json-ready lists.
 
     Arguments:
-      state = the dictionary from build_halo_state (the HOD probes need the lens n(z)).
+      state = the dictionary from build_halo_state (the HOD probes need the lens n(z);
+              the bias_norm probe needs a_min_pk).
 
     Returns:
       {probe name: {argument name: list of values}}; for the per-bin
@@ -982,11 +1038,22 @@ def build_halo_state():
     and generate_frozen_reference.py --halo, so the tests and the
     frozen values always describe the same state.
 
+    The likelihood installs its linear power table on the redshifts
+    z_interp_2D, so z_interp_2D[-1] is the last redshift of that table.
+    halo.c bias_norm reads the same value from the installed table and
+    accepts only a >= a_min_pk (grid comment at BIAS_NORM_A_MIN).
+
     Returns:
       a dictionary: ci = the compiled interface module, model = the
       cobaya Model, point = the frozen fiducial point, like = the
       likelihood block of the frozen configuration, nbin = the number
-      of lens bins, inputs = probe_inputs(state).
+      of lens bins, z_max_pk = the last redshift of the linear power
+      table, a_min_pk = max(limits.a_min, 1/(1 + z_max_pk)), the
+      smallest scale factor bias_norm accepts, inputs =
+      probe_inputs(state).
+
+    Raises:
+      AssertionError when z_max_pk is not finite and positive.
     """
     info = u.load_frozen_info(EXAMPLE, tatt=TATT)
     model = u.make_model(info)
@@ -1419,7 +1486,12 @@ class TestPhysicsInvariants:
     def test_bias_norm_is_tinker_integral(self, halo):
         """At its own nodes the bias_norm table returns the stored
         integral, which must equal the defining integral recomputed in
-        numpy (bias_norm_integral): this checks the quadrature."""
+        numpy (bias_norm_integral): this checks the quadrature.
+
+        The points (bias_norm_nodes) are a_min_pk, where halo.c stores
+        the first filled row, the first node at or above a_min_pk, and the
+        BIAS_NORM_NODE_FRAC nodes at or above a_min_pk.
+        """
         ci = halo["ci"]
         for a in bias_norm_nodes(halo):
             np.testing.assert_allclose(
@@ -1442,7 +1514,14 @@ class TestPhysicsInvariants:
     def test_bias_norm_table_matches_direct_integral(self, halo):
         """Between its nodes the bias_norm table reproduces the numpy
         integral to within linear-interpolation error: this checks the
-        interpolation."""
+        interpolation.
+
+        When a_min_pk lies between two nodes (bias_norm_grid), the test
+        also reads the midpoint of the shorter first cell. The value must
+        lie on the straight line through the values at a_min_pk and at
+        the next node (relative tolerance 1e-12). It must also match the
+        numpy integral within BIAS_NORM_INTERP_RTOL.
+        """
         ci = halo["ci"]
         for a in BIAS_NORM_INTERP_A:
             a = float(a)
