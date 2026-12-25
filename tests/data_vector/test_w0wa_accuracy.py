@@ -289,6 +289,8 @@ class ProjectW0waAccuracy(W0waAccuracyDriver):
         controls["lmax_nonlimber"] = max(
             controls["lmax_nonlimber"], max(self.POST_NONLIMBER_CAPS)
         )
+        controls["nonlimber_accuracyboost"] = max(
+            controls.get("nonlimber_accuracyboost", 1.0), 4.0)
         return ladder, finer
 
 
