@@ -10,8 +10,10 @@ pinned HOD parameters:
   2. TestPhysicsInvariants: published fits, normalizations, limits, bounds;
   3. TestCacheConsistency: a change is seen and undoing it is bitwise exact;
   4. TestDeterminism: the same bits on repeated calls and 1, 4, 8 threads.
-Probes in HEAD_DEFECTS (empty) would abort the process and are xfail. The
-spectrum-table tests run only with COCOA_HALO_SLOW=1.
+Probes in HEAD_DEFECTS (empty) would abort the process and are xfail. Three
+slow tests run only with COCOA_HALO_SLOW=1: the variance integral
+(test_sigma2_matches_python_integral) and the two-halo limits of the
+spectrum tables (test_p_gm_two_halo_limit, test_p_gg_two_halo_limit).
 
 To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 
@@ -58,7 +60,8 @@ TATT = True
 # The ground truth written by generate_frozen_reference.py --halo.
 HALO_REFERENCE_FILE = os.path.join(u.FROZEN_DIR, "halo_reference.json")
 
-# The spectrum tables are slow to build (see the module docstring).
+# The variance integral and the spectrum tables are slow (see the module
+# docstring).
 # skipif evaluates its condition once, at import.
 RUN_SLOW = "1" == os.environ.get("COCOA_HALO_SLOW", "0")
 slow = pytest.mark.skipif(
