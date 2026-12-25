@@ -237,7 +237,11 @@ vectors; the project's CAMB and EMUL2 examples and its synthetic data use
 `mead2020`, so chains from the Takahashi-trained examples are not
 comparable to them at accuracy-test precision. The `*_hmcode2020_*`
 networks were trained on CAMB `mead2020` (HMCode-2020) vectors, the same
-nonlinear matter power model as those examples.
+nonlinear matter power model as those examples. Both families use Limber
+cosmic shear, so the data-vector emulator examples set
+`adopt_limber_ss: 1`. The CAMB and EMUL2 examples compute cosmic shear
+with FKEM below `lmax_nonlimber` (`adopt_limber_ss: 0` in the likelihood
+yamls).
 
       [Adapted from Cocoa/set_installation_options.sh shell script] 
       # keep the # symbol (i.e., leave these environmental keys unset in `set_installation_options.sh`)
@@ -1182,7 +1186,7 @@ them, and each use takes its values from one place:
 - **Importance sampling of a finished chain:** the postprocessing columns of the same table.
 - **Fisher derivatives:** the Fisher column of
   [Table 25 of the data-vector test guide](tests/data_vector/README.md#fom-convergence),
-  with both non-Limber early exits off.
+  with every non-Limber early exit off.
 - **Covariance:** [Tables 3, 4 and 6 of the covariance test guide](tests/covariance/README.md#convergence)
   show how much the forecast changes when the covariance uses more
   accurate settings, and Table 5 of that guide whether the same data would
