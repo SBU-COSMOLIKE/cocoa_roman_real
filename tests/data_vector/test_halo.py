@@ -10,10 +10,12 @@ pinned HOD parameters:
   2. TestPhysicsInvariants: published fits, normalizations, limits, bounds;
   3. TestCacheConsistency: a change is seen and undoing it is bitwise exact;
   4. TestDeterminism: the same bits on repeated calls and 1, 4, 8 threads.
-Probes in HEAD_DEFECTS (empty) would abort the process and are xfail. Three
+Probes in HEAD_DEFECTS (empty) would abort the process and are xfail. Five
 slow tests run only with COCOA_HALO_SLOW=1: the variance integral
-(test_sigma2_matches_python_integral) and the two-halo limits of the
-spectrum tables (test_p_gm_two_halo_limit, test_p_gg_two_halo_limit).
+(test_sigma2_matches_python_integral), the two-halo limits of the spectrum
+tables (test_p_gm_two_halo_limit, test_p_gg_two_halo_limit) and the frozen
+spectrum checks test_matches_frozen[p_gm] and [p_gg] (slow through
+SLOW_PROBES).
 
 To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 
