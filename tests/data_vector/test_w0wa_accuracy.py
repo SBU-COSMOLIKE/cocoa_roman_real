@@ -140,7 +140,9 @@ NATIVE_NUMERICAL = (
     'accuracyboost', 'internal_accuracyboost', 'integration_accuracy',
     'integration_accuracy_ss', 'integration_accuracy_gs', 'integration_accuracy_gg',
     'nonlimber_accuracyboost', 'nonlimber_tolerance_gg', 'nonlimber_tolerance_gs',
-    'lmax_nonlimber', 'lmax', 'kmax_boltzmann', 'pk_z_refinement', 'nonlimber_zmax',
+    'lmax_nonlimber', 'lmax', 'kmax_boltzmann', 'pk_z_refinement',
+    'pk_k_refinement', 'fastpt_refinement', 'lensing_efficiency_refinement',
+    'nonlimber_zmax',
     'adopt_limber_ss', 'nonlimber_tolerance_ss',
 )
 # CosmoLike controls of the first candidate of the ladder. Their values are
@@ -162,6 +164,9 @@ LCDM_START_KEYS = (
     'lmax_nonlimber',
     'kmax_boltzmann',
     'pk_z_refinement',
+    'pk_k_refinement',
+    'fastpt_refinement',
+    'lensing_efficiency_refinement',
     'nonlimber_zmax',
     'adopt_limber_ss', 'nonlimber_tolerance_ss',
 )
