@@ -46,13 +46,12 @@ sys.path.insert(0, TESTS_DIR)
 sys.path.insert(0, os.path.join(os.path.dirname(TESTS_DIR), "interface"))
 import cocoa_test_utils as u
 
-from shared_test_units.nonlimber_checks import JointRefinement, main
+from shared_test_units.nonlimber_checks import JointRefinement, main, selected_split
 from shared_test_units.survey_points_and_blocks import OPTICAL_BLOCKS
 
 
-# The example runs FKEM clustering and galaxy-galaxy lensing below the cap
-# (no low-rank engine, no Limber-only switch). The detail rows split the
-# gamma_t and w(theta) blocks; cosmic shear does not change between them.
+# Use the selected projection flags. A change to the common FKEM cap
+# can move cosmic shear, galaxy-galaxy lensing and clustering.
 study = JointRefinement(
     project="roman_real",
     probe="3x2pt",
@@ -60,6 +59,7 @@ study = JointRefinement(
     sizes_getter="compute_data_vector_3x2pt_real_sizes",
     blocks=OPTICAL_BLOCKS,
     split=("gs", "gg"),
+    split_loader=selected_split,
     projection={
         "nonlimber_lowrank_gg": 0,
         "adopt_limber_gg": 0,

@@ -835,6 +835,14 @@ integration level changes every block of the data vector, cosmic shear
 included, so the level-only rows also contain the cosmic-shear part of
 the native integration error (Table 2).
 
+This project computes cosmic shear with FKEM (`adopt_limber_ss: 0`), so a
+change of `lmax_nonlimber` can change cosmic shear below the cap. It does
+not have to: when the shear early exit ends the exact part below both
+caps, cosmic shear stays the same. The joint refinement scores the
+cosmic-shear block, with its cross terms, together with the other blocks. With Limber shear (`adopt_limber_ss: 1`)
+the cap must leave cosmic shear exactly unchanged, and the check stops if
+it does not.
+
 Table 8 shows, at the boundary point most sensitive to
 `lmax_nonlimber`, the MCMC $`\ell_{\max,\rm NL}`$ with its early exits
 against every higher $`\ell_{\max,\rm NL}`$, all at the MCMC level. The
@@ -933,6 +941,12 @@ above the last column sits in the SVD engine.
 Agreement between the engines measures their consistency, not their
 absolute accuracy.
 [Point coordinates](figures/nonlimber_bias225/bias_points.npz)
+
+The study computes cosmic shear with FKEM. A comparison of two engines at
+one cap leaves cosmic shear and galaxy–galaxy lensing exactly unchanged,
+so only clustering enters it. A comparison of two caps, as in the last
+column, can also change cosmic shear and galaxy–galaxy lensing, and its
+distance uses the full survey precision.
 
 ### Radial endpoint <a name="nonlimber_endpoint"></a>
 
