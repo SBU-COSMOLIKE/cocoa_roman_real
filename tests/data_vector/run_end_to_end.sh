@@ -86,7 +86,7 @@ if [ -z "${ROOTDIR:-}" ]; then
   source start_cocoa.sh || { pfail 'ROOTDIR'; return 1; }
 fi
 
-( source "${ROOTDIR:?}/installation_scripts/flags_check.sh" ) || return 1;
+( source ./installation_scripts/flags_check.sh --data-vector ) || return 1;
 
 # the project this script tests; change this line to port the scripts
 PROJECT_DIR="projects/roman_real"
@@ -477,7 +477,13 @@ run_step () {
   # words become separate arguments. 2>&1 adds the error stream to the
   # output. tee saves every line before run_output.py shortens the
   # console copy. Python -u prints each update without buffering.
-  ( step_environment; ${MPIRUN} "${PYTHON:?}" -m mpi4py "$@" ) 2>&1 \
+  (
+    step_environment
+    # Pytest reads the caller's -k or -m filter even with -o addopts=.
+    # Clear it only for this step, before MPI copies the environment.
+    unset PYTEST_ADDOPTS || exit 1
+    ${MPIRUN} "${PYTHON:?}" -m mpi4py "$@"
+  ) 2>&1 \
     | tee -a "${LOG}" \
     | "${PYTHON:?}" -u "${TESTS_DIR:?}/run_output.py" \
         "${STAGE_NUMBER}" "${NAME}" "${PROCESSES}"
@@ -676,7 +682,9 @@ else
     done
   fi
 
-  mkdir "${RUN_DIR:?}" "${RUN_DIR:?}/logs" \
+  # Claim the run before creating logs. If another launch got the same
+  # name first, leave its directory untouched.
+  mkdir "${RUN_DIR:?}" && mkdir "${RUN_DIR:?}/logs" \
     || { error "MKDIR ${RUN_DIR}"; return 1; }
 fi
 
