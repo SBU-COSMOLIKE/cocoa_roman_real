@@ -87,6 +87,7 @@ def profiles():
         "nonlimber_accuracyboost": (1, 1),
         "kmax_boltzmann": (7.5, 40),
         "AccuracyBoost": (1.05, 2),
+        "lAccuracyBoost": (1.0, 1.0),
         "k_per_logint": (10, 50),
         "kmax": (10, 50),
     }
