@@ -1424,8 +1424,8 @@ with $`w_0`$ and $`w_a`$ free, for cosmic shear and 3×2pt with NLA, at
 the broad w0wa points. The focused points already pass at the MCMC
 settings (Table 22), so only the broad tail needs a post setting. The
 scan also raises the other CosmoLike settings: `accuracyboost`,
-`internal_accuracyboost`, `lmax` and, for 3×2pt, `lmax_nonlimber`,
-while CAMB keeps the MCMC settings of the w0wa example.
+`internal_accuracyboost`, `lmax` and `lmax_nonlimber`, while CAMB keeps
+the MCMC settings of the w0wa example.
 
 The last two rows of Table 20 give the settings of the reference and
 of the finer reference. The finer-reference row gives the distance
@@ -1442,9 +1442,19 @@ An integration setting is written as the four values
 (`integration_accuracy`, `integration_accuracy_ss`,
 `integration_accuracy_gs`, `integration_accuracy_gg`). Settings a row
 does not name stay at their MCMC values, with two exceptions: a row
-raising `lmax_nonlimber` turns both early exits off, and a row raising
-`accuracyboost` lowers `kmax_boltzmann` so that `accuracyboost` ×
-`kmax_boltzmann`, the k range asked of CAMB, keeps its MCMC value.
+raising `lmax_nonlimber` turns every active non-Limber early exit off,
+and a row raising `accuracyboost` lowers `kmax_boltzmann` so that
+`accuracyboost` × `kmax_boltzmann`, the k range asked of CAMB, keeps
+its MCMC value.
+
+The scan gives both probes rows that raise `lmax_nonlimber`. These rows
+and both references set the clustering, galaxy–galaxy lensing and
+cosmic-shear tolerances (`nonlimber_tolerance_gg`, `_gs` and `_ss`) to
+0 and compute cosmic shear with FKEM (`adopt_limber_ss: 0`). For cosmic
+shear, only `nonlimber_tolerance_ss` applies. The records of Table 20
+hold rows that raise `lmax_nonlimber` for 3×2pt only; the header of
+each record lists the early exits of those rows and the settings of
+its reference.
 [Shear record](w0wa_accuracy/shear/cosmolike_postprocessing.txt) ·
 [3×2pt record](w0wa_accuracy/3x2pt/cosmolike_postprocessing.txt)
 
