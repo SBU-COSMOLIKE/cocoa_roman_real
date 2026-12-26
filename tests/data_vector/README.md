@@ -754,11 +754,13 @@ held points as well as at the broad points.
 <!-- results: nonlimber_settings_scan -->
 **Table 6.** The settings scan of `lmax_nonlimber` and the early exits.
 Each row gives a setting, the points it is scored at and its largest
-Δχ² against the reference (`lmax_nonlimber: 800`, both early exits
+Δχ² against the reference (`lmax_nonlimber: 800`, every early exit
 off). A setting is $`\ell_{\max}`$, the value of `lmax_nonlimber`, and the
-early-exit tolerances gg (clustering) and gs (galaxy–galaxy lensing).
-In parentheses: the number of points at or above 0.2. The stability
-rows give the distance of `lmax_nonlimber: 600` from the reference.
+early-exit tolerances gg (clustering), gs (galaxy–galaxy lensing) and
+ss (cosmic shear). Cosmic shear uses FKEM in this project, so the scan
+sets the ss tolerance too. In parentheses: the number of points at or
+above 0.2. The stability rows give the distance of `lmax_nonlimber: 600`
+from the reference.
 [Focused selection](figures/nonlimber_settings_scan_focused.txt) ·
 [Broad comparison](figures/nonlimber_settings_scan.txt)
 
@@ -771,20 +773,31 @@ rows give the distance of `lmax_nonlimber: 600` from the reference.
 | $`\ell_{\max}=600`$, both exits off (stability) | 50 broad and held | 0.066 |
 
 **How to read Table 6.** The MCMC row must stay below 0.2 at every
-focused point. The post row is the least strict setting at least as
-strict as the MCMC one that stays below 0.2 at every broad and held
-point; the broad record names it and Table 3 lists both settings. The
-stability rows give the distance of $`\ell_{\max,\rm NL}=600`$ from the reference;
-they must stay far below 0.2 for the reference to count as converged in
-`lmax_nonlimber` (the known limitation below concerns higher
-`lmax_nonlimber` values and denser radial grids).
+focused point. The post setting is the first setting in the scan order
+that is at least as strict as the MCMC one, has the shear early exit
+off and stays below 0.2 at every broad and held point. The broad record
+names it, and Table 3 lists both settings.
 
-**Known limitation.** The non-Limber reference of this project, cap 800
-with radial boost 4, is not converged. A separate scan of caps 800,
-1200 and 1600 with radial boosts 4, 8 and 16
-([nonlimber_reference_convergence.py](nonlimber_reference_convergence.py))
-compares cap 800 with boost 4 against cap 1600 with boost 16 on six
-sensitive broad points, and its largest Δχ² lies above the 0.2 limit.
+The reference is one of the settings that the scan may choose. If the
+post row is the reference setting, its Δχ² is zero by construction,
+because the row compares the reference with itself. The row then shows
+that no cheaper setting passed, not that the reference is accurate.
+
+The stability rows test the reference. They must stay far below 0.2
+for the reference to count as converged in `lmax_nonlimber`. At a point
+where they do not, the scan has not shown that the reference is
+accurate, and the post setting is provisional there. A large distance
+also does not tell which of the two caps is closer to the converged
+prediction.
+
+**Known limitation.** A separate study tests whether cap 800 has
+converged at six sensitive broad points
+([nonlimber_reference_convergence.py](nonlimber_reference_convergence.py)).
+It scans caps 800, 1200 and 1600 with radial boosts 4, 8 and 16, and it
+compares cap 800 with boost 4 against cap 1600 with boost 16. The
+largest Δχ² lies above the 0.2 limit, so cap 800 with boost 4 has not
+converged at these points. The settings scan of Table 6 uses radial
+boost 1.
 
 The [scan record](figures/nonlimber_reference_convergence.txt) gives
 that distance and identifies the point table by its digest. That table
@@ -980,19 +993,25 @@ reports the result of each check.
 ### Radial grid density <a name="nonlimber_density"></a>
 
 The key `nonlimber_accuracyboost` sets the density of the non-Limber
-radial grid. The scan scores boosts 1, 2 and 4 against the reference,
-boost 8, at the N-random-models points (the section
+radial grid and the FFTLog padding that grows with it. The scan scores
+each candidate boost against a larger reference boost, at the
+N-random-models points (the section
 [The non-Limber to Limber transition](#nonlimber_tolerance_points)),
-with the 3×2pt NLA example; boost 16 checks that the reference has
-converged. The shared test units README of Cosmolike Core, section
-"Radial grid density", explains the grid and the scan.
+with the 3×2pt NLA example. A still larger boost, the finer reference,
+checks that the reference has converged. The scan turns every early
+exit off (gg, gs and ss), so only the radial grid and its padding
+change from one boost to the next. The shared test units README of
+Cosmolike Core, section "Radial grid density", explains the grid and
+the scan.
 
 <!-- results: radial_grid_density -->
-**Table 11.** Largest Δχ² against boost 8 for each `nonlimber_accuracyboost`,
-with the number of points at or above 0.2 in parentheses, and the
-mean time of one CosmoLike data-vector computation over the broad and
-held points (the record names the machine and the rank layout). The
-boost-16 row gives the distance of the finer reference from boost 8.
+**Table 11.** Largest Δχ² against the reference for each
+`nonlimber_accuracyboost`, with the number of points at or above 0.2 in
+parentheses, and the mean time of one CosmoLike data-vector computation
+over the broad and held points (the record names the machine and the
+rank layout). The row marked (reference) is the reference boost. The
+row marked (finer reference) gives the distance of the finer reference
+from the reference.
 [Focused record](figures/nonlimber_boost_scan_focused.txt) ·
 [Broad record](figures/nonlimber_boost_scan.txt)
 
@@ -1005,11 +1024,22 @@ boost-16 row gives the distance of the finer reference from boost 8.
 | 16 (finer reference) | 8177 | 5.7×10⁻⁵ (0) | 5.5×10⁻⁴ (0) | 1137 |
 
 **How to read Table 11.** The MCMC setting is the smallest boost that
-stays below 0.2 at every focused point. The post setting is the
-smallest that also stays below 0.2 at every broad and held point; the
-records name both and Table 3 lists them. The boost-16 row gives the
-distance of the finer reference from boost 8, which must stay far below
-0.2 for the reference to count as converged.
+stays below 0.2 at every focused point. The scan chooses the post
+setting among the boosts at or above the MCMC one:
+
+1. A broad or held point where the reference and the finer reference
+   differ by Δχ² of 0.02 or more is left out of the choice, because the
+   reference is not reliable there.
+2. The post setting is the smallest boost that stays below 0.2 at every
+   point left in.
+3. If no boost passes, another rule applies. The shared section "Radial
+   grid density" gives it.
+
+The table still counts every broad and held point, the points left out
+included, so the post row can show points at or above 0.2. The records
+name both settings and the points left out, and Table 3 lists the
+settings. The finer-reference row must stay far below 0.2 for the
+reference to count as converged.
 
 ### Running the non-Limber checks <a name="nonlimber_running"></a>
 
@@ -1833,7 +1863,7 @@ setting raises the CosmoLike and CAMB settings together and turns the
 non-Limber early exits off for every derivative (Table 25; the section
 [The non-Limber to Limber transition](#nonlimber_projection)). The
 first row of the ladder, the full Fisher baseline, uses the MCMC
-settings for CosmoLike and CAMB with both early exits off, and every
+settings for CosmoLike and CAMB with every early exit off, and every
 row keeps the settings that Table 25 lists after the early-exit row.
 
 Table 26 gives the largest wavenumber of the matter power of each row;
