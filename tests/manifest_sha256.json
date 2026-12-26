@@ -27,7 +27,7 @@
     "frozen/data/example1.modelvector": "d895f732e3c3103b531d292137822c71cff609b48a8ff7250f516f5ccc87d7fb",
     "frozen/data/example1.nz": "142a7068e93e432cad126c8d21b0285988210fd6e7d44fe2a4868f6d8c3576b6",
     "frozen/data/example1_cov": "e279f38c1c415b4866b39d330191e33c319f508f2ac5798592833947aa237cd1",
-    "frozen/data/higher_order_example2.modelvector": "15e702376b340f315e4f777710ee36ec532deec74df4e4d47feeb39661697f1c",
+    "frozen/data/higher_order_example2.modelvector": "40984206f13b6183882717e658db10f533e25786063f590c9f728e868cd3a3c3",
     "frozen/data/ones.dataset": "ad31b01c730658aed763a9a3cb3428687d5b4189ca69704074a6676a3a6ff1c8",
     "frozen/data/ones.mask": "5e3b27f81de0046e468599b957665024f5b42a97cb47797ad85c5769fff1ce5f",
     "frozen/data/pca.txt": "52b50538e307c1ee8787266fc022dc9366c75b3a92045ddd01c455a4d0d75de5",
@@ -44,7 +44,7 @@
     "frozen/higher_order_example2.json": "83677c48f3f571c30afe652287f11eeb692113cc9c95a959ae303916467b6d5d",
     "frozen/nmodels_example2.npz": "9da33eed07c48468ba7e7c8bd85c8cf3e6af22408df96446bb216d257ad3578f",
     "frozen/nmodels_focused_example2.npz": "e9055e9639fa88471857b9ef301d2cc4cd591d88bb4e96eff4758ca0c2e3526f",
-    "frozen/reference_chi2.json": "7eb4d107952c8e96ae5c02523720cc5d6784649e8133c786589ad45ed2daed11",
+    "frozen/reference_chi2.json": "8ce8527f0a0ae776aecc92514c8290b4fd9ea1796511cbab02c40f77afa8a983",
     "frozen/strong_tatt_example2.json": "eed54daaf66267c1f6fc7a15397b72c3fecb14a81758e7210691162307ead419"
   }
 }
