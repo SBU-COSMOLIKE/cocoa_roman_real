@@ -1,1 +1,1 @@
-Model evaluations per rank: [68, 72]; total=140.
+Model evaluations per rank: [36, 36, 36, 40]; total=148.
